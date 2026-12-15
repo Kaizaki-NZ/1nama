@@ -19,7 +19,7 @@ Baca berurutan, kira-kira satu jam:
 ```powershell
 cd web; npm install
 cd web; npm run dev          # http://localhost:3000
-cd web; npm run test         # Vitest, saat ini 108 uji lulus
+cd web; npm run test         # Vitest, saat ini 110 uji lulus
 cd web; npm run lint
 cd web; npm run typecheck
 cd web; npm run build        # build produksi (output standalone untuk Docker)
@@ -73,7 +73,8 @@ Skenario demo juri bisa dimuat lewat URL: `/cek?contoh=a`, `/cek?contoh=b`, `/ce
 5. ~~"Letak nama di dokumen"~~ Selesai 4 Des 2026: `components/nama/LetakNama.tsx`, data di `lib/data/letak-nama.ts`. Bagan perlu dicocokkan dengan blanko asli.
 6. ~~Turnstile asli~~ Kode terpasang 15 Des 2026 (T3). Tinggal mengisi `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (frontend, saat build) dan `TURNSTILE_SECRET_KEY` (backend) dari dashboard Cloudflare. Tanpa site key, frontend memakai site key uji yang tokennya ditolak backend ber-secret asli; backend ber-`NODE_ENV=production` menolak start bila secret masih kunci uji.
 7. **Data kantor**. Sejak 4 Des 2026 (`b1858e2`) alamat, jam layanan, dan koordinat OpenStreetMap 21 kantor di lima kota sudah dicek dan `simulasi: false`. Semua masih `terverifikasi: false` karena SLA dan tarif belum dicocokkan ke maklumat standar pelayanan tiap kantor; UI memberi label "Perkiraan". Setelah mengubah koordinat, jalankan `npm run rute`, lalu `npm run seed`.
-8. Pindai OCR (F11, P2, opsional).
+8. **Angka skala masalah (T9)**: pemilik proyek mengisi `angka`, `keterangan`, `sumber`, `dicekPada` di `lib/data/skala-masalah.ts` dari sumber yang bisa diverifikasi. Blok Beranda baru tampil di produksi setelah semua butir lengkap.
+9. Pindai OCR (F11, P2, opsional).
 9. Uji di ponsel asli (satu Android, satu iPhone), termasuk tekan-dan-tahan KartuIntip di Beranda.
 10. **Seksi Beranda di ponsel**: Lima Dokumen setinggi ±1.010 px di layar 812 px, jadi di ponsel satu seksi masih lebih dari satu layar. Di laptop dan desktop (1280×720 ke atas) sudah pas.
 11. **Performa Beranda** (T8, 15 Des 2026): Lighthouse ponsel lokal 71. Langkah berikut yang paling berpengaruh: memuat GSAP/Lenis lewat `import()` setelah LCP dan mengurangi 384 elemen SVG di panggung Cerita (21 pin, label, rute). Keduanya berisiko pada transisi hero → peta, jadi belum dilakukan.
@@ -129,6 +130,7 @@ Satu baris per perubahan, terbaru di atas.
 
 | Tanggal | Commit | Perubahan |
 | --- | --- | --- |
+| 15 Des 2026 | commit "T9: …" (sesudah `44fbe61`) | T9: blok "skala masalah" (`components/beranda/SkalaMasalah.tsx`) antara cerita pembuka dan Coba sendiri, data di `lib/data/skala-masalah.ts` (3 butir, semuanya masih `TODO`, tanpa angka karangan). Tiap butir tampil dengan `SourceNote` (sumber + tanggal cek). Selama ada butir belum lengkap: tidak dirender di produksi, tampil sebagai kotak TODO di `npm run dev`. Uji `lib/data/skala-masalah.test.ts` (+2) memastikan tidak ada angka tanpa sumber |
 | 15 Des 2026 | commit "T8: …" (sesudah `cd000f2`) | T8: Beranda. (1) `hero-rise` mulai dari `opacity: 0.01`: Chrome tidak menghitung elemen ber-opacity 0 sebagai LCP dan fade di compositor tidak memicu paint baru, sehingga paragraf hero baru dilaporkan setelah repaint akibat inisialisasi Cerita (LCP CPU 4×: 5.400 → 808 ms; tampilan sama). (2) `useAsetTunda` (`components/beranda/useAsetTunda.ts`): peta jalan SVG 309 KB di Cerita dan EmpatLangkah serta foto halte bab biaya baru dimuat pada niat menggulir pertama, bila halaman dibuka sudah tergulir, saat gerak dikurangi, atau setelah 8 detik; raster peta jalan memakan ±1 s main thread di CPU 4×. Lighthouse ponsel lokal: 58 → 71, TBT 710 → 460 ms, bobot 911 → 746 KiB. Belum mencapai 85: LCP simulasi masih ±4,8 s karena Lantern ikut menghitung hidrasi dan inisialisasi GSAP sebelum LCP. Foto raster sudah lewat `next/image`; AVIF dicoba tetapi foto halte malah 432 KiB, jadi tetap WebP. Tanpa JavaScript, peta jalan Beranda tidak tampil (pin dan label tetap) |
 | 15 Des 2026 | commit "T7: …" (sesudah `1c879aa`) | T7: /peta. `preconnect` ke tile.openstreetmap.org dan `dynamic(..., { ssr: false })` untuk Leaflet sudah ada. Masalahnya HTML awal kosong (Suspense karena `useSearchParams`), jadi ubin OSM 256 px menjadi LCP (4,3 s di CPU 4×). Kini fallback Suspense, keadaan memuat indeks, dan placeholder Leaflet memakai `PetaPratinjau` (raster WebP 74 KB jalan utama Jakarta, `scripts/pratinjau-peta.mjs`), dilukis sejak HTML pertama. LCP terukur 4.316 → 428 ms (CPU 4×); Lighthouse ponsel lokal 70 → 85, LCP 6,7 → 2,9 s. Filter dan mode daftar tidak berubah |
 | 15 Des 2026 | commit "T6: …" (sesudah `5efcfe0`) | T6: waktu tempuh antarkantor di panel rute memakai `formatDurasiMacet` (durasi OSRM ×2 sampai ×3, kelipatan 5 menit; "8,5 km ±10 menit" menjadi "±20–30 menit") dengan keterangan "Waktu tempuh perkiraan, tergantung lalu lintas." (+1 uji) |
