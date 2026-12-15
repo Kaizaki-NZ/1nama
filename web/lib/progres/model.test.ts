@@ -10,7 +10,9 @@ import {
   namaAcuan,
   namaTerkini,
   selesaiTerakhir,
+  petaDokumen,
   skorProgres,
+  statusBerikut,
   tandaiSelesai,
   ubahStatus,
 } from "./model";
@@ -98,5 +100,25 @@ describe("pembantu", () => {
     expect(bacaProgres(null)).toBeNull();
     expect(bacaProgres({ versi: 2, langkah: [], namaAwal: {} })).toBeNull();
     expect(bacaProgres({ ...awal(), langkah: [{ status: "aneh", docs: [], riwayat: [] }] })).toBeNull();
+  });
+});
+
+describe("statusBerikut dan petaDokumen", () => {
+  it("statusBerikut maju satu langkah dan berhenti di selesai", () => {
+    expect(statusBerikut("belum")).toBe("disiapkan");
+    expect(statusBerikut("diproses")).toBe("selesai");
+    expect(statusBerikut("selesai")).toBeNull();
+  });
+
+  it("petaDokumen memberi peran tiap dokumen yang diisi, berurutan seperti DOCS", () => {
+    expect(petaDokumen(NAMA)).toEqual([
+      { id: "akta", peran: "acuan" },
+      { id: "kk", peran: "cocok" },
+      { id: "ktp", peran: "beda" },
+      { id: "ijazah", peran: "beda" },
+    ]);
+    const p = tandaiSelesai(awal(), 0, { ktp: "Nur Hidayah" }, "2026-12-05");
+    expect(petaDokumen(namaTerkini(p), p.pilihan).find((d) => d.id === "ktp")?.peran).toBe("cocok");
+    expect(petaDokumen({})).toEqual([]);
   });
 });

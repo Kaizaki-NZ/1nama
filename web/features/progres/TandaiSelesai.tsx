@@ -95,7 +95,7 @@ function Isi({
                   onChange={(e) => setNama((n) => ({ ...n, [id]: e.target.value }))}
                   aria-describedby={idBantuan}
                   // Satu-satunya hal yang dilakukan di lembar ini adalah mengetik nama: fokus langsung ke sini.
-                  autoFocus={k === 0}
+                  data-autofocus={k === 0 ? true : undefined}
                   autoComplete="off"
                   autoCapitalize="characters"
                   spellCheck={false}
@@ -107,10 +107,10 @@ function Isi({
                 {isi.trim() && (
                   <motion.div
                     key="banding"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="overflow-hidden"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                   >
                     <div className={`mt-3 rounded-[12px] p-4 ${cocok ? "bg-ok-soft" : "bg-warn-soft"}`} role="status">
                       <p className="text-[13px] text-muted">Dibandingkan dengan acuan</p>

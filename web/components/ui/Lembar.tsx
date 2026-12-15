@@ -40,6 +40,9 @@ function Lapisan({ onTutup, children }: { onTutup: () => void; children: (judulI
     const overflow = html.style.overflow;
     html.style.overflow = "hidden";
     d?.showModal();
+    // showModal() memindahkan fokus ke elemen pertama yang bisa difokus (tombol Tutup), menimpa autoFocus React.
+    // Isi yang menandai satu kolom dengan data-autofocus mendapat fokus di sana, supaya warga langsung bisa mengetik.
+    d?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => {
       html.style.overflow = overflow;
       asal?.focus?.();

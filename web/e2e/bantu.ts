@@ -9,6 +9,13 @@ export async function periksaSkenario(page: Page, id: "a" | "b" | "c") {
   await expect(page).toHaveURL(/\/cek\/diagnosis$/);
 }
 
+/** Muat skenario A ke store Cek Nama (tersimpan di sessionStorage tab ini), tunggu sampai tersimpan. */
+export async function muatSkenarioA(page: Page) {
+  await page.goto("/cek?contoh=a");
+  await expect(page.getByLabel("Akta Kelahiran")).toHaveValue("Nur Hidayah");
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("satunama:v1:cek") ?? "")).toContain("Nur Hidayah");
+}
+
 export async function bacaClipboard(page: Page): Promise<string> {
   return page.evaluate(() => navigator.clipboard.readText());
 }

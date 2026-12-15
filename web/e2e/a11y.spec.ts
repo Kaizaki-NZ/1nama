@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { periksaSkenario } from "./bantu";
+import { muatSkenarioA, periksaSkenario } from "./bantu";
 
 /* Audit axe WCAG 2.2 AA di semua rute, tema terang dan gelap (plan/07 §4, AGENTS.md aturan 6). */
 
@@ -44,6 +44,20 @@ for (const tema of ["terang", "gelap"] as const) {
       expect(await audit(page)).toEqual([]);
     });
   }
+  // /progres tanpa isian hanya menampilkan keadaan kosong; periksa juga papan dokumen, kartu kantor aktif, dan kartu selesai.
+  test(`axe /progres siap dan berjalan skenario A (${tema})`, async ({ page }) => {
+    await muatSkenarioA(page);
+    await page.goto(`/progres?tema=${tema}`);
+    expect(await audit(page)).toEqual([]);
+    await page.getByRole("button", { name: "Mulai pantau progres" }).click();
+    for (const n of ["Berkas sudah siap", "Sudah diserahkan", "Sedang diproses", "Sudah selesai"]) {
+      await page.getByRole("button", { name: n }).first().click();
+    }
+    await page.keyboard.type("Nur Hidayah");
+    await page.getByRole("button", { name: "Simpan sebagai Selesai" }).click();
+    await expect(page.getByText("Cocok dengan acuan")).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
 }
 
 test("tidak ada gulir mendatar di ponsel @ponsel", async ({ page }) => {

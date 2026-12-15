@@ -1,4 +1,4 @@
-import type { LangkahProgres } from "@/lib/progres/model";
+import type { LangkahProgres, StatusLangkah } from "@/lib/progres/model";
 import { DOCS, type OfficeKind } from "@/lib/rules";
 
 const KANTOR_PENDEK: Record<OfficeKind, string> = {
@@ -22,3 +22,20 @@ export function tanggalPendek(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y!, m! - 1, d!).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
 }
+
+/** Arti tiap status dalam satu kalimat pendek; tampil di bawah jalur status dan di legenda. */
+export const ARTI_STATUS: Record<StatusLangkah, string> = {
+  belum: "Belum mulai",
+  disiapkan: "Berkas sedang dikumpulkan",
+  diserahkan: "Berkas sudah di loket",
+  diproses: "Kantor sedang memproses",
+  selesai: "Dokumen baru sudah di tangan",
+};
+
+/** Teks tombol satu-ketuk untuk maju ke status berikutnya. */
+export const AKSI_STATUS: Record<Exclude<StatusLangkah, "belum">, string> = {
+  disiapkan: "Berkas sudah siap",
+  diserahkan: "Sudah diserahkan",
+  diproses: "Sedang diproses",
+  selesai: "Sudah selesai",
+};

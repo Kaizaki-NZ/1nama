@@ -1,4 +1,4 @@
-import { diagnose, tidy, type DiagnoseOptions, type DocId, type Names, type OfficeKind, type Step } from "../rules";
+import { diagnose, sesuaiAcuan, tidy, type DiagnoseOptions, type DocId, type Names, type OfficeKind, type Step } from "../rules";
 
 /*
  * Model Pantau Progres (PRD F8). Murni: tanpa React dan tanpa API browser.
@@ -142,6 +142,20 @@ export function selesaiTerakhir(p: Progres): number {
     }
   });
   return pilih;
+}
+
+/** Status sesudah `s` di jalur, atau null bila sudah selesai. Dipakai tombol satu-ketuk "Sudah diserahkan". */
+export function statusBerikut(s: StatusLangkah): StatusLangkah | null {
+  return URUTAN_STATUS[URUTAN_STATUS.indexOf(s) + 1] ?? null;
+}
+
+export type PeranDokumen = "acuan" | "cocok" | "beda";
+
+/** Keadaan tiap dokumen yang diisi, berurutan seperti DOCS: acuan, cocok dengan acuan, atau masih beda. */
+export function petaDokumen(nama: Names, pilihan: DiagnoseOptions = {}): { id: DocId; peran: PeranDokumen }[] {
+  return diagnose(nama, pilihan)
+    .rows.filter((r) => r.name)
+    .map((r) => ({ id: r.doc.id, peran: r.isReference ? "acuan" : sesuaiAcuan(r.kind) ? "cocok" : "beda" }));
 }
 
 /** Validasi bentuk data dari localStorage; data rusak atau versi lain dibuang. */

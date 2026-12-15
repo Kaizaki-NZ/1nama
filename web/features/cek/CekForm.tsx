@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { BarisHuruf, labelSelisih } from "@/components/nama/BarisHuruf";
+import { IKON_DOK } from "@/components/nama/ikon-dok";
 import { LetakNama } from "@/components/nama/LetakNama";
 import { Chip } from "@/components/ui/Chip";
 import { KOTA, type KotaId } from "@/lib/data/kantor";
@@ -14,13 +15,7 @@ import { useCekHydrated, useCekView } from "@/stores/use-hydrated";
 
 const KEPERLUAN = ["CPNS", "Kuliah", "Kerja", "BPJS", "Lainnya"];
 
-const IKON: Record<DocId, string> = {
-  akta: "/img/meja/dok-akta.svg",
-  kk: "/img/fee/dok-kk.svg",
-  ktp: "/img/meja/dok-ktp.svg",
-  ijazah: "/img/meja/dok-ijazah.svg",
-  bpjs: "/img/fee/dok-ktp.svg",
-};
+const IKON = IKON_DOK;
 
 /*
  * Tiap dokumen digambar seperti dokumennya: kop dengan nama dokumen, baris nomor yang terkunci ("tidak diminta")
