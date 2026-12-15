@@ -100,6 +100,7 @@ Skenario demo juri bisa dimuat lewat URL: `/cek?contoh=a`, `/cek?contoh=b`, `/ce
 - **Teks hiasan tetap diperiksa axe.** Teks di kartu KK/KTP-el (`aria-hidden`) tetap kena aturan kontras; `opacity-60/75` pada teks gagal. Pakai warna penuh.
 - **`<dialog>.showModal()` menimpa `autoFocus` React.** React memfokuskan elemen saat dipasang, lalu `showModal()` memindahkan fokus ke elemen pertama yang bisa difokus di dialog (tombol Tutup). Akibatnya di lembar Tandai selesai, mengetik spasi menekan Tutup dan lembar hilang. `Lembar` kini memfokuskan elemen ber-`data-autofocus` setelah `showModal()`; pakai atribut itu, bukan `autoFocus`, untuk isi `Lembar`.
 - **Diff per huruf hanya untuk selisih per huruf.** Untuk disingkat, beda kata, dan beda jauh, `align()` menghasilkan sel campur aduk. Cek `pakaiBandingKata(kind)` lalu pakai `NamaKata` dan `labelBanding`, bukan `BarisHuruf`/`NamaSorot` dan `labelSelisih`.
+- **`next start` tidak cocok dengan `output: standalone`** (keluar kode 4 setelah sebentar). Untuk mengukur build produksi di luar Playwright: salin `.next/static` ke `.next/standalone/.next/static` dan `public` ke `.next/standalone/public`, lalu `node .next/standalone/server.js`. Setiap `npm run build` (termasuk yang dijalankan Playwright) menghapus salinan itu lagi.
 - **Repo tidak memakai Prettier.** Menjalankan `prettier --write` mengubah format seluruh berkas dan membuat diff ratusan baris. Ikuti gaya yang ada (lebar baris ±140).
 - **Nama warga tidak boleh ke mana pun.** Bukan ke URL, bukan ke server Next.js sendiri, bukan ke log. Draf surat dirender di halaman saja.
 
@@ -127,6 +128,7 @@ Satu baris per perubahan, terbaru di atas.
 
 | Tanggal | Commit | Perubahan |
 | --- | --- | --- |
+| 15 Des 2026 | commit "T7: …" (sesudah `1c879aa`) | T7: /peta. `preconnect` ke tile.openstreetmap.org dan `dynamic(..., { ssr: false })` untuk Leaflet sudah ada. Masalahnya HTML awal kosong (Suspense karena `useSearchParams`), jadi ubin OSM 256 px menjadi LCP (4,3 s di CPU 4×). Kini fallback Suspense, keadaan memuat indeks, dan placeholder Leaflet memakai `PetaPratinjau` (raster WebP 74 KB jalan utama Jakarta, `scripts/pratinjau-peta.mjs`), dilukis sejak HTML pertama. LCP terukur 4.316 → 428 ms (CPU 4×); Lighthouse ponsel lokal 70 → 85, LCP 6,7 → 2,9 s. Filter dan mode daftar tidak berubah |
 | 15 Des 2026 | commit "T6: …" (sesudah `5efcfe0`) | T6: waktu tempuh antarkantor di panel rute memakai `formatDurasiMacet` (durasi OSRM ×2 sampai ×3, kelipatan 5 menit; "8,5 km ±10 menit" menjadi "±20–30 menit") dengan keterangan "Waktu tempuh perkiraan, tergantung lalu lintas." (+1 uji) |
 | 15 Des 2026 | commit "T5: …" (sesudah `03a6777`) | T5: klaim "Nama dan foto dokumen diproses di perangkatmu" di Footer dan Privasi /tentang diganti "Nama diproses di perangkatmu dan tidak dikirim ke server" (fitur foto tidak ada). "Tidak perlu NIK atau foto dokumen" di EmpatLangkah tetap |
 | 15 Des 2026 | commit "T4: …" (sesudah `f4b54a4`) | T4: /cek/rute menampilkan Chip "Data simulasi" di bawah angka "Versi warga" setiap kali `indeks.simulasi` benar, sama seperti Peta dan Berkas; e2e skenario A memeriksanya |

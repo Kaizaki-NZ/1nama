@@ -16,11 +16,12 @@ import { useMeta } from "@/stores/use-meta";
 import { FILTER_JENIS, JENIS_SINGKAT, gabungKantorPeta, labelKota, urutkanTerbaik, type FilterJenis, type KantorPeta } from "./data";
 import { IkonKantor, NAMA_IKON, TetesanContoh } from "./ikon-kantor";
 import { KartuKantor } from "./KartuKantor";
+import { PetaPratinjau } from "./PetaPratinjau";
 import { useIndeksKantor } from "./useIndeksKantor";
 
 const PetaLeaflet = dynamic(() => import("./PetaLeaflet"), {
   ssr: false,
-  loading: () => <div className="size-full animate-pulse bg-panel-2" aria-hidden="true" />,
+  loading: () => <PetaPratinjau />,
 });
 
 const MQ = "(min-width: 1024px)";
@@ -134,7 +135,11 @@ export function PetaTransparansi() {
   );
 
   if (!ready || muat.status === "memuat")
-    return <div className="h-[calc(100dvh-65px-64px-env(safe-area-inset-bottom))] md:h-[calc(100dvh-73px)]" aria-busy="true" />;
+    return (
+      <div className="h-[calc(100dvh-65px-64px-env(safe-area-inset-bottom))] md:h-[calc(100dvh-73px)]" aria-busy="true">
+        {!daftar && <PetaPratinjau />}
+      </div>
+    );
 
   return (
     <>
