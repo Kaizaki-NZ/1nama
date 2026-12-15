@@ -4,12 +4,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { BarisHuruf, labelSelisih } from "@/components/nama/BarisHuruf";
+import { BarisHuruf, labelBanding } from "@/components/nama/BarisHuruf";
+import { NamaKata } from "@/components/nama/NamaKata";
 import { IKON_DOK } from "@/components/nama/ikon-dok";
 import { LetakNama } from "@/components/nama/LetakNama";
 import { Chip } from "@/components/ui/Chip";
 import { KOTA, type KotaId } from "@/lib/data/kantor";
-import { align, classify, DOCS, KIND_LABEL, sesuaiAcuan, tidy, type DocId, type Names } from "@/lib/rules";
+import { align, classify, DOCS, KIND_LABEL, pakaiBandingKata, sesuaiAcuan, tidy, type DocId, type Names } from "@/lib/rules";
 import { useCek } from "@/stores/cek";
 import { useCekHydrated, useCekView } from "@/stores/use-hydrated";
 
@@ -133,12 +134,16 @@ function KartuDokumen({ id, peran }: { id: DocId; peran: "acuan" | "wajib" | "op
         {/* Perbandingan langsung dengan acuan: huruf yang beda menyala saat mengetik. */}
         {bandingkan && (
           <div className="rounded-[10px] bg-panel-2 p-3">
-            <BarisHuruf cells={cells} size="md" />
+            {pakaiBandingKata(kind) ? (
+              <NamaKata nama={nama} acuan={names[ref] ?? ""} kind={kind} size="md" />
+            ) : (
+              <BarisHuruf cells={cells} size="md" />
+            )}
             <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
               <Chip tone={sama ? "ok" : "warn"}>{sama ? "Sama" : KIND_LABEL[kind!]}</Chip>
               <span className="text-muted">dibanding {namaAcuan}</span>
             </p>
-            <span className="sr-only">{labelSelisih(cells)}</span>
+            <span className="sr-only">{labelBanding(kind, nama, names[ref] ?? "", cells)}</span>
           </div>
         )}
 

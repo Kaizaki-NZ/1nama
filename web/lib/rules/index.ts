@@ -290,6 +290,53 @@ export function classify(target: string, ref: string): Kind | null {
   return "beda-jauh";
 }
 
+/*
+ * Perbandingan per kata, untuk jenis yang selisihnya memang per kata (disingkat, beda kata, beda jauh).
+ * Diff per huruf pada kasus ini menghasilkan sel campur aduk ("M." melawan "MUHAMMAD"), jadi tampilan dan
+ * kalimat pembaca layar memakai hasil ini. Jenis lain (spasi, huruf, ejaan, tanda) tetap per huruf lewat align().
+ */
+export type JenisKata = "sama" | "singkatan" | "beda" | "tambah" | "hilang";
+
+export interface KataBanding {
+  jenis: JenisKata;
+  /** Kata di nama yang diperiksa; kosong untuk "hilang". */
+  kata: string;
+  /** Kata acuan yang dipasangkan; kosong untuk "tambah". */
+  acuan: string;
+}
+
+export function pakaiBandingKata(kind: Kind | null | undefined): boolean {
+  return kind === "singkatan" || kind === "kata" || kind === "beda-jauh";
+}
+
+export function bandingKata(target: string, ref: string): KataBanding[] {
+  const a = tidy(target).split(" ").filter(Boolean);
+  const b = tidy(ref).split(" ").filter(Boolean);
+  const biaya = (x: string, y: string) => (x === y ? 0 : isAbbreviationOf(x, y) || isAbbreviationOf(y, x) ? 0.4 : 1);
+  // Jarak edit per kata: ganti kata 1 (0,4 bila singkatan), tambah atau hilang 1.
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + biaya(a[i - 1]!, b[j - 1]!));
+  const out: KataBanding[] = [];
+  let i = a.length;
+  let j = b.length;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && d[i]![j] === d[i - 1]![j - 1]! + biaya(a[i - 1]!, b[j - 1]!)) {
+      const c = biaya(a[i - 1]!, b[j - 1]!);
+      out.push({ jenis: c === 0 ? "sama" : c < 1 ? "singkatan" : "beda", kata: a[i - 1]!, acuan: b[j - 1]! });
+      i--;
+      j--;
+    } else if (i > 0 && d[i]![j] === d[i - 1]![j]! + 1) {
+      out.push({ jenis: "tambah", kata: a[i - 1]!, acuan: "" });
+      i--;
+    } else {
+      out.push({ jenis: "hilang", kata: "", acuan: b[j - 1]! });
+      j--;
+    }
+  }
+  return out.reverse();
+}
+
 export interface FormatCheck {
   id: "kata" | "panjang" | "singkatan" | "tanda";
   label: string;

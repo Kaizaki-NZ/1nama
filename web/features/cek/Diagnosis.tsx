@@ -7,9 +7,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Chip, type ChipTone } from "@/components/ui/Chip";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { NamaSorot } from "@/components/nama/NamaSorot";
-import { labelSelisih } from "@/components/nama/BarisHuruf";
+import { labelBanding } from "@/components/nama/BarisHuruf";
+import { NamaKata } from "@/components/nama/NamaKata";
 import { kantorJenis } from "@/lib/data/kantor";
-import { KIND_LABEL, daftarSelisih, sesuaiAcuan, skor, validateFormat, type DocId, type Kind, type Row } from "@/lib/rules";
+import { KIND_LABEL, daftarSelisih, pakaiBandingKata, sesuaiAcuan, skor, validateFormat, type DocId, type Kind, type Row } from "@/lib/rules";
 import { useCek } from "@/stores/cek";
 import { useCekHydrated } from "@/stores/use-hydrated";
 import { useDiagnosis } from "./useDiagnosis";
@@ -158,7 +159,7 @@ export function Diagnosis() {
                 >
                   {/* Kalimat untuk pembaca layar; bagian visual di bawah disembunyikan agar tidak dibacakan dua kali. */}
                   <span className="sr-only">
-                    {`${r.doc.label}: ${r.name}. ${c.text}${r.isReference || sesuaiAcuan(r.kind) ? "" : `, ${labelSelisih(r.cells)}`}.`}
+                    {`${r.doc.label}: ${r.name}. ${c.text}${r.isReference || sesuaiAcuan(r.kind) ? "" : `, ${labelBanding(r.kind, r.name, d.referenceName ?? "", r.cells)}`}.`}
                   </span>
                   <span className="flex items-center gap-3" aria-hidden="true">
                     <span className="relative">
@@ -172,7 +173,11 @@ export function Diagnosis() {
                   </span>
                   <span className="min-w-0" aria-hidden="true">
                     <span className="mb-1 block text-[13px] text-muted md:hidden">{r.doc.short}</span>
-                    <NamaSorot cells={r.cells} nama={titleCaseName(r.name)} />
+                    {pakaiBandingKata(r.kind) ? (
+                      <NamaKata nama={r.name} acuan={d.referenceName ?? ""} kind={r.kind} />
+                    ) : (
+                      <NamaSorot cells={r.cells} nama={titleCaseName(r.name)} />
+                    )}
                   </span>
                   <span aria-hidden="true">
                     <Chip tone={c.tone}>{c.text}</Chip>

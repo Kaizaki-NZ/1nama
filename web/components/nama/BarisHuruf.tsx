@@ -1,4 +1,4 @@
-import { daftarSelisih, type Cell } from "@/lib/rules";
+import { bandingKata, daftarSelisih, pakaiBandingKata, tidy, type Cell, type Kind } from "@/lib/rules";
 
 /*
  * Satu baris nama sebagai sel huruf (Char Highlight di Figma).
@@ -54,4 +54,28 @@ export function labelSelisih(cells: Cell[]): string {
     return `tambahan ${sebutKarakter(s.ch)} di huruf ke-${s.ke}`;
   });
   return parts.length ? parts.join("; ") : "sama dengan acuan";
+}
+
+const URUTAN = ["pertama", "kedua", "ketiga", "keempat", "kelima", "keenam"];
+const keKata = (n: number) => URUTAN[n] ?? `ke-${n + 1}`;
+/** "MUHAMMAD" -> "Muhammad", "<ANDI>" -> "<Andi>": huruf pertama kapital, simbol dibiarkan. */
+export const hurufJudul = (w: string) => w.toLowerCase().replace(/\p{L}/u, (c) => c.toUpperCase());
+
+/**
+ * Satu kalimat pembaca layar untuk baris yang dibanding per kata (disingkat, beda kata, beda jauh),
+ * misalnya "kata pertama disingkat, M. seharusnya Muhammad". Jenis lain memakai labelSelisih per huruf.
+ */
+export function labelBanding(kind: Kind | null | undefined, nama: string, acuan: string, cells: Cell[]): string {
+  if (!pakaiBandingKata(kind)) return labelSelisih(cells);
+  if (kind === "beda-jauh") return `seluruh nama berbeda dari acuan ${tidy(acuan).split(" ").map(hurufJudul).join(" ")}`;
+  const bagian: string[] = [];
+  let n = 0;
+  for (const k of bandingKata(nama, acuan)) {
+    if (k.jenis === "singkatan") bagian.push(`kata ${keKata(n)} disingkat, ${hurufJudul(k.kata)} seharusnya ${hurufJudul(k.acuan)}`);
+    else if (k.jenis === "beda") bagian.push(`kata ${keKata(n)} tertulis ${hurufJudul(k.kata)}, acuan ${hurufJudul(k.acuan)}`);
+    else if (k.jenis === "tambah") bagian.push(`ada kata tambahan ${hurufJudul(k.kata)}`);
+    else if (k.jenis === "hilang") bagian.push(`kata ${hurufJudul(k.acuan)} tidak ada`);
+    if (k.jenis !== "hilang") n++;
+  }
+  return bagian.length ? bagian.join("; ") : "sama dengan acuan";
 }

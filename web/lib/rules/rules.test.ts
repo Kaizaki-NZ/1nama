@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { align, classify, daftarSelisih, diagnose, gabungMpp, lepasGelar, perkiraanSelesai, skor, validateFormat } from "./index";
+import { align, bandingKata, classify, daftarSelisih, diagnose, gabungMpp, lepasGelar, pakaiBandingKata, perkiraanSelesai, skor, validateFormat } from "./index";
 
 // Semua kasus dari prototype/js/rules.test.mjs, tanpa mengubah harapan.
 describe("classify", () => {
@@ -176,5 +176,38 @@ describe("aturan baru R1–R5", () => {
     const hasil = perkiraanSelesai(senin, steps, { dukcapil: 3, sekolah: 7 });
     expect(hasil?.toDateString()).toBe(new Date(2026, 11, 21).toDateString());
     expect(perkiraanSelesai(senin, diagnose(B, { choice: "ubah-acuan" }).steps, { dukcapil: 3 })).toBeNull();
+  });
+});
+
+describe("bandingKata (T1: perbandingan per kata)", () => {
+  it("singkatan dipasangkan dengan kata panjangnya", () => {
+    expect(classify("M. Rizky Pratama", "Muhammad Rizky Pratama")).toBe("singkatan");
+    expect(bandingKata("M. Rizky Pratama", "Muhammad Rizky Pratama")).toEqual([
+      { jenis: "singkatan", kata: "M.", acuan: "MUHAMMAD" },
+      { jenis: "sama", kata: "RIZKY", acuan: "RIZKY" },
+      { jenis: "sama", kata: "PRATAMA", acuan: "PRATAMA" },
+    ]);
+  });
+
+  it("kata tambahan dan kata hilang ditandai per kata", () => {
+    expect(bandingKata("Siti Nur Hidayah", "Nur Hidayah").map((k) => k.jenis)).toEqual(["tambah", "sama", "sama"]);
+    expect(bandingKata("Dewi Lestari", "Dewi Ayu Lestari")).toEqual([
+      { jenis: "sama", kata: "DEWI", acuan: "DEWI" },
+      { jenis: "hilang", kata: "", acuan: "AYU" },
+      { jenis: "sama", kata: "LESTARI", acuan: "LESTARI" },
+    ]);
+  });
+
+  it("beda jauh menjadi kata yang beda, tanpa sel huruf", () => {
+    expect(classify("Rudi Hartono", "Andi Wijaya")).toBe("beda-jauh");
+    expect(bandingKata("Rudi Hartono", "Andi Wijaya").map((k) => k.jenis)).toEqual(["beda", "beda"]);
+  });
+
+  it("hanya singkatan, beda kata, dan beda jauh yang memakai perbandingan per kata", () => {
+    expect(["singkatan", "kata", "beda-jauh"].every((k) => pakaiBandingKata(k as never))).toBe(true);
+    expect(["spasi", "huruf", "ejaan", "tanda", "cocok", "gelar"].some((k) => pakaiBandingKata(k as never))).toBe(false);
+    // Nurhidayah dan Nur Hidayat tetap per huruf.
+    expect(pakaiBandingKata(classify("Nurhidayah", "Nur Hidayah"))).toBe(false);
+    expect(pakaiBandingKata(classify("Nur Hidayat", "Nur Hidayah"))).toBe(false);
   });
 });
