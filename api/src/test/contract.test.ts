@@ -55,7 +55,7 @@ describe("Kontrak OpenAPI (plan/api/openapi.yaml)", () => {
   beforeAll(async () => {
     const rawYaml = readFileSync(resolve(process.cwd(), "../plan/api/openapi.yaml"), "utf8");
     spec = YAML.parse(rawYaml);
-    expect(spec.info.version).toBe("1.1.0");
+    expect(spec.info.version).toBe("1.2.0");
 
     const normalizedComponents = normalizeOpenApiSchema(spec.components.schemas) as Record<string, unknown>;
     ajv = new Ajv({ strict: false, allErrors: true });
@@ -127,11 +127,37 @@ describe("Kontrak OpenAPI (plan/api/openapi.yaml)", () => {
     expect(html).toContain("/openapi.yaml");
   });
 
-  it("memvalidasi seluruh respons GET dan POST terhadap skema openapi.yaml 1.1.0", async () => {
+  it("memvalidasi seluruh respons GET dan POST terhadap skema openapi.yaml 1.2.0", async () => {
     const app = createApp({
       db: conn.db,
       config: TEST_CONFIG,
       verifyTurnstile: async (token) => token === "ok",
+      fetchCuaca: async (adm4) => ({
+        lokasi: {
+          adm4,
+          desa: "Duren Sawit",
+          kecamatan: "Duren Sawit",
+          kotkab: "Kota Adm. Jakarta Timur",
+        },
+        data: [
+          {
+            cuaca: [
+              [
+                {
+                  local_datetime: "2026-12-02 21:00:00",
+                  t: 27,
+                  hu: 82,
+                  tp: 1.5,
+                  ws: 8.5,
+                  weather: 61,
+                  weather_desc: "Hujan Ringan",
+                  image: "https://api-apps.bmkg.go.id/storage/icon/cuaca/hujan ringan-pm.svg",
+                },
+              ],
+            ],
+          },
+        ],
+      }),
       now: () => new Date("2026-12-02T14:00:00Z"),
     });
 
@@ -142,6 +168,14 @@ describe("Kontrak OpenAPI (plan/api/openapi.yaml)", () => {
     const wilayah = await app.request("/v1/wilayah");
     expect(wilayah.status).toBe(200);
     assertMatchesContract("/v1/wilayah", "get", 200, await wilayah.json());
+
+    const kec = await app.request("/v1/wilayah/kecamatan?q=cakung");
+    expect(kec.status).toBe(200);
+    assertMatchesContract("/v1/wilayah/kecamatan", "get", 200, await kec.json());
+
+    const kecBad = await app.request("/v1/wilayah/kecamatan?kota=INVALID");
+    expect(kecBad.status).toBe(400);
+    assertMatchesContract("/v1/wilayah/kecamatan", "get", 400, await kecBad.json());
 
     const kantorList = await app.request("/v1/kantor");
     expect(kantorList.status).toBe(200);
@@ -162,6 +196,42 @@ describe("Kontrak OpenAPI (plan/api/openapi.yaml)", () => {
     const berkas = await app.request("/v1/berkas?jenis=dukcapil");
     expect(berkas.status).toBe(200);
     assertMatchesContract("/v1/berkas", "get", 200, await berkas.json());
+
+    const cuaca = await app.request("/v1/cuaca?kantorId=jakarta-timur-dukcapil");
+    expect(cuaca.status).toBe(200);
+    assertMatchesContract("/v1/cuaca", "get", 200, await cuaca.json());
+
+    const cuacaBad = await app.request("/v1/cuaca");
+    expect(cuacaBad.status).toBe(400);
+    assertMatchesContract("/v1/cuaca", "get", 400, await cuacaBad.json());
+
+    const cuacaMissing = await app.request("/v1/cuaca?kantorId=tidak-ada");
+    expect(cuacaMissing.status).toBe(404);
+    assertMatchesContract("/v1/cuaca", "get", 404, await cuacaMissing.json());
+
+    const libur = await app.request("/v1/libur?tahun=2026");
+    expect(libur.status).toBe(200);
+    assertMatchesContract("/v1/libur", "get", 200, await libur.json());
+
+    const liburBad = await app.request("/v1/libur?tahun=1999");
+    expect(liburBad.status).toBe(400);
+    assertMatchesContract("/v1/libur", "get", 400, await liburBad.json());
+
+    const statistik = await app.request("/v1/statistik");
+    expect(statistik.status).toBe(200);
+    assertMatchesContract("/v1/statistik", "get", 200, await statistik.json());
+
+    const eksporJson = await app.request("/v1/ekspor?format=json");
+    expect(eksporJson.status).toBe(200);
+    assertMatchesContract("/v1/ekspor", "get", 200, await eksporJson.json());
+
+    const eksporCsv = await app.request("/v1/ekspor?format=csv");
+    expect(eksporCsv.status).toBe(200);
+    expect(eksporCsv.headers.get("content-type")).toContain("text/csv");
+
+    const hakWarga = await app.request("/v1/hak-warga");
+    expect(hakWarga.status).toBe(200);
+    assertMatchesContract("/v1/hak-warga", "get", 200, await hakWarga.json());
 
     const postOk = await app.request("/v1/laporan", {
       method: "POST",

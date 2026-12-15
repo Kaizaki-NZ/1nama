@@ -300,3 +300,4 @@ Data awal kantor, berkas, dan laporan simulasi diambil dari `prototype/js/data.j
 | 2026-12-02 | 1.0-draf | Versi pertama | Menunggu frontend + backend |
 | 2026-12-02 | 1.0.0 | Kontrak dibekukan: konfirmasi K-02 (`lamaHari` opsional untuk `pungli`, wajib untuk `lambat` & `baik`) | Frontend + backend |
 | 2026-12-07 | 1.1.0 | Tambah kolom opsional `transit` (`TitikTransit[]`, `ModaTransit`) pada `Kantor` (non-breaking di `/v1`) | Frontend + backend |
+| 2026-12-15 | 1.2.0 | Tambah kolom opsional `kodeAdm4` & `statusBuka` pada `Kantor` serta endpoint baru `/v1/cuaca` (BMKG), `/v1/libur`, `/v1/statistik`, `/v1/ekspor` (JSON/CSV), `/v1/hak-warga`, dan `/v1/wilayah/kecamatan` (non-breaking di `/v1`) | Backend (handoff ke frontend) |

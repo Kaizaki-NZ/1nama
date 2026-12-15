@@ -5,18 +5,25 @@ import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AppConfig } from "./config.js";
 import type { AppDb } from "./db/client.js";
+import { createBmkgService, type CuacaFetcher } from "./domain/bmkg.js";
 import { galatJson } from "./domain/contract.js";
 import { createTurnstileVerifier, type TurnstileVerifier } from "./domain/turnstile.js";
 import { createBerkasRoutes } from "./routes/berkas.js";
+import { createCuacaRoutes } from "./routes/cuaca.js";
+import { createEksporRoutes } from "./routes/ekspor.js";
+import { createHakWargaRoutes } from "./routes/hak-warga.js";
 import { createKantorRoutes } from "./routes/kantor.js";
 import { createLaporanRoutes } from "./routes/laporan.js";
+import { createLiburRoutes } from "./routes/libur.js";
 import { createMetaRoutes } from "./routes/meta.js";
+import { createStatistikRoutes } from "./routes/statistik.js";
 import { createWilayahRoutes } from "./routes/wilayah.js";
 
 export interface AppDeps {
   db: AppDb;
   config: AppConfig;
   verifyTurnstile?: TurnstileVerifier;
+  fetchCuaca?: CuacaFetcher;
   now?: () => Date;
   log?: (line: string) => void;
 }
@@ -32,6 +39,7 @@ function compileOriginMatcher(patterns: string[]): (origin: string) => boolean {
 export function createApp(deps: AppDeps) {
   const { db, config } = deps;
   const verifyTurnstile = deps.verifyTurnstile ?? createTurnstileVerifier(config.turnstileSecretKey);
+  const bmkg = createBmkgService({ fetcher: deps.fetchCuaca, now: deps.now });
   const isOriginAllowed = compileOriginMatcher(config.corsOrigins);
   const log =
     deps.log ??
@@ -101,8 +109,13 @@ export function createApp(deps: AppDeps) {
 
   app.route("/v1/meta", createMetaRoutes(db, config));
   app.route("/v1/wilayah", createWilayahRoutes(db));
-  app.route("/v1/kantor", createKantorRoutes(db, config));
+  app.route("/v1/kantor", createKantorRoutes(db, config, deps.now));
   app.route("/v1/berkas", createBerkasRoutes(db, config));
+  app.route("/v1/cuaca", createCuacaRoutes(db, bmkg));
+  app.route("/v1/libur", createLiburRoutes(deps.now));
+  app.route("/v1/statistik", createStatistikRoutes(db, config));
+  app.route("/v1/ekspor", createEksporRoutes(db, config, deps.now));
+  app.route("/v1/hak-warga", createHakWargaRoutes());
   app.route(
     "/v1/laporan",
     createLaporanRoutes({

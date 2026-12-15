@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../app.js";
 import type { AppConfig } from "../config.js";
+import type { BmkgRawResponse, CuacaFetcher } from "../domain/bmkg.js";
 import { createDbConnection, type DbConnection } from "../db/client.js";
 import { ensureSchema } from "../db/migrate.js";
 import { laporan, rateLimit } from "../db/schema.js";
@@ -22,10 +23,38 @@ const TEST_CONFIG: AppConfig = {
 
 const FIXED_NOW = new Date("2026-12-02T14:30:00Z"); // 21:30:00 WIB
 
+const MOCK_BMKG: BmkgRawResponse = {
+  lokasi: {
+    adm4: "31.75.07.1001",
+    desa: "Duren Sawit",
+    kecamatan: "Duren Sawit",
+    kotkab: "Kota Adm. Jakarta Timur",
+  },
+  data: [
+    {
+      cuaca: [
+        [
+          {
+            local_datetime: "2026-12-02 22:00:00",
+            t: 27,
+            hu: 84,
+            tp: 1.8,
+            ws: 9.2,
+            weather: 61,
+            weather_desc: "Hujan Ringan",
+            image: "https://api-apps.bmkg.go.id/storage/icon/cuaca/hujan ringan-pm.svg",
+          },
+        ],
+      ],
+    },
+  ],
+};
+
 describe("Satu Nama API integration", () => {
   let conn: DbConnection;
   let logs: string[];
   let turnstileResult: boolean;
+  let fetchCuaca: CuacaFetcher;
 
   beforeEach(async () => {
     conn = await createDbConnection("pglite://:memory:");
@@ -33,6 +62,7 @@ describe("Satu Nama API integration", () => {
     await runSeed(conn.db);
     logs = [];
     turnstileResult = true;
+    fetchCuaca = async () => MOCK_BMKG;
   });
 
   afterEach(async () => {
@@ -44,6 +74,7 @@ describe("Satu Nama API integration", () => {
       db: conn.db,
       config: TEST_CONFIG,
       verifyTurnstile: async () => turnstileResult,
+      fetchCuaca: (adm4) => fetchCuaca(adm4),
       now: () => FIXED_NOW,
       log: (line) => logs.push(line),
     });
@@ -368,7 +399,131 @@ describe("Satu Nama API integration", () => {
     });
 
     const res = await app.request("/v1/kantor/jakarta-timur-pn");
-    const json = (await res.json()) as { data: { indeks: { n: number } } };
+    const json = (await res.json()) as { data: { indeks: { n: number }; kodeAdm4: string; statusBuka: { buka: boolean; bukaBerikutnya: string } } };
     expect(json.data.indeks.n).toBe(3); // hanya 3 laporan simulasi tayang
+    expect(json.data.kodeAdm4).toBe("31.75.06.1003");
+    expect(json.data.statusBuka.buka).toBe(false);
+    expect(json.data.statusBuka.bukaBerikutnya).toBe("2026-12-03 08:00 WIB");
+  });
+
+  it("GET /v1/wilayah/kecamatan mendukung pencarian 42 kecamatan DKI dan filter kota", async () => {
+    const app = makeApp();
+    const allRes = await app.request("/v1/wilayah/kecamatan");
+    expect(allRes.status).toBe(200);
+    const allJson = (await allRes.json()) as { data: Array<{ id: string; kota: string; kantorIds: string[] }> };
+    expect(allJson.data).toHaveLength(42);
+
+    const searchRes = await app.request("/v1/wilayah/kecamatan?q=duren");
+    expect(searchRes.status).toBe(200);
+    const searchJson = (await searchRes.json()) as { data: Array<{ id: string; kota: string; kantorIds: string[] }> };
+    expect(searchJson.data).toHaveLength(1);
+    expect(searchJson.data[0]?.id).toBe("duren-sawit");
+    expect(searchJson.data[0]?.kota).toBe("jakarta-timur");
+    expect(searchJson.data[0]?.kantorIds).toContain("jakarta-timur-dukcapil");
+    expect(searchJson.data[0]?.kantorIds).toContain("jakarta-selatan-mpp");
+
+    const badRes = await app.request("/v1/wilayah/kecamatan?asing=1");
+    expect(badRes.status).toBe(400);
+  });
+
+  it("GET /v1/cuaca mengembalikan prakiraan BMKG per kantor/kota dan fallback aman saat gagal", async () => {
+    const app = makeApp();
+    const res = await app.request("/v1/cuaca?kantorId=jakarta-timur-dukcapil");
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as {
+      data: { tersedia: boolean; kodeAdm4: string; peringatanBerkas: { bawaMapAntiAir: boolean } };
+    };
+    expect(json.data.tersedia).toBe(true);
+    expect(json.data.kodeAdm4).toBe("31.75.07.1001");
+    expect(json.data.peringatanBerkas.bawaMapAntiAir).toBe(true);
+
+    const byKota = await app.request("/v1/cuaca?kota=jakarta-selatan");
+    expect(byKota.status).toBe(200);
+
+    const emptyParam = await app.request("/v1/cuaca");
+    expect(emptyParam.status).toBe(400);
+
+    const bothParam = await app.request("/v1/cuaca?kantorId=jakarta-timur-dukcapil&kota=jakarta-timur");
+    expect(bothParam.status).toBe(400);
+
+    const missing = await app.request("/v1/cuaca?kantorId=tidak-ada");
+    expect(missing.status).toBe(404);
+
+    // Simulasi upstream BMKG gagal untuk kota lain yang belum di-cache
+    fetchCuaca = async () => {
+      throw new Error("BMKG timeout");
+    };
+    const fallback = await app.request("/v1/cuaca?kota=jakarta-utara");
+    expect(fallback.status).toBe(200);
+    const fbJson = (await fallback.json()) as { data: { tersedia: boolean; saatIni: null } };
+    expect(fbJson.data.tersedia).toBe(false);
+    expect(fbJson.data.saatIni).toBeNull();
+  });
+
+  it("GET /v1/libur mengembalikan hari libur nasional SKB 3 Menteri dan menolak tahun tidak didukung", async () => {
+    const app = makeApp();
+    const defRes = await app.request("/v1/libur");
+    expect(defRes.status).toBe(200);
+    const defJson = (await defRes.json()) as { data: { tahun: number; hari: Array<{ tanggal: string }> } };
+    expect(defJson.data.tahun).toBe(2026);
+    expect(defJson.data.hari.some((h) => h.tanggal === "2026-08-17")).toBe(true);
+
+    const y2027 = await app.request("/v1/libur?tahun=2027");
+    expect(y2027.status).toBe(200);
+
+    const badYear = await app.request("/v1/libur?tahun=2020");
+    expect(badYear.status).toBe(400);
+  });
+
+  it("GET /v1/statistik dan GET /v1/ekspor (JSON & CSV) mengembalikan agregasi anonim SDG 16", async () => {
+    const app = makeApp();
+    const statRes = await app.request("/v1/statistik");
+    expect(statRes.status).toBe(200);
+    const statJson = (await statRes.json()) as {
+      data: {
+        ringkasan: { totalKantor: number; totalLaporan: number };
+        perKota: Array<{ kota: string }>;
+        perJenis: Array<{ jenis: string }>;
+        trenBulanan: Array<{ bulan: string }>;
+      };
+    };
+    expect(statJson.data.ringkasan.totalKantor).toBe(21);
+    expect(statJson.data.ringkasan.totalLaporan).toBeGreaterThan(0);
+    expect(statJson.data.perKota).toHaveLength(5);
+    expect(statJson.data.perJenis).toHaveLength(5);
+    expect(statJson.data.trenBulanan.length).toBeGreaterThan(0);
+
+    const expJsonRes = await app.request("/v1/ekspor?format=json");
+    expect(expJsonRes.status).toBe(200);
+    const expJson = (await expJsonRes.json()) as { lisensi: string; data: Array<{ id: string }> };
+    expect(expJson.lisensi).toBe("CC BY 4.0");
+    expect(expJson.data).toHaveLength(21);
+
+    const expCsvRes = await app.request("/v1/ekspor?format=csv&kota=jakarta-timur");
+    expect(expCsvRes.status).toBe(200);
+    expect(expCsvRes.headers.get("content-type")).toContain("text/csv");
+    expect(expCsvRes.headers.get("content-disposition")).toContain("satunama-transparansi-dki.csv");
+    const csvLines = (await expCsvRes.text()).trim().split("\n");
+    expect(csvLines).toHaveLength(5); // 1 header + 4 kantor Jakarta Timur
+
+    const badFormat = await app.request("/v1/ekspor?format=xml");
+    expect(badFormat.status).toBe(400);
+  });
+
+  it("GET /v1/hak-warga mengembalikan kartu hak warga bersumber hukum resmi", async () => {
+    const app = makeApp();
+    const allRes = await app.request("/v1/hak-warga");
+    expect(allRes.status).toBe(200);
+    const allJson = (await allRes.json()) as { data: Array<{ jenis: string; dasarHukum: string }> };
+    expect(allJson.data).toHaveLength(5);
+
+    const dukRes = await app.request("/v1/hak-warga?jenis=dukcapil");
+    expect(dukRes.status).toBe(200);
+    const dukJson = (await dukRes.json()) as { data: Array<{ jenis: string; dasarHukum: string }> };
+    expect(dukJson.data).toHaveLength(1);
+    expect(dukJson.data[0]?.dasarHukum).toContain("UU No. 24 Tahun 2013 Pasal 79A");
+
+    const badRes = await app.request("/v1/hak-warga?jenis=palsu");
+    expect(badRes.status).toBe(400);
   });
 });

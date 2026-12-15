@@ -5,6 +5,7 @@ import type { AppDb } from "../db/client.js";
 import { kantor, laporan } from "../db/schema.js";
 import { galatJson, JenisKantorSchema, SlugSchema, type JenisKantor } from "../domain/contract.js";
 import { hitungIndeks, type LaporanRingkas } from "../domain/indeks.js";
+import { hitungStatusBuka } from "../domain/libur.js";
 
 type KantorRow = typeof kantor.$inferSelect;
 
@@ -12,6 +13,7 @@ export function formatKantor(
   row: KantorRow,
   reportRows: readonly LaporanRingkas[],
   config: Pick<AppConfig, "indeksMinLaporan" | "indeksAmbangBebasPungli">,
+  now: Date = new Date(),
 ) {
   return {
     id: row.id,
@@ -45,10 +47,12 @@ export function formatKantor(
     terverifikasi: row.terverifikasi,
     indeks: hitungIndeks(reportRows, row.slaMax, config),
     transit: row.transit ?? [],
+    kodeAdm4: row.kodeAdm4 ?? null,
+    statusBuka: hitungStatusBuka(row.jamLayanan, now),
   };
 }
 
-export function createKantorRoutes(db: AppDb, config: AppConfig) {
+export function createKantorRoutes(db: AppDb, config: AppConfig, now: () => Date = () => new Date()) {
   const app = new Hono();
 
   app.get("/", async (c) => {
@@ -127,8 +131,9 @@ export function createKantorRoutes(db: AppDb, config: AppConfig) {
       }
     }
 
+    const currentNow = now();
     return c.json({
-      data: officeRows.map((row) => formatKantor(row, reportsByOffice.get(row.id) ?? [], config)),
+      data: officeRows.map((row) => formatKantor(row, reportsByOffice.get(row.id) ?? [], config, currentNow)),
     });
   });
 
@@ -149,7 +154,7 @@ export function createKantorRoutes(db: AppDb, config: AppConfig) {
       .where(and(eq(laporan.kantorId, office.id), eq(laporan.status, "tayang")));
 
     return c.json({
-      data: formatKantor(office, reportRows, config),
+      data: formatKantor(office, reportRows, config, now()),
     });
   });
 

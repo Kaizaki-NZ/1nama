@@ -1,7 +1,7 @@
 # Satu Nama API
 
 Backend publik anonim untuk **Satu Nama** (Techcomfest 2027 · SDG 16).
-Kontrak API mengacu pada [../plan/api/openapi.yaml](../plan/api/openapi.yaml) versi `1.0.0`.
+Kontrak API mengacu pada [../plan/api/openapi.yaml](../plan/api/openapi.yaml) versi `1.2.0`.
 
 ## Stack
 
@@ -43,7 +43,8 @@ npm test
 
 Rangkaian uji mencakup:
 - Uji unit rumus indeks warga (`24 -> 25` / `92% -> 88%`, `n < 5`, validasi bulan `Asia/Jakarta`).
-- Uji integrasi semua 6 endpoint, validasi kolom tak dikenal (`400 VALIDASI`), Turnstile (`400 TURNSTILE_GAGAL`), batas laju harian & per jam (`429 BATAS_HARIAN`, `429 TERLALU_SERING` + `Retry-After`), moderasi (`status = 'ditandai'`), dan audit privasi (`laporan` dan log bebas IP/UA/body).
+- Uji unit domain v1.2 (`statusBuka` WIB & hari libur nasional, layanan cuaca BMKG dengan cache TTL 30 menit/singleflight/fallback, pencarian 42 kecamatan DKI, dan pengamanan sel CSV).
+- Uji integrasi seluruh endpoint (`/v1/meta`, `/v1/wilayah`, `/v1/wilayah/kecamatan`, `/v1/kantor`, `/v1/berkas`, `/v1/cuaca`, `/v1/libur`, `/v1/statistik`, `/v1/ekspor`, `/v1/hak-warga`, `/v1/laporan`), validasi kolom tak dikenal (`400 VALIDASI`), Turnstile (`400 TURNSTILE_GAGAL`), batas laju harian & per jam (`429 BATAS_HARIAN`, `429 TERLALU_SERING` + `Retry-After`), moderasi (`status = 'ditandai'`), dan audit privasi (`laporan` dan log bebas IP/UA/body).
 - Uji kontrak otomatis langsung terhadap `../plan/api/openapi.yaml`.
 
 ## Variabel lingkungan

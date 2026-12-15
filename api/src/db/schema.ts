@@ -51,6 +51,7 @@ export const kantor = pgTable("kantor", {
   dicekPada: text("dicek_pada").notNull(),
   terverifikasi: boolean("terverifikasi").notNull().default(false),
   transit: jsonb("transit").$type<TitikTransitRow[]>().notNull().default(sql`'[]'::jsonb`),
+  kodeAdm4: text("kode_adm4"),
 });
 
 export const berkasButir = pgTable("berkas_butir", {

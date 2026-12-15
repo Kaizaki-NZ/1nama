@@ -29,10 +29,12 @@ CREATE TABLE IF NOT EXISTS kantor (
   sumber text NOT NULL,
   dicek_pada text NOT NULL CHECK (dicek_pada ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'),
   terverifikasi boolean NOT NULL DEFAULT false,
-  transit jsonb NOT NULL DEFAULT '[]'::jsonb
+  transit jsonb NOT NULL DEFAULT '[]'::jsonb,
+  kode_adm4 text
 );
 
 ALTER TABLE kantor ADD COLUMN IF NOT EXISTS transit jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE kantor ADD COLUMN IF NOT EXISTS kode_adm4 text;
 
 CREATE TABLE IF NOT EXISTS berkas_butir (
   id text PRIMARY KEY,

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Satu Nama API
-  version: 1.1.0
+  version: 1.2.0
   summary: Data kantor, checklist berkas, dan laporan warga anonim untuk Satu Nama.
   description: |
     Kontrak antara frontend (Next.js, tim frontend) dan backend (teman backend).
@@ -15,6 +15,9 @@ tags:
   - name: meta
   - name: kantor
   - name: laporan
+  - name: siap-berangkat
+  - name: transparansi
+  - name: panduan
 paths:
   /v1/meta:
     get:
@@ -49,6 +52,41 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Wilayah'
+        '500':
+          $ref: '#/components/responses/GalatServer'
+  /v1/wilayah/kecamatan:
+    get:
+      tags: [kantor]
+      operationId: getKecamatanList
+      summary: Pencarian 42 kecamatan DKI Jakarta beserta kota dan daftar ID kantor terkait
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 60
+        - name: kota
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Slug'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Kecamatan'
+        '400':
+          $ref: '#/components/responses/Validasi'
         '500':
           $ref: '#/components/responses/GalatServer'
   /v1/kantor:
@@ -201,6 +239,175 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Galat'
+        '500':
+          $ref: '#/components/responses/GalatServer'
+  /v1/cuaca:
+    get:
+      tags: [siap-berangkat]
+      operationId: getCuaca
+      summary: Prakiraan cuaca resmi BMKG per kelurahan kantor atau kota beserta saran pengamanan berkas
+      parameters:
+        - name: kantorId
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Slug'
+        - name: kota
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Slug'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CuacaKantor'
+        '400':
+          $ref: '#/components/responses/Validasi'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+        '500':
+          $ref: '#/components/responses/GalatServer'
+  /v1/libur:
+    get:
+      tags: [siap-berangkat]
+      operationId: getLibur
+      summary: Daftar hari libur nasional dan cuti bersama Indonesia (SKB 3 Menteri) untuk kalkulator tenggat
+      parameters:
+        - name: tahun
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 2026
+            maximum: 2027
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KalenderLibur'
+        '400':
+          $ref: '#/components/responses/Validasi'
+        '500':
+          $ref: '#/components/responses/GalatServer'
+  /v1/statistik:
+    get:
+      tags: [transparansi]
+      operationId: getStatistik
+      summary: Agregasi anonim transparansi layanan se-DKI Jakarta untuk dashboard SDG 16
+      parameters:
+        - name: kota
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Slug'
+        - name: jenis
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/JenisKantor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/StatistikTransparansi'
+        '400':
+          $ref: '#/components/responses/Validasi'
+        '500':
+          $ref: '#/components/responses/GalatServer'
+  /v1/ekspor:
+    get:
+      tags: [transparansi]
+      operationId: getEkspor
+      summary: Ekspor data terbuka teragregasi indeks layanan per kantor dalam format JSON atau CSV
+      parameters:
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [json, csv]
+            default: json
+        - name: kota
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Slug'
+        - name: jenis
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/JenisKantor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EksporTransparansi'
+            text/csv:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Validasi'
+        '500':
+          $ref: '#/components/responses/GalatServer'
+  /v1/hak-warga:
+    get:
+      tags: [panduan]
+      operationId: getHakWarga
+      summary: Kartu hak warga, dasar hukum tarif resmi, panduan loket, dan kanal pengaduan per jenis kantor
+      parameters:
+        - name: jenis
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/JenisKantor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HakWarga'
+        '400':
+          $ref: '#/components/responses/Validasi'
         '500':
           $ref: '#/components/responses/GalatServer'
 components:
@@ -455,6 +662,450 @@ components:
           description: Daftar halte/stasiun angkutan umum terdekat (TransJakarta GTFS & stasiun rel Jakarta). Opsional di v1.1.0.
           items:
             $ref: '#/components/schemas/TitikTransit'
+        kodeAdm4:
+          type: [string, 'null']
+          description: Kode kelurahan Kemendagri/BMKG (mis. 31.75.07.1001). Opsional di v1.2.0.
+        statusBuka:
+          $ref: '#/components/schemas/StatusBuka'
+    StatusBuka:
+      type: object
+      additionalProperties: false
+      required: [buka, label, alasanLibur, tutupPada, bukaBerikutnya]
+      properties:
+        buka:
+          type: boolean
+        label:
+          type: string
+        alasanLibur:
+          type: [string, 'null']
+        tutupPada:
+          type: [string, 'null']
+        bukaBerikutnya:
+          type: [string, 'null']
+    Kecamatan:
+      type: object
+      additionalProperties: false
+      required: [id, nama, kota, namaKota, kodeAdm3, kantorIds]
+      properties:
+        id:
+          $ref: '#/components/schemas/Slug'
+        nama:
+          type: string
+        kota:
+          $ref: '#/components/schemas/Slug'
+        namaKota:
+          type: string
+        kodeAdm3:
+          type: string
+        kantorIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slug'
+    LokasiCuaca:
+      type: object
+      additionalProperties: false
+      required: [kelurahan, kecamatan, kota]
+      properties:
+        kelurahan:
+          type: string
+        kecamatan:
+          type: string
+        kota:
+          type: string
+    SlotCuaca:
+      type: object
+      additionalProperties: false
+      required: [waktuLokal, suhuC, kelembapanPersen, kodeCuaca, kondisi, curahHujanMm, kecepatanAnginKmh, ikonUrl]
+      properties:
+        waktuLokal:
+          type: string
+        suhuC:
+          type: number
+        kelembapanPersen:
+          type: integer
+          minimum: 0
+          maximum: 100
+        kodeCuaca:
+          type: integer
+        kondisi:
+          type: string
+        curahHujanMm:
+          type: number
+          minimum: 0
+        kecepatanAnginKmh:
+          type: number
+          minimum: 0
+        ikonUrl:
+          type: [string, 'null']
+    PeringatanBerkas:
+      type: object
+      additionalProperties: false
+      required: [bawaMapAntiAir, tingkat, pesan]
+      properties:
+        bawaMapAntiAir:
+          type: boolean
+        tingkat:
+          type: string
+          enum: [aman, waspada, tinggi]
+        pesan:
+          type: string
+    CuacaKantor:
+      type: object
+      additionalProperties: false
+      required:
+        - tersedia
+        - kantorId
+        - kota
+        - kodeAdm4
+        - lokasi
+        - saatIni
+        - prakiraanHariIni
+        - peringatanBerkas
+        - sumber
+        - sumberUrl
+        - diperbaruiPada
+      properties:
+        tersedia:
+          type: boolean
+        kantorId:
+          type: [string, 'null']
+        kota:
+          $ref: '#/components/schemas/Slug'
+        kodeAdm4:
+          type: string
+        lokasi:
+          oneOf:
+            - $ref: '#/components/schemas/LokasiCuaca'
+            - type: 'null'
+        saatIni:
+          oneOf:
+            - $ref: '#/components/schemas/SlotCuaca'
+            - type: 'null'
+        prakiraanHariIni:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlotCuaca'
+        peringatanBerkas:
+          oneOf:
+            - $ref: '#/components/schemas/PeringatanBerkas'
+            - type: 'null'
+        sumber:
+          type: string
+        sumberUrl:
+          type: string
+          format: uri
+        diperbaruiPada:
+          type: string
+          format: date-time
+    HariLibur:
+      type: object
+      additionalProperties: false
+      required: [tanggal, nama, jenis]
+      properties:
+        tanggal:
+          $ref: '#/components/schemas/Tanggal'
+        nama:
+          type: string
+        jenis:
+          type: string
+          enum: [libur-nasional, cuti-bersama]
+    KalenderLibur:
+      type: object
+      additionalProperties: false
+      required: [tahun, sumber, dicekPada, catatan, hari]
+      properties:
+        tahun:
+          type: integer
+        sumber:
+          type: string
+          format: uri
+        dicekPada:
+          $ref: '#/components/schemas/Tanggal'
+        catatan:
+          type: string
+        hari:
+          type: array
+          items:
+            $ref: '#/components/schemas/HariLibur'
+    StatistikRingkasan:
+      type: object
+      additionalProperties: false
+      required:
+        - totalKantor
+        - totalLaporan
+        - kantorCukupData
+        - kantorSesuai
+        - kantorPerhatian
+        - kantorKurangData
+        - rataPersenBebasPungli
+        - rataLamaHari
+        - simulasi
+      properties:
+        totalKantor:
+          type: integer
+          minimum: 0
+        totalLaporan:
+          type: integer
+          minimum: 0
+        kantorCukupData:
+          type: integer
+          minimum: 0
+        kantorSesuai:
+          type: integer
+          minimum: 0
+        kantorPerhatian:
+          type: integer
+          minimum: 0
+        kantorKurangData:
+          type: integer
+          minimum: 0
+        rataPersenBebasPungli:
+          type: [integer, 'null']
+        rataLamaHari:
+          type: [number, 'null']
+        simulasi:
+          type: boolean
+    StatistikKota:
+      type: object
+      additionalProperties: false
+      required:
+        - kota
+        - nama
+        - totalKantor
+        - totalLaporan
+        - kantorSesuai
+        - kantorPerhatian
+        - rataPersenBebasPungli
+        - rataLamaHari
+      properties:
+        kota:
+          $ref: '#/components/schemas/Slug'
+        nama:
+          type: string
+        totalKantor:
+          type: integer
+          minimum: 0
+        totalLaporan:
+          type: integer
+          minimum: 0
+        kantorSesuai:
+          type: integer
+          minimum: 0
+        kantorPerhatian:
+          type: integer
+          minimum: 0
+        rataPersenBebasPungli:
+          type: [integer, 'null']
+        rataLamaHari:
+          type: [number, 'null']
+    StatistikJenis:
+      type: object
+      additionalProperties: false
+      required: [jenis, totalKantor, totalLaporan, rataHariWarga, rataSlaResmiMax, persenBebasPungli]
+      properties:
+        jenis:
+          $ref: '#/components/schemas/JenisKantor'
+        totalKantor:
+          type: integer
+          minimum: 0
+        totalLaporan:
+          type: integer
+          minimum: 0
+        rataHariWarga:
+          type: [number, 'null']
+        rataSlaResmiMax:
+          type: [number, 'null']
+        persenBebasPungli:
+          type: [integer, 'null']
+    SebaranPungli:
+      type: object
+      additionalProperties: false
+      required: [lt50rb, '50-150rb', '150-500rb', gt500rb]
+      properties:
+        lt50rb:
+          type: integer
+          minimum: 0
+        '50-150rb':
+          type: integer
+          minimum: 0
+        '150-500rb':
+          type: integer
+          minimum: 0
+        gt500rb:
+          type: integer
+          minimum: 0
+    TrenBulan:
+      type: object
+      additionalProperties: false
+      required: [bulan, totalLaporan, laporanPungli, persenBebasPungli, rataLamaHari]
+      properties:
+        bulan:
+          $ref: '#/components/schemas/Bulan'
+        totalLaporan:
+          type: integer
+          minimum: 0
+        laporanPungli:
+          type: integer
+          minimum: 0
+        persenBebasPungli:
+          type: integer
+          minimum: 0
+          maximum: 100
+        rataLamaHari:
+          type: [number, 'null']
+    StatistikTransparansi:
+      type: object
+      additionalProperties: false
+      required: [ringkasan, perKota, perJenis, sebaranPungli, trenBulanan]
+      properties:
+        ringkasan:
+          $ref: '#/components/schemas/StatistikRingkasan'
+        perKota:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatistikKota'
+        perJenis:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatistikJenis'
+        sebaranPungli:
+          $ref: '#/components/schemas/SebaranPungli'
+        trenBulanan:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrenBulan'
+    BarisEkspor:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kota
+        - jenis
+        - nama
+        - tarifGratis
+        - tarifLabel
+        - slaMin
+        - slaMax
+        - jumlahLaporan
+        - rataHariWarga
+        - persenBebasPungli
+        - statusIndeks
+        - simulasi
+        - sumber
+        - dicekPada
+        - terverifikasi
+      properties:
+        id:
+          $ref: '#/components/schemas/Slug'
+        kota:
+          $ref: '#/components/schemas/Slug'
+        jenis:
+          $ref: '#/components/schemas/JenisKantor'
+        nama:
+          type: string
+        tarifGratis:
+          type: boolean
+        tarifLabel:
+          type: string
+        slaMin:
+          type: [integer, 'null']
+        slaMax:
+          type: [integer, 'null']
+        jumlahLaporan:
+          type: integer
+          minimum: 0
+        rataHariWarga:
+          type: [number, 'null']
+        persenBebasPungli:
+          type: [integer, 'null']
+        statusIndeks:
+          $ref: '#/components/schemas/StatusIndeks'
+        simulasi:
+          type: boolean
+        sumber:
+          type: string
+          format: uri
+        dicekPada:
+          $ref: '#/components/schemas/Tanggal'
+        terverifikasi:
+          type: boolean
+    EksporTransparansi:
+      type: object
+      additionalProperties: false
+      required: [dibuatPada, lisensi, catatan, data]
+      properties:
+        dibuatPada:
+          type: string
+          format: date-time
+        lisensi:
+          type: string
+        catatan:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BarisEkspor'
+    PanduanLoket:
+      type: object
+      additionalProperties: false
+      required: [situasi, langkah]
+      properties:
+        situasi:
+          type: string
+        langkah:
+          type: string
+    KanalPengaduan:
+      type: object
+      additionalProperties: false
+      required: [nama, url, keterangan]
+      properties:
+        nama:
+          type: string
+        url:
+          type: string
+          format: uri
+        keterangan:
+          type: string
+    HakWarga:
+      type: object
+      additionalProperties: false
+      required:
+        - jenis
+        - judul
+        - tarifResmi
+        - dasarHukum
+        - ringkasanHak
+        - panduanLoket
+        - kanalPengaduan
+        - sumber
+        - dicekPada
+        - terverifikasi
+      properties:
+        jenis:
+          $ref: '#/components/schemas/JenisKantor'
+        judul:
+          type: string
+        tarifResmi:
+          type: string
+        dasarHukum:
+          type: string
+        ringkasanHak:
+          type: string
+        panduanLoket:
+          type: array
+          items:
+            $ref: '#/components/schemas/PanduanLoket'
+        kanalPengaduan:
+          type: array
+          items:
+            $ref: '#/components/schemas/KanalPengaduan'
+        sumber:
+          type: string
+          format: uri
+        dicekPada:
+          $ref: '#/components/schemas/Tanggal'
+        terverifikasi:
+          type: boolean
     ButirBerkas:
       type: object
       additionalProperties: false
