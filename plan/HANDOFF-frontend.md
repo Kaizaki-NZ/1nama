@@ -76,7 +76,8 @@ Skenario demo juri bisa dimuat lewat URL: `/cek?contoh=a`, `/cek?contoh=b`, `/ce
 8. Pindai OCR (F11, P2, opsional).
 9. Uji di ponsel asli (satu Android, satu iPhone), termasuk tekan-dan-tahan KartuIntip di Beranda.
 10. **Seksi Beranda di ponsel**: Lima Dokumen setinggi ±1.010 px di layar 812 px, jadi di ponsel satu seksi masih lebih dari satu layar. Di laptop dan desktop (1280×720 ke atas) sudah pas.
-11. **Performa KartuIntip** belum diukur di Lighthouse; lensa memakai filter SVG per bingkai saat kursor bergerak (loop berhenti sendiri saat diam).
+11. **Performa Beranda** (T8, 15 Des 2026): Lighthouse ponsel lokal 71. Langkah berikut yang paling berpengaruh: memuat GSAP/Lenis lewat `import()` setelah LCP dan mengurangi 384 elemen SVG di panggung Cerita (21 pin, label, rute). Keduanya berisiko pada transisi hero → peta, jadi belum dilakukan.
+12. **Performa KartuIntip** belum diukur di Lighthouse; lensa memakai filter SVG per bingkai saat kursor bergerak (loop berhenti sendiri saat diam).
 
 ## 6. Jebakan yang sudah ditemukan
 
@@ -128,6 +129,7 @@ Satu baris per perubahan, terbaru di atas.
 
 | Tanggal | Commit | Perubahan |
 | --- | --- | --- |
+| 15 Des 2026 | commit "T8: …" (sesudah `cd000f2`) | T8: Beranda. (1) `hero-rise` mulai dari `opacity: 0.01`: Chrome tidak menghitung elemen ber-opacity 0 sebagai LCP dan fade di compositor tidak memicu paint baru, sehingga paragraf hero baru dilaporkan setelah repaint akibat inisialisasi Cerita (LCP CPU 4×: 5.400 → 808 ms; tampilan sama). (2) `useAsetTunda` (`components/beranda/useAsetTunda.ts`): peta jalan SVG 309 KB di Cerita dan EmpatLangkah serta foto halte bab biaya baru dimuat pada niat menggulir pertama, bila halaman dibuka sudah tergulir, saat gerak dikurangi, atau setelah 8 detik; raster peta jalan memakan ±1 s main thread di CPU 4×. Lighthouse ponsel lokal: 58 → 71, TBT 710 → 460 ms, bobot 911 → 746 KiB. Belum mencapai 85: LCP simulasi masih ±4,8 s karena Lantern ikut menghitung hidrasi dan inisialisasi GSAP sebelum LCP. Foto raster sudah lewat `next/image`; AVIF dicoba tetapi foto halte malah 432 KiB, jadi tetap WebP. Tanpa JavaScript, peta jalan Beranda tidak tampil (pin dan label tetap) |
 | 15 Des 2026 | commit "T7: …" (sesudah `1c879aa`) | T7: /peta. `preconnect` ke tile.openstreetmap.org dan `dynamic(..., { ssr: false })` untuk Leaflet sudah ada. Masalahnya HTML awal kosong (Suspense karena `useSearchParams`), jadi ubin OSM 256 px menjadi LCP (4,3 s di CPU 4×). Kini fallback Suspense, keadaan memuat indeks, dan placeholder Leaflet memakai `PetaPratinjau` (raster WebP 74 KB jalan utama Jakarta, `scripts/pratinjau-peta.mjs`), dilukis sejak HTML pertama. LCP terukur 4.316 → 428 ms (CPU 4×); Lighthouse ponsel lokal 70 → 85, LCP 6,7 → 2,9 s. Filter dan mode daftar tidak berubah |
 | 15 Des 2026 | commit "T6: …" (sesudah `5efcfe0`) | T6: waktu tempuh antarkantor di panel rute memakai `formatDurasiMacet` (durasi OSRM ×2 sampai ×3, kelipatan 5 menit; "8,5 km ±10 menit" menjadi "±20–30 menit") dengan keterangan "Waktu tempuh perkiraan, tergantung lalu lintas." (+1 uji) |
 | 15 Des 2026 | commit "T5: …" (sesudah `03a6777`) | T5: klaim "Nama dan foto dokumen diproses di perangkatmu" di Footer dan Privasi /tentang diganti "Nama diproses di perangkatmu dan tidak dikirim ke server" (fitur foto tidak ada). "Tidak perlu NIK atau foto dokumen" di EmpatLangkah tetap |

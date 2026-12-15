@@ -388,9 +388,11 @@ html.lenis body {
 
 /* ---------- Beranda: masuk awal (CSS, jalan tanpa JavaScript) ---------- */
 
+/* Mulai dari 0.01, bukan 0: Chrome tidak menghitung elemen ber-opacity 0 sebagai LCP, dan fade di compositor tidak
+   memicu paint baru, sehingga LCP menunggu repaint berikutnya (terukur 5,4 s di CPU 4×). Secara visual sama. */
 @keyframes hero-rise {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(24px);
   }
 }

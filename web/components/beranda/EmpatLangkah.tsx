@@ -8,6 +8,7 @@ import { Chip } from "@/components/ui/Chip";
 import { PinKantorSvg } from "@/features/peta/ikon-kantor";
 import { align, tidy } from "@/lib/rules";
 import { HENTI_CONTOH, LEBAR, RUTE_CONTOH, SRC_JALAN, TINGGI, bingkaiRute } from "./peta-selam";
+import { useAsetTunda } from "./useAsetTunda";
 
 const ACUAN = tidy("Nur Hidayah");
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -60,10 +61,12 @@ function VisualHuruf() {
 const RUTE = bingkaiRute(4 / 3, 1.5);
 
 function VisualRute() {
+  // <image> di SVG selalu dimuat walau di luar layar; peta jalan ditunda seperti di Cerita.
+  const asetSiap = useAsetTunda();
   return (
     <figure className="w-full overflow-hidden rounded-[12px] border border-line bg-bg">
       <svg viewBox={RUTE.viewBox} className="block aspect-[4/3] w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-        <image href={SRC_JALAN} x="0" y="0" width={LEBAR} height={TINGGI} />
+        <image href={asetSiap ? SRC_JALAN : undefined} x="0" y="0" width={LEBAR} height={TINGGI} />
         <path d={RUTE_CONTOH} fill="none" className="stroke-accent" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         {HENTI_CONTOH.map((h) => (
           <PinKantorSvg key={h.id} jenis={h.jenis} kelas="pin-langkah pin-sorot" nomor={h.nomor} x={h.titik[0]} y={h.titik[1]} lebar={RUTE.lebar * 0.085} />

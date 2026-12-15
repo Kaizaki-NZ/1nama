@@ -13,6 +13,7 @@ import { formatJarak } from "@/lib/peta/rute";
 import { align, tidy } from "@/lib/rules";
 import { Hero } from "./Hero";
 import { HENTI_CONTOH, JARAK_CONTOH_M, LABEL_KOTA, LEBAR, PIN_SEMUA, RUTE_CONTOH, SRC_JALAN, TINGGI, kamera } from "./peta-selam";
+import { useAsetTunda } from "./useAsetTunda";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -57,6 +58,9 @@ export function Cerita() {
   // Kamera bergantung pada rasio panggung; diukur di klien. Nilai awal dipakai untuk HTML server dan mode statis.
   const [kam, setKam] = useState(() => kamera(16 / 10, false));
   const [ponsel, setPonsel] = useState(false);
+  // Peta jalan dan foto bab biaya baru tampil setelah digulir, tetapi semua lapis panggung bertumpuk di layar sehingga
+  // keduanya termuat (dan peta di-raster, ±1 s di CPU ponsel) sejak awal. Ditunda sampai ada niat menggulir.
+  const asetSiap = useAsetTunda();
 
   useLayoutEffect(() => {
     // Panggung aktif selalu selebar dan setinggi layar (100svh), jadi rasionya diambil dari jendela. Ukuran elemen
@@ -238,7 +242,7 @@ export function Cerita() {
                   <rect x="0" y="0" width={LEBAR} height={TINGGI} fill={`url(#${idPeta}-pudar)`} />
                 </mask>
               </defs>
-              <image href={SRC_JALAN} x="0" y="0" width={LEBAR} height={TINGGI} mask={`url(#${idPeta}-tepi)`} />
+              <image href={asetSiap ? SRC_JALAN : undefined} x="0" y="0" width={LEBAR} height={TINGGI} mask={`url(#${idPeta}-tepi)`} />
               <path d={RUTE_CONTOH} fill="none" className="stroke-accent" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" pathLength={1} data-cerita-rute />
               <g className="cerita-pin-semua">
                 {PIN_SEMUA.map((p) => (
@@ -323,14 +327,10 @@ export function Cerita() {
           {/* Bab biaya resmi */}
           <div className="cerita-lapis cerita-biaya" data-cerita-biaya>
             <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-              <Image
-                src="/img/papan-nama-halte-walikota-jakarta-timur.jpg"
-                alt=""
-                fill
-                sizes="100vw"
-                className="object-cover"
-                data-cerita-foto
-              />
+              {/* Pembungkus selalu ada (GSAP menskalakannya); fotonya baru dimuat saat asetSiap. */}
+              <div className="absolute inset-0" data-cerita-foto>
+                {asetSiap && <Image src="/img/papan-nama-halte-walikota-jakarta-timur.jpg" alt="" fill sizes="100vw" className="object-cover" />}
+              </div>
               <div className="cerita-selubung absolute inset-0" />
             </div>
             <div className="cerita-biaya-isi page-gutter page-max relative grid w-full items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
