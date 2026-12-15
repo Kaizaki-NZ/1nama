@@ -36,6 +36,32 @@ export function htmlPinKantor(jenis: OfficeKind, kelas: string, nomor?: number):
   return `<svg class="pin-kantor ${kelas}" viewBox="0 0 40 46" width="40" height="46" aria-hidden="true"><path class="pin-bentuk" d="${BENTUK}"/><g class="pin-ikon" transform="translate(8 6.5) scale(0.833)">${garis}</g>${lencana}</svg>`;
 }
 
+/**
+ * Pin yang sama dengan htmlPinKantor, sebagai elemen SVG bersarang untuk digambar di dalam SVG lain
+ * (peta ilustrasi Beranda). Ujung bawah pin tepat di (x, y); lebar pin = lebar dalam satuan SVG induk.
+ */
+export function PinKantorSvg({ jenis, kelas, nomor, x, y, lebar }: { jenis: OfficeKind; kelas: string; nomor?: number; x: number; y: number; lebar: number }) {
+  const tinggi = (lebar * 46) / 40;
+  return (
+    <svg x={x - (lebar * 18) / 40} y={y - (tinggi * 44) / 46} width={lebar} height={tinggi} viewBox="0 0 40 46" className={`pin-kantor pin-diam ${kelas}`} overflow="visible" aria-hidden="true" focusable="false">
+      <path className="pin-bentuk" d={BENTUK} />
+      <g className="pin-ikon" transform="translate(8 6.5) scale(0.833)">
+        {GARIS_IKON[jenis].map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
+      {nomor !== undefined && (
+        <g className="pin-lencana">
+          <circle cx="31" cy="8" r="7.5" />
+          <text x="31" y="8" textAnchor="middle" dominantBaseline="central">
+            {nomor}
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
 /** Tetesan contoh untuk legenda warna status: bentuk sama dengan pin di peta, tanpa ikon. */
 export function TetesanContoh({ kelas, className = "" }: { kelas: string; className?: string }) {
   return (

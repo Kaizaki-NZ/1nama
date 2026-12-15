@@ -73,6 +73,8 @@ Prototipe lama tetap bisa dijalankan dengan `python -m http.server 5180 --direct
 
 Pekerjaan dianggap selesai hanya bila memenuhi [plan/07-roadmap-dan-dod.md](plan/07-roadmap-dan-dod.md) §3. Klaim "selesai" harus disertai bukti: keluaran uji, tangkapan layar, atau hasil axe.
 
+Setiap pembaruan `web/` atau data yang dipakainya juga memperbarui [plan/HANDOFF-frontend.md](plan/HANDOFF-frontend.md) pada akhir pekerjaan itu: kepala dokumen (tanggal, commit, cabang), jumlah uji, bagian yang terdampak (§3 peta kode, §4 yang sudah jalan, §5 sisa pekerjaan, §6 jebakan), dan satu baris di §10. Ini berlaku juga untuk pekerjaan yang belum di-commit; tulis cabangnya di baris §10.
+
 ## Subagen
 
 Subagen proyek ada di [.claude/agents/](.claude/agents/). Cara memakainya di [plan/06-agen-dan-skill.md](plan/06-agen-dan-skill.md).

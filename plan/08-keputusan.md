@@ -29,6 +29,9 @@ Putaran keputusan 2 Des 2026: K-01, K-03 sampai K-09, K-11, K-13, K-14 diputuska
 | K-12 | Stack backend, lokasi kodenya (repositori terpisah atau folder `api/`), dan tempat hosting | Teman backend | **Diputuskan:** TypeScript + Hono + Zod + Drizzle ORM + Postgres (Neon/Supabase, dengan PGlite in-process untuk dev/test lokal); kode di folder `api/` repositori ini; hosting di Vercel atau VPS Coolify |
 | K-15 | Kota ketiga untuk data demo | — | Gugur: K-11 mencakup lima kota DKI |
 | K-16 | Nama domain dan apakah memakai subdomain Vercel saja | Pemilik proyek | Terbuka |
+| K-17 | Apakah susunan Beranda boleh menyimpang dari Figma Beranda versi A (D-01) mengikuti [10-penyampaian-dan-gulir.md](10-penyampaian-dan-gulir.md)? Bila ya, frame baru dibuat teman desainer dulu atau dibangun langsung dari rencana | Pemilik proyek, dengan teman desainer | Terbuka |
+| K-18 | Panjang hero menyelam: 500 svh desktop dan 300 svh ponsel, atau lebih pendek ([10 §4.1](10-penyampaian-dan-gulir.md#41-hero-menyelam)) | Pemilik proyek | Terbuka |
+| K-19 | `/cek` dipecah menjadi wizard tiga bagian ([10 §5](10-penyampaian-dan-gulir.md#5-cek-sebagai-wizard)) atau tetap satu formulir | Pemilik proyek, dengan teman frontend | Terbuka |
 
 ## 3. Keputusan yang sudah diambil
 

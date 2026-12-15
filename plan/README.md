@@ -26,6 +26,7 @@ Folder ini berisi seluruh perencanaan untuk membangun website Satu Nama. Tujuann
 | 07 | [Roadmap dan DoD](07-roadmap-dan-dod.md) | Urutan kerja per minggu, pembagian frontend/backend, definisi selesai, rencana uji | Semua |
 | 08 | [Keputusan dan pertanyaan terbuka](08-keputusan.md) | Log keputusan, konflik antara desain dan dokumen lama, pertanyaan yang harus dijawab tim | Semua |
 | 09 | [Tugas backend](09-tugas-backend.md) | Daftar pekerjaan backend berurutan, aturan privasi, uji wajib, serah terima staging | Backend |
+| 10 | [Penyampaian dan gulir](10-penyampaian-dan-gulir.md) | Usulan susunan Beranda, hero yang menyelam saat digulir, dan `/cek` sebagai wizard, berangkat dari cara penyampaian Lokavest. Menunggu K-17 sampai K-19 | Pemilik proyek, frontend, desain |
 
 File pendukung di luar folder ini:
 

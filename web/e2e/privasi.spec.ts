@@ -27,8 +27,11 @@ test("nama yang diketik tidak muncul di permintaan jaringan mana pun", async ({ 
   page.on("request", (r) => rekaman.push(isiRequest(r).then((isi) => ({ url: r.url(), isi }))));
 
   await page.goto("/cek");
+  // Wizard tiga bagian (plan/10 §5): keperluan → dokumen acuan → dokumen lain.
+  await page.getByRole("button", { name: /Lanjut ke dokumen acuan/ }).click();
   await page.getByLabel("Akta Kelahiran").fill(NAMA[0]);
   await page.getByLabel("Kartu Keluarga").fill(NAMA[0]);
+  await page.getByRole("button", { name: /Lanjut ke dokumen lain/ }).click();
   await page.getByLabel("KTP-el").fill(NAMA[1]);
   await page.getByLabel("Ijazah terakhir").fill(NAMA[0]);
   await page.getByRole("checkbox", { name: /Saya setuju nama saya diproses/ }).check();
@@ -49,6 +52,25 @@ test("nama yang diketik tidak muncul di permintaan jaringan mana pun", async ({ 
 
   const semua = await Promise.all(rekaman);
   expect(semua.length).toBeGreaterThan(5);
+  const bocor = semua.filter((r) => DILARANG.some((d) => r.isi.includes(d))).map((r) => r.url);
+  expect(bocor, `Nama terkirim lewat: ${bocor.join(", ")}`).toEqual([]);
+});
+
+test("Coba sendiri di Beranda tidak mengirim nama dan tidak menaruhnya di URL atau judul", async ({ page }) => {
+  const rekaman: Promise<{ url: string; isi: string }>[] = [];
+  page.on("request", (r) => rekaman.push(isiRequest(r).then((isi) => ({ url: r.url(), isi }))));
+
+  await page.goto("/");
+  await page.getByLabel("Nama di Akta Kelahiran").fill(NAMA[0]);
+  await page.getByRole("textbox", { name: "Nama di", exact: true }).fill(NAMA[1]);
+  await expect(page.locator("#coba [aria-live]")).toContainText("Salah huruf");
+  await page.getByRole("button", { name: /Lanjut periksa/ }).click();
+  await expect(page).toHaveURL(/\/cek$/);
+  for (const n of NAMA) expect(await page.title()).not.toContain(n);
+  expect(page.url()).not.toMatch(/wiryawan|kusumadinat/i);
+  await page.waitForLoadState("networkidle");
+
+  const semua = await Promise.all(rekaman);
   const bocor = semua.filter((r) => DILARANG.some((d) => r.isi.includes(d))).map((r) => r.url);
   expect(bocor, `Nama terkirim lewat: ${bocor.join(", ")}`).toEqual([]);
 });

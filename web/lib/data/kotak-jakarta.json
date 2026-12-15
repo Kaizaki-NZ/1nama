@@ -1,0 +1,5 @@
+{
+  "catatan": "Kotak DKI Jakarta (tanpa Kepulauan Seribu) untuk peta ilustrasi Beranda: [selatan, barat, utara, timur]. Dipakai bersama oleh scripts/jalan-utama.mjs dan components/beranda/peta-selam.ts agar proyeksinya sama.",
+  "kotak": [-6.375, 106.68, -6.08, 106.975],
+  "lebar": 1000
+}

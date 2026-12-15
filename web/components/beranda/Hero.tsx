@@ -2,11 +2,11 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import { scrollToTarget } from "@/components/motion/scroll-target";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Chip, type ChipTone } from "@/components/ui/Chip";
 import { TandaLogo } from "@/components/ui/Logo";
 import { Crowd } from "./Crowd";
+import { LinkContoh } from "./LinkContoh";
 
 /*
  * Hero Beranda (Figma 76:136). Koordinat ilustrasi dalam bingkai 1280 x 784 (di bawah header).
@@ -143,7 +143,8 @@ export function Hero() {
         };
 
   return (
-    <section id="beranda" aria-labelledby="h-hero" className="relative -mt-16 overflow-hidden pt-16 md:-mt-[72px] md:pt-[72px]">
+    // Bab pembuka Cerita.tsx: seksi pembungkus (id "beranda") dan geser di bawah header transparan ada di Cerita.
+    <div className="relative overflow-hidden pt-16 md:pt-[72px]" data-bab-hero>
       {/* Cahaya lembut di kanan atas, seperti di frame */}
       <div
         aria-hidden="true"
@@ -165,12 +166,13 @@ export function Hero() {
             dan berapa biayanya.
           </p>
           <div className="hero-in mt-8 flex flex-wrap gap-3 lg:mt-[clamp(16px,3.6cqh,32px)]" style={{ ["--d" as string]: "0.45s" }}>
-            <ButtonLink href="/cek" variant="primary">
-              Periksa nama
+            {/* Satu tombol utama, seperti Lokavest: hasil contoh langsung terbuka tanpa mengisi apa pun. */}
+            <LinkContoh contoh="a" className={buttonClass("primary")}>
+              Coba contoh <span aria-hidden="true">→</span>
+            </LinkContoh>
+            <ButtonLink href="/cek" variant="secondary">
+              Periksa namaku
             </ButtonLink>
-            <Button variant="secondary" onClick={() => scrollToTarget("#cara-kerja")}>
-              Lihat cara kerja
-            </Button>
           </div>
         </div>
 
@@ -255,6 +257,6 @@ export function Hero() {
           <Crowd />
         </div>
       </div>
-    </section>
+    </div>
   );
 }

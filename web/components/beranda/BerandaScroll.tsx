@@ -13,7 +13,7 @@ const EASE = "power3.out";
  * Semua gerak gulir Beranda di satu tempat, dibaca dari atribut data-* di seksi:
  *   data-seg / data-seg-line / data-seg-fill  benang penghubung antarseksi + simpul
  *   data-reveal / data-stagger                judul dan isi masuk bergiliran
- *   data-hero-copy / data-crowd               hero menjauh saat digulir (paralaks)
+ *   (hero dan bab cerita digerakkan Cerita.tsx, bukan di sini)
  *   data-meja / data-meja-row / data-cell     Meja Huruf: baris masuk, huruf beda menyala
  *   data-band-bg / data-hitung / data-paper / data-stamp     pita tarif
  *   data-parallax / data-float / data-footer-word            kedalaman
@@ -34,21 +34,7 @@ export function BerandaScroll({ children }: { children: ReactNode }) {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const q = gsap.utils.selector(root);
 
-        // Hero menjauh: teks naik dan memudar, kerumunan turun lebih lambat.
-        const hero = q("#beranda")[0];
-        if (hero) {
-          gsap.to(q("[data-hero-copy]"), {
-            yPercent: -18,
-            opacity: 0.15,
-            ease: "none",
-            scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
-          });
-          gsap.to(q("[data-crowd]"), {
-            y: 70,
-            ease: "none",
-            scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
-          });
-        }
+        // Hero tidak lagi punya paralaks sendiri: ia bab pertama timeline Cerita.tsx yang menempel.
 
         // Benang: tiap ruas tergambar mengikuti gulir; simpul menyala saat judul seksi tiba.
         q("[data-seg]").forEach((sec) => {
@@ -91,6 +77,20 @@ export function BerandaScroll({ children }: { children: ReactNode }) {
               scrollTrigger: { trigger: list, start: "top 85%", once: true },
             });
           });
+        });
+
+        // Garis jalan Empat Langkah: tergambar mengikuti gulir dari awal sampai akhir daftar langkah.
+        // Garis memakai pathLength="1" karena vector-effect non-scaling-stroke membuat panjang terukur tidak cocok dengan dash.
+        q("[data-garis-gulir]").forEach((path) => {
+          gsap.fromTo(
+            path,
+            { strokeDasharray: 1, strokeDashoffset: 1 },
+            {
+              strokeDashoffset: 0,
+              ease: "none",
+              scrollTrigger: { trigger: path.closest("ol")?.parentElement ?? path, start: "top 70%", end: "bottom 60%", scrub: 0.4 },
+            },
+          );
         });
 
         // Tumpukan dokumen melayang berlawanan arah gulir.

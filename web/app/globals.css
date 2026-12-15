@@ -508,6 +508,7 @@ html.lenis body {
 .pin-langkah-pn { --pin: var(--c-court); --pin-ikon: var(--c-on-photo); }
 [data-tema="gelap"] .pin-langkah-pn { --pin-ikon: var(--c-bg); }
 .pin-langkah.pin-terpilih { --pin: var(--c-accent); --pin-ikon: var(--c-on-accent); animation: pin-pilih 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.pin-langkah.pin-sorot { --pin: var(--c-accent); --pin-ikon: var(--c-on-accent); } /* warna terpilih tanpa transform, untuk pin di dalam SVG lain (Beranda) */
 .pin-lencana circle { fill: var(--c-accent); stroke: var(--c-panel); stroke-width: 2; }
 .pin-lencana text { fill: var(--c-on-accent); font: 700 10px var(--font-onest), system-ui, sans-serif; }
 .pin-terpilih .pin-lencana circle { fill: var(--c-brand-strong); }
@@ -575,3 +576,67 @@ html.lenis body {
   .pin-kantor { animation: none !important; transition: none; }
   .pin-warga::before { animation: none !important; opacity: 0.35; }
 }
+
+/* ===== Beranda: cerita menempel (components/beranda/Cerita.tsx, plan/10 §4.1) =====
+   Tanpa kelas cerita-aktif (tanpa JS, atau gerak dikurangi): bab tampil berurutan sebagai keadaan akhirnya.
+   Dengan cerita-aktif: trek setinggi 650/900 svh, panggung menempel selayar penuh, semua lapis ditumpuk. */
+.cerita-panggung { display: flex; flex-direction: column; }
+.cerita-lapis-hero { order: 0; }
+.cerita-panel { order: 1; padding-block: 3rem 1.5rem; }
+.cerita-kartu-wadah { order: 2; display: grid; justify-items: center; padding: 0 var(--gutter, 1.25rem) 2rem; }
+.cerita-peta { order: 3; position: relative; aspect-ratio: 16 / 10; margin-inline: var(--gutter, 1.25rem); border-radius: var(--radius-card); overflow: hidden; }
+.cerita-biaya { order: 4; position: relative; display: grid; align-content: center; padding-block: 5rem; margin-top: 3rem; }
+.cerita-judul > li + li { margin-top: 2rem; }
+.cerita-pin-semua, .cerita-label-kota, .cerita-lewati { display: none; }
+.cerita-selubung { background: linear-gradient(180deg, color-mix(in oklab, var(--c-bg) 82%, transparent), var(--c-bg)); }
+
+.cerita-aktif .cerita-trek { height: 650svh; }
+.cerita-aktif .cerita-jangkar { top: 30%; }
+.cerita-aktif .cerita-panggung { display: block; position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.cerita-aktif .cerita-lapis { position: absolute; inset: 0; margin: 0; padding: 0; border-radius: 0; aspect-ratio: auto; }
+.cerita-aktif .cerita-peta { z-index: 0; }
+.cerita-aktif .cerita-lapis-hero { z-index: 10; }
+.cerita-aktif .cerita-kartu-wadah { z-index: 35; display: grid; align-items: end; justify-items: center; padding: 0 1rem calc(128px + env(safe-area-inset-bottom)); }
+.cerita-aktif .cerita-panel { z-index: 30; pointer-events: none; background: linear-gradient(180deg, var(--c-bg) 0%, var(--c-bg) 38%, transparent 62%); }
+.cerita-aktif .cerita-panel-isi { padding-top: 84px; }
+.cerita-aktif .cerita-judul { display: grid; }
+.cerita-aktif .cerita-judul > li { grid-area: 1 / 1; margin-top: 0; }
+.cerita-aktif .cerita-biaya { z-index: 40; margin: 0; padding: 72px 0 calc(72px + env(safe-area-inset-bottom)); }
+.cerita-aktif .cerita-pin-semua, .cerita-aktif .cerita-label-kota { display: inline; }
+.cerita-aktif .cerita-lewati { display: inline-flex; bottom: calc(76px + env(safe-area-inset-bottom)); }
+.cerita-aktif .cerita-selubung { background: linear-gradient(180deg, var(--c-bg) 0%, color-mix(in oklab, var(--c-bg) 88%, transparent) 55%, color-mix(in oklab, var(--c-bg) 70%, transparent) 100%); }
+
+@media (min-width: 768px) {
+  .cerita-aktif .cerita-trek { height: 900svh; }
+  .cerita-aktif .cerita-lewati { bottom: 1.25rem; }
+  .cerita-aktif .cerita-biaya { padding-bottom: 72px; }
+}
+@media (min-width: 1024px) {
+  .cerita-aktif .cerita-panel { right: auto; width: 54%; background: linear-gradient(90deg, var(--c-bg) 0%, var(--c-bg) 62%, transparent 100%); }
+  .cerita-aktif .cerita-panel-isi { height: 100%; display: flex; align-items: center; padding-top: 72px; max-width: 620px; margin-left: max(0px, calc((100vw - 1240px) / 2)); }
+  .cerita-aktif .cerita-kartu-wadah { align-items: center; justify-items: end; padding: 72px max(4.5rem, calc((100vw - 1240px) / 2 + 1rem)) 0 0; }
+  .cerita-aktif .cerita-selubung { background: linear-gradient(90deg, var(--c-bg) 0%, color-mix(in oklab, var(--c-bg) 90%, transparent) 42%, color-mix(in oklab, var(--c-bg) 55%, transparent) 100%); }
+}
+
+/* Tanya jawab Beranda: jawaban membuka dengan transisi tinggi (Chromium 131+); browser lain langsung terbuka. */
+.tanya { interpolate-size: allow-keywords; }
+.tanya::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 260ms cubic-bezier(0.23, 1, 0.32, 1), content-visibility 260ms allow-discrete;
+}
+.tanya[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .tanya::details-content { transition: none; }
+}
+
+/* Cerita: kinerja gulir (diukur 15 Des 2026, build produksi, CPU 4×).
+   - Setelah hero pudar, animasi CSS kerumunan dijeda (Cerita.tsx menambah .cerita-jeda-hero): animasi tak terlihat
+     itu membuat gaya halaman kotor tiap frame dan memaksa layout ulang di handler gulir ScrollTrigger.
+   - Lapis yang opacity/transform-nya digerakkan tiap frame dijadikan layer sendiri. Lapis hero memuat glow blur 620 px
+     dan lapis peta memuat SVG jalan 309 KB; tanpa layer sendiri, perubahan opacity memaksa keduanya di-paint ulang. */
+.cerita-jeda-hero [data-bab-hero] .peep-bob,
+.cerita-jeda-hero [data-bab-hero] .caret { animation-play-state: paused; }
+.cerita-aktif .cerita-lapis-hero,
+.cerita-aktif .cerita-peta,
+.cerita-aktif .cerita-biaya { will-change: transform, opacity; }
