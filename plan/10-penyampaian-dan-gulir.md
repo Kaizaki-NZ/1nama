@@ -169,3 +169,7 @@ Dibangun di cabang `coba/penyampaian-gulir`, lalu digabung ke `main`. Sebelum re
 - Vitest 98/98 lulus; Playwright 37 uji lulus: axe WCAG 2.2 AA di semua rute terang dan gelap, privasi (termasuk "Coba sendiri"), CSP, skenario A/B/C, gerak dikurangi (`gerak-dikurangi.spec.ts`), dan Tab ke tautan bab biaya yang membuat babnya terlihat (`fokus-cerita.spec.ts`).
 - Belum diukur: Lighthouse (LCP dan CLS) untuk Beranda baru, dan rasa gulir di iPhone asli.
 - Kinerja transisi hero → peta (build produksi, CPU 4×, gulir roda): animasi CSS kerumunan yang tetap berjalan setelah hero pudar membuat handler gulir ScrollTrigger memaksa layout ulang. Setelah animasi itu dijeda, `scale` hero dicabut, dan lapis cerita diberi `will-change`, *forced layout* turun dari 4.331 ms ke 1.465 ms per sapuan. Sisanya berasal dari ScrollTrigger yang diperbarui dua kali per frame bersama Lenis.
+
+### Revisi `/cek` (15 Desember 2026)
+
+Wizard tiga bagian (§5) dicabut atas penilaian pemilik proyek: terlalu banyak teks. `/cek` kini satu layar visual-first: tiap dokumen digambar sebagai kartu (kop dokumen; baris NIK atau No. KK terkunci dengan label "tidak diminta" sebagai pesan privasi; baris Nama tempat mengetik), huruf yang beda menyala langsung di kartu dibanding dokumen acuan, lalu domisili, keperluan, dan tenggat dalam satu baris berikon, dan satu bilah aksi. Penunjuk langkah alur 1–4 dipindah dari strip di bawah header ke awal isi halaman sebagai empat tombol kartu. K-19 dicatat diputuskan.

@@ -9,7 +9,7 @@ import { TombolKembali } from "./TombolKembali";
 /*
  * Header untuk semua halaman selain Beranda. Isinya sama di setiap halaman: logo, tombol Kembali,
  * menu utama (sama dengan Beranda), sakelar tema, dan "Periksa nama". Langkah alur Cek Nama tampil
- * di bawah header lewat LangkahAlur, bukan menggantikan menu.
+ * sebagai tombol di awal isi halaman lewat LangkahAlur, bukan di dalam header.
  * Logo selalu paling kiri dan menu di kolom tengah grid, persis seperti SiteHeader, jadi keduanya
  * tidak bergeser saat warga berpindah antara Beranda dan halaman lain.
  * Tinggi tetap 64 px (ponsel) dan 72 px (desktop); Peta Transparansi menghitung tinggi layarnya dari angka ini.

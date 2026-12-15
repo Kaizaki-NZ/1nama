@@ -27,15 +27,12 @@ test("nama yang diketik tidak muncul di permintaan jaringan mana pun", async ({ 
   page.on("request", (r) => rekaman.push(isiRequest(r).then((isi) => ({ url: r.url(), isi }))));
 
   await page.goto("/cek");
-  // Wizard tiga bagian (plan/10 §5): keperluan → dokumen acuan → dokumen lain.
-  await page.getByRole("button", { name: /Lanjut ke dokumen acuan/ }).click();
   await page.getByLabel("Akta Kelahiran").fill(NAMA[0]);
   await page.getByLabel("Kartu Keluarga").fill(NAMA[0]);
-  await page.getByRole("button", { name: /Lanjut ke dokumen lain/ }).click();
   await page.getByLabel("KTP-el").fill(NAMA[1]);
   await page.getByLabel("Ijazah terakhir").fill(NAMA[0]);
   await page.getByRole("checkbox", { name: /Saya setuju nama saya diproses/ }).check();
-  await page.locator("form").getByRole("button", { name: "Periksa nama" }).click();
+  await page.locator("form").getByRole("button", { name: /Periksa nama/ }).click();
   await expect(page).toHaveURL(/\/cek\/diagnosis$/);
   await expect(page.getByText(/WIRYAWAN KUSUMADINATHA/).first()).toBeAttached();
 

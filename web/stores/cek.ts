@@ -18,8 +18,6 @@ export interface CekState {
   setuju: boolean;
   pakaiBpjs: boolean;
   pilihan: DiagnoseOptions;
-  /** Bagian wizard /cek yang sedang dibuka (plan/10 §5). Tidak pernah masuk URL. */
-  bagian: 1 | 2 | 3;
   setName: (id: DocId, v: string) => void;
   set: (patch: Partial<Omit<CekState, "set" | "setName" | "muatContoh" | "hapus">>) => void;
   muatContoh: (id: SkenarioId) => void;
@@ -34,7 +32,6 @@ const awal = {
   setuju: false,
   pakaiBpjs: false,
   pilihan: {} as DiagnoseOptions,
-  bagian: 1 as 1 | 2 | 3,
 };
 
 function isoTambahHari(n: number) {
@@ -59,8 +56,6 @@ export const useCek = create<CekState>()(
           setuju: true,
           pakaiBpjs: !!sk.names.bpjs,
           pilihan: {},
-          // Contoh sudah lengkap: langsung ke bagian terakhir agar demo tetap satu klik.
-          bagian: 3,
         });
       },
       hapus: () => set({ ...awal }),
@@ -69,8 +64,7 @@ export const useCek = create<CekState>()(
       name: "satunama:v1:cek",
       storage: createJSONStorage(() => sessionStorage),
       skipHydration: true,
-      partialize: ({ names, kota, keperluan, tenggat, setuju, pakaiBpjs, pilihan, bagian }) => ({
-        bagian,
+      partialize: ({ names, kota, keperluan, tenggat, setuju, pakaiBpjs, pilihan }) => ({
         names,
         kota,
         keperluan,
