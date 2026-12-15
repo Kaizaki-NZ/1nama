@@ -48,7 +48,8 @@ export function PetaTransparansi() {
   const daftar = params.get("tampil") === "daftar";
 
   const [jenis, setJenis] = useState<FilterJenis>("semua");
-  const [terpilih, setTerpilih] = useState<string | null>(null);
+  // ?kantor=<id> (dari halaman detail kantor) langsung memilih kantor itu di peta.
+  const [terpilih, setTerpilih] = useState<string | null>(() => params.get("kantor"));
   const [lapor, setLapor] = useState<string | null>(null);
   const [versi, setVersi] = useState(0);
   const [urutDaftar, setUrutDaftar] = useState<"terbaik" | "terdekat">("terbaik");
@@ -57,7 +58,7 @@ export function PetaTransparansi() {
   const muat = useIndeksKantor(ready, versi);
   // Bila server gagal, kantor tetap tampil tanpa indeks dan pesan galat muncul di atas peta.
   const semua = useMemo(
-    () => (muat.status === "siap" ? gabungKantorPeta(muat.indeks) : muat.status === "galat" ? gabungKantorPeta({}) : []),
+    () => (muat.status === "siap" ? gabungKantorPeta(muat.indeks, muat.statusBuka) : muat.status === "galat" ? gabungKantorPeta({}) : []),
     [muat],
   );
   const tampak = useMemo(
@@ -246,6 +247,13 @@ export function PetaTransparansi() {
                           <TombolLokasi status={lokasi.status} onAktif={lokasi.aktifkan} onMatikan={matikanLokasi} penuh />
                           <TombolDaftar onClick={() => ubahUrl({ tampil: "daftar" })} penuh />
                         </div>
+                        <Link
+                          href="/transparansi"
+                          transitionTypes={["nav-forward"]}
+                          className="mt-2 flex h-11 items-center justify-center text-[14px] font-medium text-accent-text underline-offset-4 hover:underline"
+                        >
+                          Statistik DKI &amp; data terbuka →
+                        </Link>
                       </motion.section>
                     )}
                   </AnimatePresence>
@@ -437,6 +445,14 @@ function CatatanData({ className = "" }: { className?: string }) {
       <Chip tone="simulasi">Data simulasi</Chip>
       <Link href="/tentang#metodologi" className="text-[13px] text-accent-text underline underline-offset-4">
         Cara hitung di Tentang &amp; Sumber
+      </Link>
+      <Link
+        href="/transparansi"
+        transitionTypes={["nav-forward"]}
+        className="flex h-11 w-full items-center justify-between rounded-[12px] border border-line px-3.5 text-[14px] font-medium transition-colors hover:border-steel"
+      >
+        Statistik DKI &amp; data terbuka
+        <span aria-hidden="true">→</span>
       </Link>
     </div>
   );

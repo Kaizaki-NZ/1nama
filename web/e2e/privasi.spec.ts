@@ -78,3 +78,25 @@ test("skenario demo hanya memakai ID di URL, bukan nama", async ({ page }) => {
   await periksaSkenario(page, "a");
   expect(url.filter((u) => /hidayah|hidayat/i.test(decodeURIComponent(u)))).toEqual([]);
 });
+
+/*
+ * Pindai dokumen (F11, HANDOFF-fitur-v1.2-fe §3.1): OCR berjalan di perangkat. Semua permintaan, termasuk dari
+ * worker OCR, hanya ke situs sendiri (0 CDN luar), tidak ada POST, dan nama hasil pindai tidak terkirim.
+ */
+test("Pindai dokumen: 0 permintaan ke luar situs, tanpa unggah gambar, nama hasil pindai tidak terkirim", async ({ page, context, baseURL }) => {
+  const asal = new URL(baseURL!).origin;
+  const rekaman: Promise<{ url: string; metode: string; isi: string }>[] = [];
+  context.on("request", (r) => rekaman.push(isiRequest(r).then((isi) => ({ url: r.url(), metode: r.method(), isi }))));
+
+  await page.goto("/cek");
+  const tombol = page.getByRole("button", { name: "Pindai dokumen KTP-el" });
+  await tombol.locator("xpath=preceding-sibling::input[@type='file']").setInputFiles("e2e/fixtures/ktp-sintetis.png");
+  await expect(page.getByLabel("KTP-el", { exact: true })).toHaveValue("NUR HIDAYA", { timeout: 60_000 });
+  await expect(page.getByText("Hasil pindai bisa keliru. Cocokkan huruf per huruf.")).toBeVisible();
+
+  const semua = await Promise.all(rekaman);
+  expect(semua.some((r) => r.url.includes("/ocr/ind.traineddata.gz"))).toBe(true);
+  expect(semua.filter((r) => !r.url.startsWith(asal) && !r.url.startsWith("data:") && !r.url.startsWith("blob:"))).toEqual([]);
+  expect(semua.filter((r) => r.metode !== "GET")).toEqual([]);
+  for (const r of semua) expect(r.isi).not.toMatch(/NUR(\s|%20|\+)HIDAYA/i);
+});

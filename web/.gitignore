@@ -44,3 +44,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# aset OCR disalin dari node_modules oleh scripts/salin-ocr.mjs
+/public/ocr/

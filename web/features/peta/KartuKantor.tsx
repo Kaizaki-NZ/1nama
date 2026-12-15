@@ -8,6 +8,9 @@ import { SourceNote } from "@/components/ui/SourceNote";
 import { JENIS_LABEL } from "@/lib/data/kantor";
 import { formatJarak, tautanGoogleMaps } from "@/lib/peta/rute";
 import { useMeta } from "@/stores/use-meta";
+import Link from "next/link";
+import { TombolHakWarga } from "@/features/siap/KartuHakWarga";
+import { StatusBuka } from "@/features/siap/StatusBuka";
 import { DaftarTransit } from "./DaftarTransit";
 import { JENIS_SINGKAT, LAYANAN_KANTOR, labelKota, type KantorPeta } from "./data";
 import { MODA_LABEL } from "./ikon-kantor";
@@ -95,6 +98,7 @@ export function KartuKantor({
       <p className="mt-1 text-[14px] text-muted">{LAYANAN_KANTOR[k.jenis]}</p>
 
       <div className="mt-4 space-y-2">
+        <StatusBuka status={k.statusBuka} />
         <RingkasIndeks k={k} />
         <WaktuProses k={k} />
         {transitPertama && (
@@ -162,6 +166,7 @@ export function KartuKantor({
         <Button variant="secondary" size="sm" onClick={() => onLapor(k.id)}>
           Lapor pengalaman
         </Button>
+        <TombolHakWarga jenis={k.jenis} kantorId={k.id} />
         {onLihatPeta && (
           <Button variant="secondary" size="sm" onClick={() => onLihatPeta(k.id)}>
             Lihat di peta
@@ -178,6 +183,9 @@ export function KartuKantor({
             <span className="sr-only"> ke {k.nama} (tab baru)</span>
           </a>
         )}
+        <Link href={`/peta/${k.id}`} transitionTypes={["nav-forward"]} className={buttonClass("secondary", "sm")}>
+          Halaman kantor
+        </Link>
       </div>
     </article>
   );

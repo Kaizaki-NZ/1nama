@@ -13,10 +13,15 @@ import { useIndeksKantor } from "@/features/peta/useIndeksKantor";
 import { JENIS_LABEL, KOTA, kantorDi, kantorJenis } from "@/lib/data/kantor";
 import { formatJarak, jarakHaversineM, ruteUrut, tautanGoogleMaps, type Titik } from "@/lib/peta/rute";
 import { useLokasiWarga } from "@/lib/peta/use-lokasi-warga";
-import { gabungMpp, perkiraanSelesai, shortOf, type OfficeKind } from "@/lib/rules";
+import { gabungMpp, liburTerlewati, perkiraanSelesai, shortOf, type OfficeKind } from "@/lib/rules";
 import { useCek } from "@/stores/cek";
 import { useCekHydrated } from "@/stores/use-hydrated";
 import { LaporDialog } from "@/features/lapor/LaporDialog";
+import { CuacaKantor } from "@/features/siap/Cuaca";
+import { TombolHakWarga } from "@/features/siap/KartuHakWarga";
+import { StatusBuka } from "@/features/siap/StatusBuka";
+import { useLibur } from "@/features/siap/useLibur";
+import { UnduhKalender } from "./UnduhKalender";
 import { PanelRute } from "./PanelRute";
 import type { Henti } from "./PetaRute";
 import { useDiagnosis } from "./useDiagnosis";
@@ -42,6 +47,7 @@ export function Rute() {
   const [aktif, setAktif] = useState<number | null>(null);
   const muat = useIndeksKantor(ready, versi);
   const lokasi = useLokasiWarga();
+  const { libur, aktif: liburAktif } = useLibur();
   const lebar = useSyncExternalStore(langganLebar, () => window.matchMedia(MQ_LEBAR).matches, () => true);
 
   const kantor = kantorDi(kota);
@@ -112,8 +118,10 @@ export function Rute() {
   if (!ready) return <div className="min-h-[60vh]" aria-busy="true" />;
 
   // Tanggal hari ini hanya dibaca di klien (setelah hidrasi), bukan saat prerender.
-  const selesai = perkiraanSelesai(new Date(), steps, slaMax);
+  const hariIni = new Date();
+  const selesai = perkiraanSelesai(hariIni, steps, slaMax, libur);
   const batas = tenggat ? new Date(`${tenggat}T00:00:00`) : null;
+  const jumlahLibur = selesai && liburAktif ? liburTerlewati(hariIni, selesai, libur) : 0;
 
   if (!d.steps.length) {
     return (
@@ -163,9 +171,16 @@ export function Rute() {
               : selesai <= batas
                 ? `Keburu. Perkiraan selesai ${fmtTanggal(selesai)}, sebelum tenggat ${fmtTanggal(batas)}.`
                 : `Mepet. Perkiraan selesai ${fmtTanggal(selesai)}, lewat dari tenggat ${fmtTanggal(batas)}. Datang di hari pertama dengan berkas lengkap.`}
-            <span className="mt-1 block text-[13px]">Dihitung dari batas atas waktu proses tiap kantor, hari kerja Senin–Jumat. Libur nasional belum dihitung.</span>
+            <span className="mt-1 block text-[13px]">
+              Dihitung dari batas atas waktu proses tiap kantor, hari kerja Senin–Jumat.{" "}
+              {liburAktif
+                ? `Sudah memperhitungkan libur nasional & cuti bersama (SKB 3 Menteri)${jumlahLibur > 0 ? `; melewati ${jumlahLibur} hari libur` : ""}.`
+                : "Libur nasional belum dihitung."}
+            </span>
           </p>
         )}
+
+        <UnduhKalender steps={steps} kota={kota} libur={libur} tenggat={tenggat} className="mt-4" />
 
         {!lebar && (
           <div className="mt-6">
@@ -253,10 +268,13 @@ export function Rute() {
                             </dl>
                             <div className="mt-4 flex flex-wrap items-center gap-2">
                               {i === 0 ? <Chip tone="ok">Bisa dimulai</Chip> : <Chip tone="neutral">Setelah langkah {i}</Chip>}
+                              <StatusBuka status={muat.status === "siap" ? muat.statusBuka[k.id] : null} />
                               {jarakDariWarga !== null && <Chip tone="brand">±{formatJarak(jarakDariWarga)} darimu</Chip>}
                               <Chip tone="simulasi">{k.simulasi ? "Data simulasi" : "Perkiraan, cek ke kantor"}</Chip>
                             </div>
+                            <CuacaKantor kantorId={k.id} ringkas className="mt-4" />
                             <DaftarTransit transit={k.transit} className="mt-4" />
+                            <TombolHakWarga jenis={s.office} kantorId={k.id} className="mt-4" />
                             <div className="mt-4 flex flex-wrap gap-3 text-[14px] font-medium">
                               <Link
                                 href={`/cek/berkas?langkah=${i + 1}`}

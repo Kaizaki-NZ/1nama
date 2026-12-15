@@ -1,4 +1,5 @@
-import { INDEKS_KOSONG, type PetaIndeks } from "@/lib/api/kantor";
+import { INDEKS_KOSONG, type PetaIndeks, type PetaStatusBuka } from "@/lib/api/kantor";
+import type { StatusBuka } from "@/lib/api/skema";
 import { KOTA, semuaKantor, type Kantor, type KotaId } from "@/lib/data/kantor";
 import type { Indeks, StatusIndeks } from "@/lib/lapor/model";
 import type { OfficeKind } from "@/lib/rules";
@@ -11,6 +12,8 @@ import type { OfficeKind } from "@/lib/rules";
 export interface KantorPeta extends Kantor {
   kota: KotaId;
   indeks: Indeks;
+  /** Status buka saat ini dari GET /v1/kantor (v1.2.0); tidak ada tanpa server. */
+  statusBuka?: StatusBuka;
 }
 
 export type FilterJenis = "semua" | OfficeKind;
@@ -50,8 +53,10 @@ export function labelKota(id: KotaId): string {
 }
 
 /** Kantor tanpa indeks di server tampil sebagai "Belum cukup laporan". */
-export function gabungKantorPeta(indeks: PetaIndeks): KantorPeta[] {
-  return semuaKantor().flatMap(({ kantor }) => kantor.map((k) => ({ ...k, kota: kotaDari(k.id), indeks: indeks[k.id] ?? INDEKS_KOSONG })));
+export function gabungKantorPeta(indeks: PetaIndeks, statusBuka: PetaStatusBuka = {}): KantorPeta[] {
+  return semuaKantor().flatMap(({ kantor }) =>
+    kantor.map((k) => ({ ...k, kota: kotaDari(k.id), indeks: indeks[k.id] ?? INDEKS_KOSONG, statusBuka: statusBuka[k.id] })),
+  );
 }
 
 const PERINGKAT: Record<StatusIndeks, number> = { sesuai: 0, perhatian: 1, "kurang-data": 2 };

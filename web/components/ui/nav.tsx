@@ -38,7 +38,7 @@ export const NAV: ItemNav[] = [
     href: "/peta",
     label: "Peta Transparansi",
     pendek: "Peta",
-    aktif: (p) => p === "/peta",
+    aktif: (p) => p === "/peta" || p.startsWith("/peta/") || p === "/transparansi",
     ikon: (
       <>
         <path d="M11 20s-6.5-5.6-6.5-10.5a6.5 6.5 0 1113 0C17.5 14.4 11 20 11 20z" />
@@ -83,6 +83,6 @@ export function flowIndex(pathname: string) {
 export function halamanInduk(pathname: string): string {
   const i = flowIndex(pathname);
   if (i > 0) return FLOW[i - 1]!.href;
-  if (pathname === "/lapor") return "/peta";
+  if (pathname === "/lapor" || pathname.startsWith("/peta/") || pathname === "/transparansi") return "/peta";
   return "/";
 }

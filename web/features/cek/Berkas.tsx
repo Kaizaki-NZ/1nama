@@ -11,7 +11,9 @@ import { JENIS_LABEL, kantorJenis, type KotaId } from "@/lib/data/kantor";
 import type { Step } from "@/lib/rules";
 import { useCek } from "@/stores/cek";
 import { useCekHydrated } from "@/stores/use-hydrated";
+import { TombolHakWarga } from "@/features/siap/KartuHakWarga";
 import { DrafBerkas } from "./DrafBerkas";
+import { UnduhPaket } from "./UnduhPaket";
 import { useBerkas } from "./useBerkas";
 import { useDiagnosis } from "./useDiagnosis";
 
@@ -55,6 +57,7 @@ export function Berkas() {
   const ready = useCekHydrated();
   const d = useDiagnosis();
   const kota = useCek((s) => s.kota);
+  const pilihan = useCek((s) => s.pilihan);
   const langkahParam = Number(useSearchParams().get("langkah") ?? "1");
   const [aktif, setAktif] = useState(Math.max(0, langkahParam - 1));
   const [centang, toggle] = useCentang();
@@ -128,6 +131,8 @@ export function Berkas() {
             onToggle={(id) => toggle(step.office, id)}
           />
         </AnimatePresence>
+
+        <UnduhPaket d={d} pilihan={pilihan} kota={kota} />
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-panel-2 p-5">
           <p className="max-w-[420px] text-[15px]">
@@ -216,6 +221,7 @@ function PanelBerkas({
           </p>
         )}
       </div>
+      <TombolHakWarga jenis={step.office} kantorId={kantorJenis(kota, step.office)?.id} className="mt-5" />
     </motion.section>
   );
 }

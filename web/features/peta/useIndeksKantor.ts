@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ambilIndeksKantor, type PetaIndeks } from "@/lib/api/kantor";
+import { ambilInfoKantor, type PetaIndeks, type PetaStatusBuka } from "@/lib/api/kantor";
 
-export type MuatIndeks = { status: "memuat" } | { status: "siap"; indeks: PetaIndeks } | { status: "galat" };
+export type MuatIndeks = { status: "memuat" } | { status: "siap"; indeks: PetaIndeks; statusBuka: PetaStatusBuka } | { status: "galat" };
 
 /**
- * Indeks semua kantor dari GET /v1/kantor (atau mock bila tanpa server).
+ * Indeks dan status buka semua kantor dari GET /v1/kantor (atau mock bila tanpa server).
  * `versi` dinaikkan pemanggil setelah laporan terkirim agar indeks dimuat ulang.
  * Hanya berjalan setelah hidrasi (`aktif`), karena mock membaca localStorage.
  */
@@ -16,8 +16,8 @@ export function useIndeksKantor(aktif: boolean, versi = 0): MuatIndeks {
   useEffect(() => {
     if (!aktif) return;
     const ctrl = new AbortController();
-    ambilIndeksKantor(ctrl.signal).then(
-      (indeks) => setHasil({ status: "siap", indeks }),
+    ambilInfoKantor(ctrl.signal).then(
+      ({ indeks, statusBuka }) => setHasil({ status: "siap", indeks, statusBuka }),
       () => {
         if (!ctrl.signal.aborted) setHasil({ status: "galat" });
       },

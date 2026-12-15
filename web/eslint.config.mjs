@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Aset OCR pihak ketiga yang disalin dari node_modules (scripts/salin-ocr.mjs).
+    "public/ocr/**",
   ]),
 ]);
 
