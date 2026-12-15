@@ -1,6 +1,6 @@
 {
   "catatan": "Kantor baru untuk Jakarta Pusat, Utara, dan Barat (plan/08 K-11), bentuk skema Kantor tanpa indeks. Semua terverifikasi:false: alamat dan lokasi dari situs resmi atau OpenStreetMap, sedangkan jam (kecuali yang tertulis di JAM_RESMI), waktu proses, dan tarif masih perkiraan. MPP bersama memakai jakarta-selatan-mpp yang sudah ada.",
-  "dibuat": "2026-12-07",
+  "dibuat": "2026-12-15",
   "data": [
     {
       "id": "jakarta-pusat-dukcapil",
@@ -326,98 +326,6 @@
             "lng": 106.85023
           },
           "jarakM": 861
-        }
-      ]
-    },
-    {
-      "id": "jakarta-selatan-mpp",
-      "kota": "jakarta-pusat",
-      "jenis": "mpp",
-      "nama": "Mal Pelayanan Publik DKI Jakarta",
-      "alamat": "Jl. H.R. Rasuna Said Kav. C-22, Karet Kuningan, Setiabudi",
-      "lokasi": {
-        "lat": -6.2236,
-        "lng": 106.831
-      },
-      "jamLayanan": [
-        {
-          "hari": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "buka": "07:30",
-          "tutup": "16:00"
-        },
-        {
-          "hari": [
-            5
-          ],
-          "buka": "07:30",
-          "tutup": "16:30"
-        }
-      ],
-      "zonaWaktu": "Asia/Jakarta",
-      "layananDaring": "Luring",
-      "tarif": {
-        "gratis": true,
-        "label": "Rp 0",
-        "catatan": "Loket instansi di satu gedung."
-      },
-      "sla": {
-        "min": 1,
-        "max": 3,
-        "satuan": "hari-kerja"
-      },
-      "loket": [
-        "dukcapil",
-        "bpjs"
-      ],
-      "sumber": "https://pelayanan.jakarta.go.id/",
-      "dicekPada": "2026-12-04",
-      "terverifikasi": false,
-      "transit": [
-        {
-          "nama": "Kedubes Malaysia",
-          "moda": "transjakarta",
-          "rute": [
-            "6P",
-            "B14",
-            "D31"
-          ],
-          "lokasi": {
-            "lat": -6.22384,
-            "lng": 106.83259
-          },
-          "jarakM": 178
-        },
-        {
-          "nama": "Kuningan 18",
-          "moda": "transjakarta",
-          "rute": [
-            "5F",
-            "6D",
-            "6K",
-            "JAK.48A"
-          ],
-          "lokasi": {
-            "lat": -6.22524,
-            "lng": 106.83015
-          },
-          "jarakM": 205
-        },
-        {
-          "nama": "Stasiun Rasuna Said",
-          "moda": "lrt",
-          "rute": [
-            "LRT Jabodebek"
-          ],
-          "lokasi": {
-            "lat": -6.22138,
-            "lng": 106.83226
-          },
-          "jarakM": 283
         }
       ]
     },
@@ -1061,6 +969,427 @@
       ]
     },
     {
+      "id": "jakarta-selatan-dukcapil",
+      "kota": "jakarta-selatan",
+      "jenis": "dukcapil",
+      "nama": "Sudin Dukcapil Jakarta Selatan",
+      "alamat": "Jl. Radio V No. 1, Kramat Pela, Kebayoran Baru",
+      "lokasi": {
+        "lat": -6.24816,
+        "lng": 106.79284
+      },
+      "jamLayanan": [
+        {
+          "hari": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "buka": "07:30",
+          "tutup": "16:00"
+        },
+        {
+          "hari": [
+            5
+          ],
+          "buka": "07:30",
+          "tutup": "16:30"
+        }
+      ],
+      "zonaWaktu": "Asia/Jakarta",
+      "layananDaring": "Sebagian layanan daring",
+      "tarif": {
+        "gratis": true,
+        "label": "Rp 0",
+        "catatan": "Layanan dokumen kependudukan tidak dipungut biaya (UU 24/2013 Pasal 79A)."
+      },
+      "sla": {
+        "min": 1,
+        "max": 3,
+        "satuan": "hari-kerja"
+      },
+      "loket": [],
+      "sumber": "https://kependudukancapil.jakarta.go.id/",
+      "dicekPada": "2026-12-04",
+      "terverifikasi": false,
+      "transit": [
+        {
+          "nama": "KH Ahmad Dahlan",
+          "moda": "transjakarta",
+          "rute": [
+            "S21"
+          ],
+          "lokasi": {
+            "lat": -6.24709,
+            "lng": 106.79194
+          },
+          "jarakM": 155
+        },
+        {
+          "nama": "Antena III",
+          "moda": "transjakarta",
+          "rute": [
+            "1Q",
+            "8E",
+            "JAK.93",
+            "S21"
+          ],
+          "lokasi": {
+            "lat": -6.25013,
+            "lng": 106.79176
+          },
+          "jarakM": 249
+        },
+        {
+          "nama": "Stasiun Blok M BCA",
+          "moda": "mrt",
+          "rute": [
+            "MRT Utara–Selatan"
+          ],
+          "lokasi": {
+            "lat": -6.2444,
+            "lng": 106.79814
+          },
+          "jarakM": 720
+        }
+      ]
+    },
+    {
+      "id": "jakarta-selatan-sekolah",
+      "kota": "jakarta-selatan",
+      "jenis": "sekolah",
+      "nama": "Sudin Pendidikan Wilayah I Jakarta Selatan",
+      "alamat": "Kantor Walikota Jakarta Selatan, Gedung A Lt. 11, Jl. Prapanca Raya No. 9, Petogogan, Kebayoran Baru. Atau langsung ke sekolah asal",
+      "lokasi": {
+        "lat": -6.24785,
+        "lng": 106.80774
+      },
+      "jamLayanan": [
+        {
+          "hari": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "buka": "08:00",
+          "tutup": "15:00"
+        }
+      ],
+      "zonaWaktu": "Asia/Jakarta",
+      "layananDaring": "Luring",
+      "tarif": {
+        "gratis": true,
+        "label": "Rp 0",
+        "catatan": "Surat keterangan dari satuan pendidikan; tanyakan biaya ke sekolah atau Sudin."
+      },
+      "sla": {
+        "min": 3,
+        "max": 7,
+        "satuan": "hari-kerja"
+      },
+      "loket": [],
+      "sumber": "https://disdik.jakarta.go.id/js1/",
+      "dicekPada": "2026-12-04",
+      "terverifikasi": false,
+      "transit": [
+        {
+          "nama": "Kantor Walikota Jaksel",
+          "moda": "transjakarta",
+          "rute": [
+            "6N"
+          ],
+          "lokasi": {
+            "lat": -6.24915,
+            "lng": 106.80791
+          },
+          "jarakM": 145
+        },
+        {
+          "nama": "Simpang Dharmawangsa Raya",
+          "moda": "transjakarta",
+          "rute": [
+            "6N"
+          ],
+          "lokasi": {
+            "lat": -6.24844,
+            "lng": 106.80631
+          },
+          "jarakM": 171
+        },
+        {
+          "nama": "Stasiun Blok M BCA",
+          "moda": "mrt",
+          "rute": [
+            "MRT Utara–Selatan"
+          ],
+          "lokasi": {
+            "lat": -6.2444,
+            "lng": 106.79814
+          },
+          "jarakM": 1128
+        }
+      ]
+    },
+    {
+      "id": "jakarta-selatan-pn",
+      "kota": "jakarta-selatan",
+      "jenis": "pn",
+      "nama": "Pengadilan Negeri Jakarta Selatan",
+      "alamat": "Jl. Ampera Raya No. 133, Ragunan, Pasar Minggu (layanan sementara Jl. Harsono RM No. 22A selama renovasi)",
+      "lokasi": {
+        "lat": -6.28178,
+        "lng": 106.81947
+      },
+      "jamLayanan": [
+        {
+          "hari": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "buka": "08:30",
+          "tutup": "16:00"
+        },
+        {
+          "hari": [
+            5
+          ],
+          "buka": "08:30",
+          "tutup": "16:30"
+        }
+      ],
+      "zonaWaktu": "Asia/Jakarta",
+      "layananDaring": "e-Court untuk sebagian perkara",
+      "tarif": {
+        "gratis": false,
+        "label": "Biaya panjar perkara",
+        "catatan": "Ditetapkan pengadilan; minta rinciannya tertulis."
+      },
+      "sla": null,
+      "loket": [],
+      "sumber": "https://pn-jakartaselatan.go.id/",
+      "dicekPada": "2026-12-04",
+      "terverifikasi": false,
+      "transit": [
+        {
+          "nama": "Pengadilan Negeri Jaksel 1",
+          "moda": "transjakarta",
+          "rute": [
+            "5N",
+            "6N"
+          ],
+          "lokasi": {
+            "lat": -6.28167,
+            "lng": 106.81949
+          },
+          "jarakM": 12
+        },
+        {
+          "nama": "Komplek Polri Ragunan",
+          "moda": "transjakarta",
+          "rute": [
+            "5N",
+            "6N"
+          ],
+          "lokasi": {
+            "lat": -6.28315,
+            "lng": 106.81929
+          },
+          "jarakM": 154
+        },
+        {
+          "nama": "Arsip Nasional RI 1",
+          "moda": "transjakarta",
+          "rute": [
+            "5N",
+            "6N",
+            "JAK.95"
+          ],
+          "lokasi": {
+            "lat": -6.27944,
+            "lng": 106.81987
+          },
+          "jarakM": 264
+        }
+      ]
+    },
+    {
+      "id": "jakarta-selatan-bpjs",
+      "kota": "jakarta-selatan",
+      "jenis": "bpjs",
+      "nama": "BPJS Kesehatan Kantor Cabang Jakarta Selatan",
+      "alamat": "Jl. Raya Pasar Minggu No. 17, Pancoran",
+      "lokasi": {
+        "lat": -6.24949,
+        "lng": 106.84321
+      },
+      "jamLayanan": [
+        {
+          "hari": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "buka": "08:00",
+          "tutup": "15:00"
+        }
+      ],
+      "zonaWaktu": "Asia/Jakarta",
+      "layananDaring": "Aplikasi Mobile JKN",
+      "tarif": {
+        "gratis": true,
+        "label": "Rp 0",
+        "catatan": "Perubahan data peserta tidak dipungut biaya."
+      },
+      "sla": {
+        "min": 1,
+        "max": 1,
+        "satuan": "hari-kerja"
+      },
+      "loket": [],
+      "sumber": "https://www.openstreetmap.org/way/484854602",
+      "dicekPada": "2026-12-04",
+      "terverifikasi": false,
+      "transit": [
+        {
+          "nama": "BPJS Jaksel",
+          "moda": "transjakarta",
+          "rute": [
+            "JAK.18"
+          ],
+          "lokasi": {
+            "lat": -6.24968,
+            "lng": 106.84318
+          },
+          "jarakM": 22
+        },
+        {
+          "nama": "Perdatam",
+          "moda": "transjakarta",
+          "rute": [
+            "4B",
+            "9D",
+            "JAK.18"
+          ],
+          "lokasi": {
+            "lat": -6.2495,
+            "lng": 106.84284
+          },
+          "jarakM": 41
+        },
+        {
+          "nama": "Stasiun Pancoran",
+          "moda": "lrt",
+          "rute": [
+            "LRT Jabodebek"
+          ],
+          "lokasi": {
+            "lat": -6.24214,
+            "lng": 106.83851
+          },
+          "jarakM": 968
+        }
+      ]
+    },
+    {
+      "id": "jakarta-selatan-mpp",
+      "kota": "jakarta-selatan",
+      "jenis": "mpp",
+      "nama": "Mal Pelayanan Publik DKI Jakarta",
+      "alamat": "Jl. H.R. Rasuna Said Kav. C-22, Karet Kuningan, Setiabudi",
+      "lokasi": {
+        "lat": -6.2236,
+        "lng": 106.831
+      },
+      "jamLayanan": [
+        {
+          "hari": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "buka": "07:30",
+          "tutup": "16:00"
+        },
+        {
+          "hari": [
+            5
+          ],
+          "buka": "07:30",
+          "tutup": "16:30"
+        }
+      ],
+      "zonaWaktu": "Asia/Jakarta",
+      "layananDaring": "Luring",
+      "tarif": {
+        "gratis": true,
+        "label": "Rp 0",
+        "catatan": "Loket instansi di satu gedung."
+      },
+      "sla": {
+        "min": 1,
+        "max": 3,
+        "satuan": "hari-kerja"
+      },
+      "loket": [
+        "dukcapil",
+        "bpjs"
+      ],
+      "sumber": "https://pelayanan.jakarta.go.id/",
+      "dicekPada": "2026-12-04",
+      "terverifikasi": false,
+      "transit": [
+        {
+          "nama": "Kedubes Malaysia",
+          "moda": "transjakarta",
+          "rute": [
+            "6P",
+            "B14",
+            "D31"
+          ],
+          "lokasi": {
+            "lat": -6.22384,
+            "lng": 106.83259
+          },
+          "jarakM": 178
+        },
+        {
+          "nama": "Kuningan 18",
+          "moda": "transjakarta",
+          "rute": [
+            "5F",
+            "6D",
+            "6K",
+            "JAK.48A"
+          ],
+          "lokasi": {
+            "lat": -6.22524,
+            "lng": 106.83015
+          },
+          "jarakM": 205
+        },
+        {
+          "nama": "Stasiun Rasuna Said",
+          "moda": "lrt",
+          "rute": [
+            "LRT Jabodebek"
+          ],
+          "lokasi": {
+            "lat": -6.22138,
+            "lng": 106.83226
+          },
+          "jarakM": 283
+        }
+      ]
+    },
+    {
       "id": "jakarta-timur-dukcapil",
       "kota": "jakarta-timur",
       "jenis": "dukcapil",
@@ -1394,335 +1723,6 @@
             "lng": 106.88251
           },
           "jarakM": 208
-        }
-      ]
-    },
-    {
-      "id": "jakarta-selatan-dukcapil",
-      "kota": "jakarta-selatan",
-      "jenis": "dukcapil",
-      "nama": "Sudin Dukcapil Jakarta Selatan",
-      "alamat": "Jl. Radio V No. 1, Kramat Pela, Kebayoran Baru",
-      "lokasi": {
-        "lat": -6.24816,
-        "lng": 106.79284
-      },
-      "jamLayanan": [
-        {
-          "hari": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "buka": "07:30",
-          "tutup": "16:00"
-        },
-        {
-          "hari": [
-            5
-          ],
-          "buka": "07:30",
-          "tutup": "16:30"
-        }
-      ],
-      "zonaWaktu": "Asia/Jakarta",
-      "layananDaring": "Sebagian layanan daring",
-      "tarif": {
-        "gratis": true,
-        "label": "Rp 0",
-        "catatan": "Layanan dokumen kependudukan tidak dipungut biaya (UU 24/2013 Pasal 79A)."
-      },
-      "sla": {
-        "min": 1,
-        "max": 3,
-        "satuan": "hari-kerja"
-      },
-      "loket": [],
-      "sumber": "https://kependudukancapil.jakarta.go.id/",
-      "dicekPada": "2026-12-04",
-      "terverifikasi": false,
-      "transit": [
-        {
-          "nama": "KH Ahmad Dahlan",
-          "moda": "transjakarta",
-          "rute": [
-            "S21"
-          ],
-          "lokasi": {
-            "lat": -6.24709,
-            "lng": 106.79194
-          },
-          "jarakM": 155
-        },
-        {
-          "nama": "Antena III",
-          "moda": "transjakarta",
-          "rute": [
-            "1Q",
-            "8E",
-            "JAK.93",
-            "S21"
-          ],
-          "lokasi": {
-            "lat": -6.25013,
-            "lng": 106.79176
-          },
-          "jarakM": 249
-        },
-        {
-          "nama": "Stasiun Blok M BCA",
-          "moda": "mrt",
-          "rute": [
-            "MRT Utara–Selatan"
-          ],
-          "lokasi": {
-            "lat": -6.2444,
-            "lng": 106.79814
-          },
-          "jarakM": 720
-        }
-      ]
-    },
-    {
-      "id": "jakarta-selatan-sekolah",
-      "kota": "jakarta-selatan",
-      "jenis": "sekolah",
-      "nama": "Sudin Pendidikan Wilayah I Jakarta Selatan",
-      "alamat": "Kantor Walikota Jakarta Selatan, Gedung A Lt. 11, Jl. Prapanca Raya No. 9, Petogogan, Kebayoran Baru. Atau langsung ke sekolah asal",
-      "lokasi": {
-        "lat": -6.24785,
-        "lng": 106.80774
-      },
-      "jamLayanan": [
-        {
-          "hari": [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "buka": "08:00",
-          "tutup": "15:00"
-        }
-      ],
-      "zonaWaktu": "Asia/Jakarta",
-      "layananDaring": "Luring",
-      "tarif": {
-        "gratis": true,
-        "label": "Rp 0",
-        "catatan": "Surat keterangan dari satuan pendidikan; tanyakan biaya ke sekolah atau Sudin."
-      },
-      "sla": {
-        "min": 3,
-        "max": 7,
-        "satuan": "hari-kerja"
-      },
-      "loket": [],
-      "sumber": "https://disdik.jakarta.go.id/js1/",
-      "dicekPada": "2026-12-04",
-      "terverifikasi": false,
-      "transit": [
-        {
-          "nama": "Kantor Walikota Jaksel",
-          "moda": "transjakarta",
-          "rute": [
-            "6N"
-          ],
-          "lokasi": {
-            "lat": -6.24915,
-            "lng": 106.80791
-          },
-          "jarakM": 145
-        },
-        {
-          "nama": "Simpang Dharmawangsa Raya",
-          "moda": "transjakarta",
-          "rute": [
-            "6N"
-          ],
-          "lokasi": {
-            "lat": -6.24844,
-            "lng": 106.80631
-          },
-          "jarakM": 171
-        },
-        {
-          "nama": "Stasiun Blok M BCA",
-          "moda": "mrt",
-          "rute": [
-            "MRT Utara–Selatan"
-          ],
-          "lokasi": {
-            "lat": -6.2444,
-            "lng": 106.79814
-          },
-          "jarakM": 1128
-        }
-      ]
-    },
-    {
-      "id": "jakarta-selatan-pn",
-      "kota": "jakarta-selatan",
-      "jenis": "pn",
-      "nama": "Pengadilan Negeri Jakarta Selatan",
-      "alamat": "Jl. Ampera Raya No. 133, Ragunan, Pasar Minggu (layanan sementara Jl. Harsono RM No. 22A selama renovasi)",
-      "lokasi": {
-        "lat": -6.28178,
-        "lng": 106.81947
-      },
-      "jamLayanan": [
-        {
-          "hari": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "buka": "08:30",
-          "tutup": "16:00"
-        },
-        {
-          "hari": [
-            5
-          ],
-          "buka": "08:30",
-          "tutup": "16:30"
-        }
-      ],
-      "zonaWaktu": "Asia/Jakarta",
-      "layananDaring": "e-Court untuk sebagian perkara",
-      "tarif": {
-        "gratis": false,
-        "label": "Biaya panjar perkara",
-        "catatan": "Ditetapkan pengadilan; minta rinciannya tertulis."
-      },
-      "sla": null,
-      "loket": [],
-      "sumber": "https://pn-jakartaselatan.go.id/",
-      "dicekPada": "2026-12-04",
-      "terverifikasi": false,
-      "transit": [
-        {
-          "nama": "Pengadilan Negeri Jaksel 1",
-          "moda": "transjakarta",
-          "rute": [
-            "5N",
-            "6N"
-          ],
-          "lokasi": {
-            "lat": -6.28167,
-            "lng": 106.81949
-          },
-          "jarakM": 12
-        },
-        {
-          "nama": "Komplek Polri Ragunan",
-          "moda": "transjakarta",
-          "rute": [
-            "5N",
-            "6N"
-          ],
-          "lokasi": {
-            "lat": -6.28315,
-            "lng": 106.81929
-          },
-          "jarakM": 154
-        },
-        {
-          "nama": "Arsip Nasional RI 1",
-          "moda": "transjakarta",
-          "rute": [
-            "5N",
-            "6N",
-            "JAK.95"
-          ],
-          "lokasi": {
-            "lat": -6.27944,
-            "lng": 106.81987
-          },
-          "jarakM": 264
-        }
-      ]
-    },
-    {
-      "id": "jakarta-selatan-bpjs",
-      "kota": "jakarta-selatan",
-      "jenis": "bpjs",
-      "nama": "BPJS Kesehatan Kantor Cabang Jakarta Selatan",
-      "alamat": "Jl. Raya Pasar Minggu No. 17, Pancoran",
-      "lokasi": {
-        "lat": -6.24949,
-        "lng": 106.84321
-      },
-      "jamLayanan": [
-        {
-          "hari": [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "buka": "08:00",
-          "tutup": "15:00"
-        }
-      ],
-      "zonaWaktu": "Asia/Jakarta",
-      "layananDaring": "Aplikasi Mobile JKN",
-      "tarif": {
-        "gratis": true,
-        "label": "Rp 0",
-        "catatan": "Perubahan data peserta tidak dipungut biaya."
-      },
-      "sla": {
-        "min": 1,
-        "max": 1,
-        "satuan": "hari-kerja"
-      },
-      "loket": [],
-      "sumber": "https://www.openstreetmap.org/way/484854602",
-      "dicekPada": "2026-12-04",
-      "terverifikasi": false,
-      "transit": [
-        {
-          "nama": "BPJS Jaksel",
-          "moda": "transjakarta",
-          "rute": [
-            "JAK.18"
-          ],
-          "lokasi": {
-            "lat": -6.24968,
-            "lng": 106.84318
-          },
-          "jarakM": 22
-        },
-        {
-          "nama": "Perdatam",
-          "moda": "transjakarta",
-          "rute": [
-            "4B",
-            "9D",
-            "JAK.18"
-          ],
-          "lokasi": {
-            "lat": -6.2495,
-            "lng": 106.84284
-          },
-          "jarakM": 41
-        },
-        {
-          "nama": "Stasiun Pancoran",
-          "moda": "lrt",
-          "rute": [
-            "LRT Jabodebek"
-          ],
-          "lokasi": {
-            "lat": -6.24214,
-            "lng": 106.83851
-          },
-          "jarakM": 968
         }
       ]
     }

@@ -38,6 +38,8 @@ export const SUMBER_TRANSIT = {
 
 export interface Kantor {
   id: string;
+  /** Kota letak kantor (kontrak: kota). MPP DKI ada di Jakarta Selatan walau melayani warga semua kota. */
+  kota: KotaId;
   jenis: OfficeKind;
   nama: string;
   alamat: string;
@@ -106,6 +108,7 @@ const CEK_NYATA = "2026-12-04";
 
 const MPP: KantorTanpaLokasi = {
   id: "jakarta-selatan-mpp",
+  kota: "jakarta-selatan",
   jenis: "mpp",
   nama: "Mal Pelayanan Publik DKI Jakarta",
   alamat: "Jl. H.R. Rasuna Said Kav. C-22, Karet Kuningan, Setiabudi",
@@ -162,6 +165,7 @@ function kotaNyata(slug: KotaId, isi: Record<Exclude<OfficeKind, "mpp">, IsianNy
     ...denganLokasi(
       jenisUrut.map((jenis) => ({
         id: `${slug}-${jenis}`,
+        kota: slug,
         jenis,
         nama: isi[jenis].nama,
         alamat: isi[jenis].alamat,
@@ -308,17 +312,13 @@ export function kantorJenis(kota: KotaId, jenis: OfficeKind): Kantor | null {
   return kantorDi(kota)?.find((k) => k.jenis === jenis) ?? null;
 }
 
-/** Semua kantor per kota, tanpa duplikat (MPP DKI dipakai bersama dan hanya muncul sekali). */
+/**
+ * Semua kantor dikelompokkan menurut letaknya (field `kota`), masing-masing sekali. MPP DKI dipakai bersama
+ * di rute semua kota tetapi letaknya di Jakarta Selatan, jadi hanya muncul di kelompok itu.
+ */
 export function semuaKantor(): { kota: KotaId; kantor: Kantor[] }[] {
-  const dilihat = new Set<string>();
-  return (Object.keys(KANTOR) as KotaId[]).map((kota) => ({
-    kota,
-    kantor: (KANTOR[kota] ?? []).filter((k) => {
-      if (dilihat.has(k.id)) return false;
-      dilihat.add(k.id);
-      return true;
-    }),
-  }));
+  // Setiap kantor ada di daftar kota letaknya, jadi menyaring per kota sudah menghasilkan tiap kantor tepat sekali.
+  return KOTA.filter((k) => KANTOR[k.id]).map((k) => ({ kota: k.id, kantor: (KANTOR[k.id] ?? []).filter((x) => x.kota === k.id) }));
 }
 
 export function kantorById(id: string | null | undefined): Kantor | null {

@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   align,
+  bandingKata,
   classify,
   daftarSelisih,
   diagnose,
   gabungMpp,
   isoTanggal,
+  karakterTakLazim,
   lepasGelar,
   liburTerlewati,
+  pakaiBandingKata,
   perkiraanSelesai,
   skor,
   tambahHariKerja,
@@ -205,5 +208,70 @@ describe("aturan baru R1–R5", () => {
 
   it("isoTanggal memakai tanggal setempat", () => {
     expect(isoTanggal(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
+  });
+});
+
+describe("bandingKata (T1: perbandingan per kata)", () => {
+  it("singkatan dipasangkan dengan kata panjangnya", () => {
+    expect(classify("M. Rizky Pratama", "Muhammad Rizky Pratama")).toBe("singkatan");
+    expect(bandingKata("M. Rizky Pratama", "Muhammad Rizky Pratama")).toEqual([
+      { jenis: "singkatan", kata: "M.", acuan: "MUHAMMAD" },
+      { jenis: "sama", kata: "RIZKY", acuan: "RIZKY" },
+      { jenis: "sama", kata: "PRATAMA", acuan: "PRATAMA" },
+    ]);
+  });
+
+  it("kata tambahan dan kata hilang ditandai per kata", () => {
+    expect(bandingKata("Siti Nur Hidayah", "Nur Hidayah").map((k) => k.jenis)).toEqual(["tambah", "sama", "sama"]);
+    expect(bandingKata("Dewi Lestari", "Dewi Ayu Lestari")).toEqual([
+      { jenis: "sama", kata: "DEWI", acuan: "DEWI" },
+      { jenis: "hilang", kata: "", acuan: "AYU" },
+      { jenis: "sama", kata: "LESTARI", acuan: "LESTARI" },
+    ]);
+  });
+
+  it("beda jauh menjadi kata yang beda, tanpa sel huruf", () => {
+    expect(classify("Rudi Hartono", "Andi Wijaya")).toBe("beda-jauh");
+    expect(bandingKata("Rudi Hartono", "Andi Wijaya").map((k) => k.jenis)).toEqual(["beda", "beda"]);
+  });
+
+  it("hanya singkatan, beda kata, dan beda jauh yang memakai perbandingan per kata", () => {
+    expect(["singkatan", "kata", "beda-jauh"].every((k) => pakaiBandingKata(k as never))).toBe(true);
+    expect(["spasi", "huruf", "ejaan", "tanda", "cocok", "gelar"].some((k) => pakaiBandingKata(k as never))).toBe(false);
+    // Nurhidayah dan Nur Hidayat tetap per huruf.
+    expect(pakaiBandingKata(classify("Nurhidayah", "Nur Hidayah"))).toBe(false);
+    expect(pakaiBandingKata(classify("Nur Hidayat", "Nur Hidayah"))).toBe(false);
+  });
+});
+
+describe("aturan nama Permendagri 73/2022: gelar, tanda baca, karakter tak lazim (T14–T16)", () => {
+  const cek = (nama: string, id: string) => validateFormat(nama).find((x) => x.id === id)!;
+
+  it("gelar dilaporkan sebagai gelar, bukan singkatan", () => {
+    for (const nama of ["Dr. Budi Santoso", "Ir. Budi Santoso", "H. Budi Santoso", "Hj. Siti Aminah", "Budi Santoso, S.Kom", "Prof. Dr. Budi Santoso, M.T."]) {
+      expect(cek(nama, "gelar").ok, nama).toBe(false);
+      expect(cek(nama, "singkatan").ok, nama).toBe(true);
+      expect(cek(nama, "tanda").ok, nama).toBe(true);
+    }
+    expect(cek("Dr. Budi Santoso", "gelar").pesan).toBe("Gelar tidak dicantumkan di akta");
+    expect(cek("Budi Santoso", "gelar").ok).toBe(true);
+    // Inisial biasa tetap singkatan, bukan gelar.
+    expect(cek("M. Rizki", "gelar").ok).toBe(true);
+    expect(cek("M. Rizki", "singkatan").ok).toBe(false);
+  });
+
+  it("apostrof dan tanda hubung termasuk tanda baca; kata dihitung per spasi", () => {
+    expect(cek("Ma'ruf Amin", "tanda").ok).toBe(false);
+    expect(cek("Ma’ruf Amin", "tanda").ok).toBe(false);
+    expect(cek("Budi-Santoso", "tanda").ok).toBe(false);
+    expect(cek("Budi-Santoso", "kata").ok).toBe(false);
+    expect(cek("Nur Hidayah", "tanda").ok).toBe(true);
+  });
+
+  it("karakter tak lazim untuk peringatan ramah", () => {
+    expect(karakterTakLazim("<Andi> = (W1jaya)")).toEqual(["<", ">", "=", "(", "1", ")"]);
+    expect(karakterTakLazim("Ma'ruf Amin-Siregar, S.Kom")).toEqual([]);
+    expect(karakterTakLazim("José Dürr")).toEqual([]);
+    expect(karakterTakLazim("")).toEqual([]);
   });
 });

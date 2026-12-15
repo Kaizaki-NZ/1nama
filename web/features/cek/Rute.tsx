@@ -260,6 +260,12 @@ export function Rute() {
                                       : muat.status === "galat"
                                         ? "gagal dimuat"
                                         : "kurang data"}</dd>
+                                {/* Angka versi warga dari laporan contoh wajib berlabel (AGENTS.md aturan 4), sama seperti Peta dan Berkas. */}
+                                {indeks?.simulasi && (
+                                  <dd className="mt-1">
+                                    <Chip tone="simulasi">Data simulasi</Chip>
+                                  </dd>
+                                )}
                               </div>
                               <div>
                                 <dt className="text-muted">Jam</dt>

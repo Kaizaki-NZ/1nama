@@ -21,15 +21,13 @@ import {
   type Layanan,
 } from "@/lib/lapor/model";
 import { useMeta } from "@/stores/use-meta";
+import { Turnstile } from "./Turnstile";
 
 /*
  * Wizard Lapor (Figma 07 · Lapor): 1 Apa yang terjadi, 2 Detail, 3 Periksa, lalu Terkirim / Batas harian.
  * Hanya pilihan; tidak ada kolom teks bebas atau nama petugas (AGENTS.md aturan 3).
  * Dipakai di halaman /lapor dan di dialog dari kartu Rute.
  */
-
-// Token uji Turnstile dari dokumentasi Cloudflare. Widget asli dipasang setelah akun tim siap (plan/08 K-05).
-const TOKEN_UJI = "XXXX.DUMMY.TOKEN.XXXX";
 
 const TONE: Record<KategoriLaporan, ChipTone> = { pungli: "bad", lambat: "warn", baik: "ok" };
 
@@ -60,6 +58,9 @@ export function LaporWizard({ kantorAwal, onTutup, judulId }: { kantorAwal?: str
   const [mengirim, setMengirim] = useState(false);
   const [galat, setGalat] = useState<KodeGalat | null>(null);
   const [hasil, setHasil] = useState<{ sebelum: Indeks; sesudah: Indeks } | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [ulangToken, setUlangToken] = useState(0);
+  const tokenSiap = memakaiMock || !!token;
 
   const kantor = kantorById(kantorId);
   const layananOpsi = kantor ? LAYANAN_SAH[kantor.jenis] : [];
@@ -90,8 +91,11 @@ export function LaporWizard({ kantorAwal, onTutup, judulId }: { kantorAwal?: str
     if (!isian) return;
     setMengirim(true);
     setGalat(null);
-    const r = await postLaporan({ ...isian, turnstileToken: TOKEN_UJI });
+    // Mode mock tidak punya server untuk memverifikasi; token Turnstile hanya dipakai saat ada API.
+    const r = await postLaporan({ ...isian, turnstileToken: memakaiMock ? "mock" : token! });
     setMengirim(false);
+    // Token Turnstile sekali pakai: minta yang baru bila laporan perlu dikirim ulang.
+    if (!r.ok && !memakaiMock) setUlangToken((n) => n + 1);
     if (r.ok) {
       catatLapor(isian.kantorId);
       setHasil({ sebelum: r.indeksSebelum, sesudah: r.indeks });
@@ -203,12 +207,17 @@ export function LaporWizard({ kantorAwal, onTutup, judulId }: { kantorAwal?: str
                     {PESAN_GALAT[galat]}
                   </p>
                 )}
+                {!memakaiMock && (
+                  <div className="mt-4">
+                    <Turnstile onToken={setToken} reset={ulangToken} />
+                  </div>
+                )}
                 <Aksi>
                   <Button variant="secondary" onClick={() => ke(1, false)} disabled={mengirim}>
                     Kembali
                   </Button>
-                  <Button onClick={kirim} disabled={mengirim} aria-busy={mengirim}>
-                    {mengirim ? "Mengirim…" : "Kirim laporan"}
+                  <Button onClick={kirim} disabled={mengirim || !tokenSiap} aria-busy={mengirim}>
+                    {mengirim ? "Mengirim…" : tokenSiap ? "Kirim laporan" : "Memeriksa anti-spam…"}
                   </Button>
                 </Aksi>
                 {memakaiMock && (

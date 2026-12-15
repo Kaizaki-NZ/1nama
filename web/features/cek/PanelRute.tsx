@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { IkonKantor, NAMA_IKON } from "@/features/peta/ikon-kantor";
 import {
   SUMBER_RUTE,
-  formatDurasi,
+  formatDurasiMacet,
   formatJarak,
   jarakHaversineM,
   ruteUrut,
@@ -219,7 +219,7 @@ export function PanelRute({
                         ) : r.ruas ? (
                           <>
                             {formatJarak(r.ruas.jarakM)}
-                            <span className="block text-[12px] text-muted">±{formatDurasi(r.ruas.durasiS)}</span>
+                            <span className="block text-[12px] text-muted">±{formatDurasiMacet(r.ruas.durasiS)}</span>
                           </>
                         ) : (
                           <span className="text-muted">jarak belum ada</span>
@@ -230,6 +230,7 @@ export function PanelRute({
                 );
               })}
             </ol>
+            <p className="mt-2 text-[12px] text-muted">Waktu tempuh perkiraan, tergantung lalu lintas.</p>
           </>
         ) : (
           <p className="text-[14px] text-muted">Cukup satu kantor untuk semua langkah.</p>

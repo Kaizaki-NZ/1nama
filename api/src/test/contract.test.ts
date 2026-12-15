@@ -55,7 +55,7 @@ describe("Kontrak OpenAPI (plan/api/openapi.yaml)", () => {
   beforeAll(async () => {
     const rawYaml = readFileSync(resolve(process.cwd(), "../plan/api/openapi.yaml"), "utf8");
     spec = YAML.parse(rawYaml);
-    expect(spec.info.version).toBe("1.2.0");
+    expect(spec.info.version).toBe("1.3.0");
 
     const normalizedComponents = normalizeOpenApiSchema(spec.components.schemas) as Record<string, unknown>;
     ajv = new Ajv({ strict: false, allErrors: true });
@@ -127,7 +127,7 @@ describe("Kontrak OpenAPI (plan/api/openapi.yaml)", () => {
     expect(html).toContain("/openapi.yaml");
   });
 
-  it("memvalidasi seluruh respons GET dan POST terhadap skema openapi.yaml 1.2.0", async () => {
+  it("memvalidasi seluruh respons GET dan POST terhadap skema openapi.yaml 1.3.0", async () => {
     const app = createApp({
       db: conn.db,
       config: TEST_CONFIG,
@@ -262,8 +262,8 @@ describe("Kontrak OpenAPI (plan/api/openapi.yaml)", () => {
         turnstileToken: "bad",
       }),
     });
-    expect(postTurnstileFail.status).toBe(400);
-    assertMatchesContract("/v1/laporan", "post", 400, await postTurnstileFail.json());
+    expect(postTurnstileFail.status).toBe(403);
+    assertMatchesContract("/v1/laporan", "post", 403, await postTurnstileFail.json());
 
     const postRateLimit = await app.request("/v1/laporan", {
       method: "POST",

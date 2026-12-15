@@ -3,9 +3,10 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { BarisHuruf, labelSelisih } from "@/components/nama/BarisHuruf";
+import { BarisHuruf, labelBanding } from "@/components/nama/BarisHuruf";
+import { NamaKata } from "@/components/nama/NamaKata";
 import { Chip, type ChipTone } from "@/components/ui/Chip";
-import { align, classify, KIND_LABEL, tidy, type DocId, type Kind } from "@/lib/rules";
+import { align, classify, KIND_LABEL, pakaiBandingKata, tidy, type DocId, type Kind } from "@/lib/rules";
 import { useCek } from "@/stores/cek";
 import { SegLine } from "./SegLine";
 
@@ -181,8 +182,8 @@ export function CobaSendiri() {
             <div className="mt-4 rounded-[12px] bg-panel p-4">
               {lengkap ? (
                 <>
-                  <BarisHuruf cells={cells} size="md" />
-                  <span className="sr-only">{labelSelisih(cells)}</span>
+                  {pakaiBandingKata(kind) ? <NamaKata nama={lain} acuan={acuan} kind={kind} size="md" /> : <BarisHuruf cells={cells} size="md" />}
+                  <span className="sr-only">{labelBanding(kind, lain, acuan, cells)}</span>
                 </>
               ) : (
                 <p className="text-[14px] text-muted">Isi kedua nama untuk melihat hasilnya.</p>

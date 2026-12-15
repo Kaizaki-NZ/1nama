@@ -33,9 +33,9 @@ function Sel({ cells, i }: { cells: Cell[]; i: number }) {
   const isi = c.st === "gap" ? (c.ref === " " ? "␣" : c.ref.toLowerCase()) : c.ch === " " ? "␣" : c.ch.toLowerCase();
   const gaya =
     c.st === "gap"
-      ? "border-[1.5px] border-dashed border-bad bg-accent/70 text-on-accent"
+      ? "border-[1.5px] border-dashed border-on-accent bg-accent/70 text-on-accent"
       : c.st === "ins"
-        ? "bg-accent text-on-accent underline decoration-bad decoration-2 underline-offset-4"
+        ? "bg-court-soft text-court-text underline decoration-court decoration-2 underline-offset-4"
         : "bg-accent text-on-accent shadow-[inset_0_-3px_0_var(--c-bad)]";
   return (
     <span className={`mx-px inline-grid min-w-[0.9em] place-items-center rounded-[5px] px-0.5 ${gaya}`} data-sorot>

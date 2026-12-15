@@ -89,6 +89,18 @@ export function formatDurasi(s: number): string {
   return sisa ? `${jam} jam ${sisa} menit` : `${jam} jam`;
 }
 
+/**
+ * Rentang waktu tempuh yang memperhitungkan macet Jakarta: durasi OSRM (jalan lengang) ×2 sampai ×3, dibulatkan
+ * ke 5 menit. "8,5 km ±10 menit" dari OSRM menjadi "20–30 menit".
+ */
+export function formatDurasiMacet(s: number): string {
+  const ke5 = (x: number) => Math.max(5, Math.round(x / 300) * 5);
+  const min = ke5(s * 2);
+  const maks = Math.max(min, ke5(s * 3));
+  if (maks < 60) return min === maks ? `${min} menit` : `${min}–${maks} menit`;
+  return `${formatDurasi(min * 60)}–${formatDurasi(maks * 60)}`;
+}
+
 export type ModaNavigasi = "transit" | "two-wheeler" | "driving";
 
 export interface TujuanMaps {

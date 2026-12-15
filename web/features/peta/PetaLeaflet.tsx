@@ -8,6 +8,7 @@ import type { TitikTransit } from "@/lib/data/kantor";
 import type { Titik } from "@/lib/peta/rute";
 import { JENIS_SINGKAT, STATUS_LABEL, type KantorPeta } from "./data";
 import { LapisLokasiTransit } from "./LapisLokasiTransit";
+import { geserPinBerdekatan } from "@/lib/peta/pin";
 import { htmlPinKantor } from "./ikon-kantor";
 import { usePetaTerpasang } from "./usePetaTerpasang";
 import { UbinOsm } from "./UbinOsm";
@@ -31,13 +32,14 @@ const PUSAT_JAKARTA: [number, number] = [-6.2, 106.845];
 const kurangiGerak = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Tetesan berwarna status indeks dengan ikon jenis kantor; ujung bawah tepat di koordinat kantor. */
-function ikon(k: KantorPeta, i: number, aktif: boolean) {
+function ikon(k: KantorPeta, i: number, aktif: boolean, geserPx: number) {
   const kelas = `pin-${k.indeks.status}${aktif ? " pin-terpilih" : ""}`;
   return L.divIcon({
     className: "",
     html: `<span style="--i:${i}">${htmlPinKantor(k.jenis, kelas)}</span>`,
     iconSize: [40, 46],
-    iconAnchor: [18, 44],
+    // Pin kantor di satu kompleks digeser mendatar beberapa piksel (lib/peta/pin.ts) agar tidak saling menutup.
+    iconAnchor: [18 - geserPx, 44],
   });
 }
 
@@ -57,6 +59,7 @@ export default function PetaLeaflet({
   lokasiWarga?: Titik | null;
   transit?: TitikTransit[];
 }) {
+  const geser = useMemo(() => geserPinBerdekatan(kantor), [kantor]);
   // Lepas peta saat halaman disembunyikan Next.js, pasang baru saat tampil lagi (usePetaTerpasang).
   if (!usePetaTerpasang()) return <div className="size-full bg-panel-2" aria-hidden="true" />;
   return (
@@ -72,15 +75,15 @@ export default function PetaLeaflet({
       <UbinOsm pesan="Buka tampilan Daftar untuk melihat semua kantor dan indeksnya." />
       <Pengatur kantor={kantor} terpilih={terpilih} ruang={ruang} />
       {kantor.map((k, i) => (
-        <Pin key={`${k.id}-${terpilih === k.id}`} k={k} i={i} aktif={terpilih === k.id} onPilih={onPilih} />
+        <Pin key={`${k.id}-${terpilih === k.id}`} k={k} i={i} aktif={terpilih === k.id} geserPx={geser.get(k.id) ?? 0} onPilih={onPilih} />
       ))}
       <LapisLokasiTransit lokasiWarga={lokasiWarga} transit={transit} />
     </MapContainer>
   );
 }
 
-function Pin({ k, i, aktif, onPilih }: { k: KantorPeta; i: number; aktif: boolean; onPilih: (id: string) => void }) {
-  const icon = useMemo(() => ikon(k, i, aktif), [k, i, aktif]);
+function Pin({ k, i, aktif, geserPx, onPilih }: { k: KantorPeta; i: number; aktif: boolean; geserPx: number; onPilih: (id: string) => void }) {
+  const icon = useMemo(() => ikon(k, i, aktif, geserPx), [k, i, aktif, geserPx]);
   const persen = k.indeks.persenTidakDiminta;
   return (
     <Marker

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { kantorById } from "../data/kantor";
-import { dekodePolyline, formatDurasi, formatJarak, jarakHaversineM, ruasAntara, ruteUrut, tautanGoogleMaps } from "./rute";
+import { dekodePolyline, formatDurasi, formatDurasiMacet, formatJarak, jarakHaversineM, ruasAntara, ruteUrut, tautanGoogleMaps } from "./rute";
 
 describe("dekodePolyline", () => {
   it("mendekode contoh resmi algoritme polyline", () => {
@@ -69,6 +69,13 @@ describe("format", () => {
     expect(formatDurasi(60)).toBe("5 menit");
     expect(formatDurasi(847)).toBe("15 menit");
     expect(formatDurasi(4500)).toBe("1 jam 15 menit");
+  });
+
+  it("durasi dengan macet: OSRM ×2 sampai ×3, kelipatan 5 menit (T6)", () => {
+    expect(formatDurasiMacet(600)).toBe("20–30 menit");
+    expect(formatDurasiMacet(847)).toBe("30–40 menit");
+    expect(formatDurasiMacet(60)).toBe("5 menit");
+    expect(formatDurasiMacet(1500)).toBe("50 menit–1 jam 15 menit");
   });
 });
 

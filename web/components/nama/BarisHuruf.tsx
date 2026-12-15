@@ -1,10 +1,10 @@
-import { daftarSelisih, type Cell } from "@/lib/rules";
+import { bandingKata, daftarSelisih, pakaiBandingKata, tidy, type Cell, type Kind } from "@/lib/rules";
 
 /*
  * Satu baris nama sebagai sel huruf (Char Highlight di Figma).
  *   same -> sel abu    sub -> sel kuning (huruf beda)
  *   gap  -> sel kuning bergaris putus berisi ␣ (huruf/spasi acuan yang hilang)
- *   ins  -> sel kuning bergaris bawah (huruf tambahan)
+ *   ins  -> sel ungu bergaris bawah (huruf tambahan; warna lain agar tidak tertukar dengan huruf beda)
  * Spasi yang sama di kedua nama tampil sebagai celah kosong. Sel bersifat hiasan; makna dibacakan lewat label baris.
  */
 export function BarisHuruf({ cells, size = "lg" }: { cells: Cell[]; size?: "lg" | "md" }) {
@@ -23,7 +23,7 @@ export function BarisHuruf({ cells, size = "lg" }: { cells: Cell[]; size?: "lg" 
             : c.st === "gap"
               ? "border-[1.5px] border-dashed border-on-accent bg-accent text-on-accent"
               : c.st === "ins"
-                ? "bg-accent text-on-accent underline decoration-bad decoration-2 underline-offset-4"
+                ? "bg-court-soft text-court-text underline decoration-court decoration-2 underline-offset-4"
                 : "bg-accent text-on-accent";
         return (
           <span key={i} className={`${box} grid shrink-0 place-items-center rounded-cell ${tone}`} data-cell={c.st}>
@@ -54,4 +54,28 @@ export function labelSelisih(cells: Cell[]): string {
     return `tambahan ${sebutKarakter(s.ch)} di huruf ke-${s.ke}`;
   });
   return parts.length ? parts.join("; ") : "sama dengan acuan";
+}
+
+const URUTAN = ["pertama", "kedua", "ketiga", "keempat", "kelima", "keenam"];
+const keKata = (n: number) => URUTAN[n] ?? `ke-${n + 1}`;
+/** "MUHAMMAD" -> "Muhammad", "<ANDI>" -> "<Andi>": huruf pertama kapital, simbol dibiarkan. */
+export const hurufJudul = (w: string) => w.toLowerCase().replace(/\p{L}/u, (c) => c.toUpperCase());
+
+/**
+ * Satu kalimat pembaca layar untuk baris yang dibanding per kata (disingkat, beda kata, beda jauh),
+ * misalnya "kata pertama disingkat, M. seharusnya Muhammad". Jenis lain memakai labelSelisih per huruf.
+ */
+export function labelBanding(kind: Kind | null | undefined, nama: string, acuan: string, cells: Cell[]): string {
+  if (!pakaiBandingKata(kind)) return labelSelisih(cells);
+  if (kind === "beda-jauh") return `seluruh nama berbeda dari acuan ${tidy(acuan).split(" ").map(hurufJudul).join(" ")}`;
+  const bagian: string[] = [];
+  let n = 0;
+  for (const k of bandingKata(nama, acuan)) {
+    if (k.jenis === "singkatan") bagian.push(`kata ${keKata(n)} disingkat, ${hurufJudul(k.kata)} seharusnya ${hurufJudul(k.acuan)}`);
+    else if (k.jenis === "beda") bagian.push(`kata ${keKata(n)} tertulis ${hurufJudul(k.kata)}, acuan ${hurufJudul(k.acuan)}`);
+    else if (k.jenis === "tambah") bagian.push(`ada kata tambahan ${hurufJudul(k.kata)}`);
+    else if (k.jenis === "hilang") bagian.push(`kata ${hurufJudul(k.acuan)} tidak ada`);
+    if (k.jenis !== "hilang") n++;
+  }
+  return bagian.length ? bagian.join("; ") : "sama dengan acuan";
 }

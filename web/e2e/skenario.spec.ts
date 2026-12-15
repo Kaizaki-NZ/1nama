@@ -18,6 +18,8 @@ test("A: Nur Hidayah → Dukcapil + Sekolah, tenggat keburu, draf surat @ponsel"
   await expect(page.getByText(/^Keburu\./)).toBeVisible();
   await expect(page.getByText("Langkah 1 · Dukcapil")).toBeVisible();
   await expect(page.getByText("Langkah 2 · Sekolah / Sudin Pendidikan")).toBeVisible();
+  // Angka "Versi warga" dari indeks contoh selalu berlabel Data simulasi (T4).
+  await expect(page.locator("dl").filter({ hasText: "Versi warga" }).first()).toContainText("Data simulasi");
 
   await page.getByRole("link", { name: /Siapkan berkas & surat/ }).click();
   await expect(page).toHaveURL(/\/cek\/berkas$/);

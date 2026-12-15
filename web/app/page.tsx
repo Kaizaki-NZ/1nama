@@ -7,6 +7,7 @@ import { IndeksBagian } from "@/components/beranda/IndeksBagian";
 import { IstilahTanya } from "@/components/beranda/IstilahTanya";
 import { PertanyaanWarga } from "@/components/beranda/PertanyaanWarga";
 import { SiteHeader } from "@/components/beranda/SiteHeader";
+import { SkalaMasalah } from "@/components/beranda/SkalaMasalah";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Footer } from "@/components/ui/Footer";
@@ -26,6 +27,7 @@ export default function Beranda() {
         <BerandaScroll>
           <main id="isi" tabIndex={-1} className="outline-none">
             <Cerita />
+            <SkalaMasalah />
             <CobaSendiri />
             <EmpatLangkah />
             <PertanyaanWarga />

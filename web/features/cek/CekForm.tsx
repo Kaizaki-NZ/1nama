@@ -4,12 +4,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { BarisHuruf, labelSelisih } from "@/components/nama/BarisHuruf";
+import { BarisHuruf, labelBanding } from "@/components/nama/BarisHuruf";
+import { NamaKata } from "@/components/nama/NamaKata";
 import { IKON_DOK } from "@/components/nama/ikon-dok";
 import { LetakNama } from "@/components/nama/LetakNama";
 import { Chip } from "@/components/ui/Chip";
 import { KOTA, type KotaId } from "@/lib/data/kantor";
-import { align, classify, DOCS, KIND_LABEL, sesuaiAcuan, tidy, type DocId, type Names } from "@/lib/rules";
+import { align, classify, DOCS, karakterTakLazim, KIND_LABEL, pakaiBandingKata, sesuaiAcuan, tidy, type DocId, type Names } from "@/lib/rules";
 import { useCek } from "@/stores/cek";
 import { useCekHydrated, useCekView } from "@/stores/use-hydrated";
 import { CariKecamatan } from "./CariKecamatan";
@@ -70,6 +71,7 @@ function KartuDokumen({ id, peran }: { id: DocId; peran: "acuan" | "wajib" | "op
   const kind = bandingkan ? classify(tidy(nama), tidy(names[ref])) : null;
   const sama = kind ? sesuaiAcuan(kind) : false;
   const namaAcuan = ref ? DOCS.find((d) => d.id === ref)!.short : "";
+  const takLazim = karakterTakLazim(nama);
 
   return (
     <motion.div
@@ -117,9 +119,17 @@ function KartuDokumen({ id, peran }: { id: DocId; peran: "acuan" | "wajib" | "op
                 spellCheck={false}
                 maxLength={60}
                 placeholder="Ketik persis seperti tertulis"
+                aria-describedby={takLazim.length ? `${fieldId}-tak-lazim` : undefined}
                 style={id === "akta" ? { viewTransitionName: "kolom-akta" } : undefined}
                 className="mt-1 h-12 w-full rounded-[10px] border border-field bg-bg px-3.5 font-mono text-[17px] tracking-[0.02em] placeholder:font-sans placeholder:text-[15px] placeholder:tracking-normal placeholder:text-muted"
               />
+              {/* Peringatan ramah (T15): tidak memblokir, karena dokumen lama bisa saja memuat karakter apa pun. */}
+              {takLazim.length > 0 && (
+                <p id={`${fieldId}-tak-lazim`} className="mt-1.5 text-[13px] leading-[1.45] text-warn">
+                  Ada karakter yang jarang ada di nama: <span className="font-mono">{takLazim.join(" ")}</span>. Cek lagi ketikanmu; kalau
+                  memang begitu tertulis, lanjutkan saja.
+                </p>
+              )}
             </div>
           </div>
           {b.foto && (
@@ -135,12 +145,16 @@ function KartuDokumen({ id, peran }: { id: DocId; peran: "acuan" | "wajib" | "op
         {/* Perbandingan langsung dengan acuan: huruf yang beda menyala saat mengetik. */}
         {bandingkan && (
           <div className="rounded-[10px] bg-panel-2 p-3">
-            <BarisHuruf cells={cells} size="md" />
+            {pakaiBandingKata(kind) ? (
+              <NamaKata nama={nama} acuan={names[ref] ?? ""} kind={kind} size="md" />
+            ) : (
+              <BarisHuruf cells={cells} size="md" />
+            )}
             <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
               <Chip tone={sama ? "ok" : "warn"}>{sama ? "Sama" : KIND_LABEL[kind!]}</Chip>
               <span className="text-muted">dibanding {namaAcuan}</span>
             </p>
-            <span className="sr-only">{labelSelisih(cells)}</span>
+            <span className="sr-only">{labelBanding(kind, nama, names[ref] ?? "", cells)}</span>
           </div>
         )}
 
@@ -333,8 +347,13 @@ export function CekForm() {
         <BarisKonteks />
       </div>
 
-      {/* Bilah aksi: di desktop menempel di bawah layar; di ponsel blok biasa di akhir formulir agar tidak menutupi kartu. */}
-      <div className="mt-6 rounded-[16px] border border-line bg-panel p-4 md:sticky md:bottom-0 md:z-20 md:mt-8 md:rounded-b-none md:bg-panel/95 md:px-5 md:py-3">
+      {/* Bilah aksi: di desktop menempel di bawah layar; di ponsel blok biasa di akhir formulir agar tidak menutupi kartu.
+          Latar pekat (isi di belakangnya tidak membayang) dan data-bilah-aksi memasang scroll-padding-bottom di globals.css,
+          supaya kolom yang difokus dengan Tab tidak berhenti di balik bilah (WCAG 2.4.11). */}
+      <div
+        data-bilah-aksi
+        className="mt-6 rounded-[16px] border border-line bg-panel p-4 md:sticky md:bottom-0 md:z-20 md:mt-8 md:rounded-b-none md:px-5 md:py-3"
+      >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
             {urutan.map((id) => (

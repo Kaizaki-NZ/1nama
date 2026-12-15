@@ -43,12 +43,12 @@ const BAGIAN: { id: string; judul: string; isi: ReactNode }[] = [
   {
     id: "aturan",
     judul: "Aturan penulisan nama",
-    isi: "Permendagri 73/2022: paling sedikit dua kata, paling banyak 60 huruf termasuk spasi, tidak disingkat, tanpa angka dan tanda baca. Berlaku untuk pencatatan baru; dokumen lama tetap sah.",
+    isi: "Permendagri 73/2022: paling sedikit dua kata, paling banyak 60 huruf termasuk spasi, tidak disingkat, tanpa angka dan tanda baca (apostrof dan tanda hubung termasuk tanda baca), dan gelar pendidikan atau keagamaan tidak dicantumkan di akta. Berlaku untuk pencatatan baru; dokumen lama tetap sah.",
   },
   {
     id: "privasi",
     judul: "Privasi",
-    isi: "Nama dan foto dokumen diproses di perangkatmu dan tidak dikirim ke server. Yang tersimpan di server hanya laporan anonim berupa pilihan (kantor, kategori, angka, bulan). NIK, nomor KK, dan alamat tidak pernah diminta.",
+    isi: "Nama diproses di perangkatmu dan tidak dikirim ke server. Yang tersimpan di server hanya laporan anonim berupa pilihan (kantor, kategori, angka, bulan). NIK, nomor KK, dan alamat tidak pernah diminta.",
   },
   {
     id: "hukum",
