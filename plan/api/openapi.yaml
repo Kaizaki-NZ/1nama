@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Satu Nama API
-  version: 1.2.0
+  version: 1.3.0
   summary: Data kantor, checklist berkas, dan laporan warga anonim untuk Satu Nama.
   description: |
     Kontrak antara frontend (Next.js, tim frontend) dan backend (teman backend).
@@ -220,7 +220,13 @@ paths:
                   data:
                     $ref: '#/components/schemas/LaporanDiterima'
         '400':
-          description: VALIDASI atau TURNSTILE_GAGAL
+          description: VALIDASI
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Galat'
+        '403':
+          description: TURNSTILE_GAGAL (token anti-spam tidak sah, kedaluwarsa, atau sudah dipakai; diverifikasi ke siteverify sebelum laporan disimpan)
           content:
             application/json:
               schema:

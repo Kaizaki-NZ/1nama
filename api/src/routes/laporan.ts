@@ -85,7 +85,7 @@ export function createLaporanRoutes(deps: LaporanDeps) {
     // Cek Turnstile sebelum batas laju agar permintaan bot tidak memakan kuota jaringan.
     const turnstileOk = await verifyTurnstile(body.turnstileToken);
     if (!turnstileOk) {
-      return galatJson(c, 400, "TURNSTILE_GAGAL", "Token Turnstile tidak valid atau kedaluwarsa.", "turnstileToken");
+      return galatJson(c, 403, "TURNSTILE_GAGAL", "Token Turnstile tidak valid atau kedaluwarsa.", "turnstileToken");
     }
 
     const clientIp = extractClientIp(c, config.trustedIpHeader);

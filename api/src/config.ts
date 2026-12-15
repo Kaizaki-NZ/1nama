@@ -29,6 +29,13 @@ export interface AppConfig {
   dataDicekPada: string;
 }
 
+/** Secret key uji resmi Cloudflare Turnstile (selalu lolos, selalu gagal, token sudah dipakai). */
+export const KUNCI_UJI_TURNSTILE = new Set([
+  "1x0000000000000000000000000000000AA",
+  "2x0000000000000000000000000000000AA",
+  "3x0000000000000000000000000000000AA",
+]);
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (env === process.env) {
     try {
@@ -44,6 +51,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     }
     if (!env.TURNSTILE_SECRET_KEY) {
       throw new Error("TURNSTILE_SECRET_KEY wajib diisi di lingkungan produksi.");
+    }
+    // Kunci uji Cloudflare meloloskan (atau menolak) token apa pun, jadi anti-spam tidak berarti di produksi.
+    if (KUNCI_UJI_TURNSTILE.has(parsed.TURNSTILE_SECRET_KEY)) {
+      throw new Error("TURNSTILE_SECRET_KEY di produksi tidak boleh kunci uji Cloudflare; pakai secret key asli dari dashboard.");
     }
   }
   return {

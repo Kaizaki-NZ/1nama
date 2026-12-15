@@ -18,14 +18,18 @@ const apiOrigin = (() => {
  * Yang terpenting untuk privasi adalah connect-src: skrip hanya boleh menghubungi situs ini dan API kontrak,
  * jadi nama warga tidak bisa terkirim ke tempat lain walau ada skrip yang keliru (AGENTS.md aturan 1).
  * Petak peta dari tile.openstreetmap.org dimuat sebagai gambar.
+ * Cloudflare Turnstile (anti-spam laporan) butuh skrip, iframe, dan koneksi ke challenges.cloudflare.com; widget itu
+ * hanya dipasang di langkah kirim Lapor dan tidak pernah menerima nama warga.
  */
+const TURNSTILE = "https://challenges.cloudflare.com";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${TURNSTILE}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://tile.openstreetmap.org",
   "font-src 'self'",
-  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""}`,
+  `frame-src ${TURNSTILE}`,
+  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""} ${TURNSTILE}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

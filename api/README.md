@@ -44,7 +44,7 @@ npm test
 Rangkaian uji mencakup:
 - Uji unit rumus indeks warga (`24 -> 25` / `92% -> 88%`, `n < 5`, validasi bulan `Asia/Jakarta`).
 - Uji unit domain v1.2 (`statusBuka` WIB & hari libur nasional, layanan cuaca BMKG dengan cache TTL 30 menit/singleflight/fallback, pencarian 42 kecamatan DKI, dan pengamanan sel CSV).
-- Uji integrasi seluruh endpoint (`/v1/meta`, `/v1/wilayah`, `/v1/wilayah/kecamatan`, `/v1/kantor`, `/v1/berkas`, `/v1/cuaca`, `/v1/libur`, `/v1/statistik`, `/v1/ekspor`, `/v1/hak-warga`, `/v1/laporan`), validasi kolom tak dikenal (`400 VALIDASI`), Turnstile (`400 TURNSTILE_GAGAL`), batas laju harian & per jam (`429 BATAS_HARIAN`, `429 TERLALU_SERING` + `Retry-After`), moderasi (`status = 'ditandai'`), dan audit privasi (`laporan` dan log bebas IP/UA/body).
+- Uji integrasi seluruh endpoint (`/v1/meta`, `/v1/wilayah`, `/v1/wilayah/kecamatan`, `/v1/kantor`, `/v1/berkas`, `/v1/cuaca`, `/v1/libur`, `/v1/statistik`, `/v1/ekspor`, `/v1/hak-warga`, `/v1/laporan`), validasi kolom tak dikenal (`400 VALIDASI`), Turnstile (`403 TURNSTILE_GAGAL`), kunci uji Turnstile ditolak di produksi, batas laju harian & per jam (`429 BATAS_HARIAN`, `429 TERLALU_SERING` + `Retry-After`), moderasi (`status = 'ditandai'`), dan audit privasi (`laporan` dan log bebas IP/UA/body).
 - Uji kontrak otomatis langsung terhadap `../plan/api/openapi.yaml`.
 
 ## Variabel lingkungan
@@ -53,7 +53,7 @@ Rangkaian uji mencakup:
 | --- | --- | --- |
 | `PORT` | Tidak (`8080`) | Port HTTP untuk mode Node/Coolify |
 | `DATABASE_URL` | Ya (prod) | URI PostgreSQL (`postgresql://...`) atau `pglite://./data/local.pg` |
-| `TURNSTILE_SECRET_KEY` | Ya (prod) | Secret key Cloudflare Turnstile. Dev default: kunci uji yang selalu lolos |
+| `TURNSTILE_SECRET_KEY` | Ya (prod) | Secret key Cloudflare Turnstile; token diverifikasi ke `siteverify` sebelum laporan disimpan, gagal = `403 TURNSTILE_GAGAL`. Dev default: kunci uji yang selalu lolos. Di produksi kunci uji Cloudflare (`1x…`, `2x…`, `3x…`) ditolak saat server mulai |
 | `CORS_ORIGINS` | Tidak | Daftar origin dipisah koma, mendukung wildcard (mis. `http://localhost:3000,https://*.vercel.app`) |
 | `RATE_LIMIT_SALT` | Ya (prod) | String acak rahasia; dikombinasikan otomatis dengan tanggal WIB harian untuk HMAC-SHA256 |
 | `TRUSTED_IP_HEADER` | Opsional | Header IP tepercaya dari proxy (`cf-connecting-ip`, `x-real-ip`, `x-vercel-forwarded-for`). Jangan gunakan `x-forwarded-for` mentah |
@@ -71,7 +71,7 @@ Rangkaian uji mencakup:
    - `NODE_ENV=production`
    - `PORT=8080`
    - `DATABASE_URL=postgresql://...`
-   - `TURNSTILE_SECRET_KEY=...` (atau kunci uji `1x0000000000000000000000000000000AA` selama staging)
+   - `TURNSTILE_SECRET_KEY=...` (secret key asli dari dashboard Cloudflare; kunci uji ditolak bila `NODE_ENV=production`)
    - `RATE_LIMIT_SALT=...` (string acak rahasia minimal 32 karakter)
    - `CORS_ORIGINS=http://localhost:3000,https://*.vercel.app,https://domainmu.com`
    - `TRUSTED_IP_HEADER=cf-connecting-ip` (bila di belakang Cloudflare) atau `x-real-ip` (bila langsung di belakang Traefik/Caddy Coolify)

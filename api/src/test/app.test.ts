@@ -288,7 +288,7 @@ describe("Satu Nama API integration", () => {
     }
   });
 
-  it("memeriksa Turnstile sebelum batas laju dan mengembalikan 400 TURNSTILE_GAGAL bila gagal", async () => {
+  it("memeriksa Turnstile sebelum batas laju dan mengembalikan 403 TURNSTILE_GAGAL bila gagal", async () => {
     const app = makeApp();
     turnstileResult = false;
 
@@ -305,7 +305,7 @@ describe("Satu Nama API integration", () => {
         turnstileToken: "token-gagal",
       }),
     });
-    expect(failRes.status).toBe(400);
+    expect(failRes.status).toBe(403);
     const failJson = (await failRes.json()) as { galat: { kode: string } };
     expect(failJson.galat.kode).toBe("TURNSTILE_GAGAL");
 
