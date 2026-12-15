@@ -48,7 +48,7 @@ const BAGIAN: { id: string; judul: string; isi: ReactNode }[] = [
   {
     id: "privasi",
     judul: "Privasi",
-    isi: "Nama dan foto dokumen diproses di perangkatmu dan tidak dikirim ke server. Yang tersimpan di server hanya laporan anonim berupa pilihan (kantor, kategori, angka, bulan). NIK, nomor KK, dan alamat tidak pernah diminta.",
+    isi: "Nama diproses di perangkatmu dan tidak dikirim ke server. Yang tersimpan di server hanya laporan anonim berupa pilihan (kantor, kategori, angka, bulan). NIK, nomor KK, dan alamat tidak pernah diminta.",
   },
   {
     id: "hukum",
