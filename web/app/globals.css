@@ -169,6 +169,14 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
+/* /cek: bilah aksi menempel di bawah layar mulai md (±74 px). Kolom yang digulir ke tampilan, termasuk lewat Tab,
+   berhenti di atas bilah, bukan di baliknya (WCAG 2.4.11 Focus Not Obscured). */
+@media (min-width: 768px) {
+  html:has([data-bilah-aksi]) {
+    scroll-padding-bottom: 96px;
+  }
+}
+
 /* ---------- Transisi antarhalaman (React <ViewTransition>, plan/05 §7) ---------- */
 
 ::view-transition {

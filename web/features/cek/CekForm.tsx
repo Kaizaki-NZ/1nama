@@ -333,8 +333,13 @@ export function CekForm() {
         <BarisKonteks />
       </div>
 
-      {/* Bilah aksi: di desktop menempel di bawah layar; di ponsel blok biasa di akhir formulir agar tidak menutupi kartu. */}
-      <div className="mt-6 rounded-[16px] border border-line bg-panel p-4 md:sticky md:bottom-0 md:z-20 md:mt-8 md:rounded-b-none md:bg-panel/95 md:px-5 md:py-3">
+      {/* Bilah aksi: di desktop menempel di bawah layar; di ponsel blok biasa di akhir formulir agar tidak menutupi kartu.
+          Latar pekat (isi di belakangnya tidak membayang) dan data-bilah-aksi memasang scroll-padding-bottom di globals.css,
+          supaya kolom yang difokus dengan Tab tidak berhenti di balik bilah (WCAG 2.4.11). */}
+      <div
+        data-bilah-aksi
+        className="mt-6 rounded-[16px] border border-line bg-panel p-4 md:sticky md:bottom-0 md:z-20 md:mt-8 md:rounded-b-none md:px-5 md:py-3"
+      >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
             {urutan.map((id) => (
