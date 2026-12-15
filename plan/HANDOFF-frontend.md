@@ -19,7 +19,7 @@ Baca berurutan, kira-kira satu jam:
 ```powershell
 cd web; npm install
 cd web; npm run dev          # http://localhost:3000
-cd web; npm run test         # Vitest, saat ini 110 uji lulus
+cd web; npm run test         # Vitest, saat ini 112 uji lulus
 cd web; npm run lint
 cd web; npm run typecheck
 cd web; npm run build        # build produksi (output standalone untuk Docker)
@@ -130,6 +130,7 @@ Satu baris per perubahan, terbaru di atas.
 
 | Tanggal | Commit | Perubahan |
 | --- | --- | --- |
+| 15 Des 2026 | commit "T12: …" (sesudah `d3019f3`) | T12: `lib/peta/pin.ts` `geserPinBerdekatan` (+2 uji): kantor berjarak < 60 m dikelompokkan dan pinnya digeser mendatar 34 px per pin lewat `iconAnchor` di `PetaLeaflet` (koordinat tidak berubah, jarak sama di setiap zoom). Saat ini hanya Sudin Dukcapil dan Sudin Pendidikan Jakarta Pusat (±17 px); keduanya kini bisa diklik (`elementFromPoint` di tengah tiap pin mengenai pin itu sendiri) |
 | 15 Des 2026 | commit "T11: …" (sesudah `fdc78b2`) | T11: huruf tambahan kini ungu (`bg-court-soft text-court-text`, garis bawah `decoration-court`; kontras ±8:1 terang, ±9:1 gelap) dan tidak lagi kuning seperti huruf beda, di `NamaSorot`, `BarisHuruf`, dan `NamaKata`. Legenda diagnosis mendapat entri "kurang" (kotak bergaris putus). Garis putus "kurang" memakai `border-on-accent` agar terlihat di tema gelap. axe terang/gelap 0 pelanggaran untuk kasus yang memuat ketiga jenis |
 | 15 Des 2026 | commit "T10: …" (sesudah `1f3573f`) | T10: `app/not-found.tsx` berbahasa Indonesia (status 404, `noindex`) dengan TopBar, Tab Bar, footer, contoh satu huruf beda "HALAMAM" vs "HALAMAN", dan tombol Cek nama serta Ke Beranda; axe terang/gelap mencakup rute 404 |
 | 15 Des 2026 | commit "T9: …" (sesudah `44fbe61`) | T9: blok "skala masalah" (`components/beranda/SkalaMasalah.tsx`) antara cerita pembuka dan Coba sendiri, data di `lib/data/skala-masalah.ts` (3 butir, semuanya masih `TODO`, tanpa angka karangan). Tiap butir tampil dengan `SourceNote` (sumber + tanggal cek). Selama ada butir belum lengkap: tidak dirender di produksi, tampil sebagai kotak TODO di `npm run dev`. Uji `lib/data/skala-masalah.test.ts` (+2) memastikan tidak ada angka tanpa sumber |
