@@ -139,7 +139,11 @@ export function Diagnosis() {
               <span aria-hidden="true" className="rounded bg-accent px-1 font-mono text-on-accent shadow-[inset_0_-2px_0_var(--c-bad)]">a</span> huruf beda
             </span>
             <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="rounded bg-accent px-1 font-mono text-on-accent underline decoration-bad">a</span> tambahan
+              <span aria-hidden="true" className="rounded border-[1.5px] border-dashed border-on-accent bg-accent/70 px-1 font-mono text-on-accent">a</span> kurang
+            </span>
+            {/* Tambahan memakai warna lain (ungu), bukan kuning seperti huruf beda, agar keduanya tidak tertukar. */}
+            <span className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="rounded bg-court-soft px-1 font-mono text-court-text underline decoration-court decoration-2">a</span> tambahan
             </span>
           </figcaption>
           <ul>

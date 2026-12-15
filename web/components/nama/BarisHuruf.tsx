@@ -4,7 +4,7 @@ import { bandingKata, daftarSelisih, pakaiBandingKata, tidy, type Cell, type Kin
  * Satu baris nama sebagai sel huruf (Char Highlight di Figma).
  *   same -> sel abu    sub -> sel kuning (huruf beda)
  *   gap  -> sel kuning bergaris putus berisi ␣ (huruf/spasi acuan yang hilang)
- *   ins  -> sel kuning bergaris bawah (huruf tambahan)
+ *   ins  -> sel ungu bergaris bawah (huruf tambahan; warna lain agar tidak tertukar dengan huruf beda)
  * Spasi yang sama di kedua nama tampil sebagai celah kosong. Sel bersifat hiasan; makna dibacakan lewat label baris.
  */
 export function BarisHuruf({ cells, size = "lg" }: { cells: Cell[]; size?: "lg" | "md" }) {
@@ -23,7 +23,7 @@ export function BarisHuruf({ cells, size = "lg" }: { cells: Cell[]; size?: "lg" 
             : c.st === "gap"
               ? "border-[1.5px] border-dashed border-on-accent bg-accent text-on-accent"
               : c.st === "ins"
-                ? "bg-accent text-on-accent underline decoration-bad decoration-2 underline-offset-4"
+                ? "bg-court-soft text-court-text underline decoration-court decoration-2 underline-offset-4"
                 : "bg-accent text-on-accent";
         return (
           <span key={i} className={`${box} grid shrink-0 place-items-center rounded-cell ${tone}`} data-cell={c.st}>

@@ -18,9 +18,9 @@ export function NamaKata({ nama, acuan, kind, size = "lg" }: { nama: string; acu
           if (k.jenis === "sama") return <span key={i}>{hurufJudul(k.kata)}</span>;
           const gaya =
             k.jenis === "hilang"
-              ? "border-[1.5px] border-dashed border-bad bg-accent/70 text-on-accent line-through decoration-bad"
+              ? "border-[1.5px] border-dashed border-on-accent bg-accent/70 text-on-accent line-through decoration-bad"
               : k.jenis === "tambah"
-                ? "bg-accent text-on-accent underline decoration-bad decoration-2 underline-offset-4"
+                ? "bg-court-soft text-court-text underline decoration-court decoration-2 underline-offset-4"
                 : "bg-accent text-on-accent shadow-[inset_0_-3px_0_var(--c-bad)]";
           const bawah =
             jauh ? null : k.jenis === "singkatan" ? `= ${hurufJudul(k.acuan)}` : k.jenis === "beda" ? `acuan ${hurufJudul(k.acuan)}` : k.jenis === "tambah" ? "tambahan" : "tidak ada";
