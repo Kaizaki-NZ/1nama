@@ -4,7 +4,7 @@ import { muatSkenarioA, periksaSkenario } from "./bantu";
 
 /* Audit axe WCAG 2.2 AA di semua rute, tema terang dan gelap (plan/07 §4, AGENTS.md aturan 6). */
 
-const RUTE_BEBAS = ["/", "/cek", "/peta", "/peta?tampil=daftar", "/lapor", "/progres", "/tentang"];
+const RUTE_BEBAS = ["/", "/cek", "/peta", "/peta?tampil=daftar", "/lapor", "/progres", "/tentang", "/halaman-tidak-ada"];
 // Rute ini kosong tanpa isian; diisi skenario A dulu supaya komparator, rute, dan draf ikut diperiksa.
 const RUTE_SKENARIO = ["/cek/diagnosis", "/cek/rute", "/cek/berkas"];
 
