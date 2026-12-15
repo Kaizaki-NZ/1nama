@@ -19,7 +19,7 @@ Baca berurutan, kira-kira satu jam:
 ```powershell
 cd web; npm install
 cd web; npm run dev          # http://localhost:3000
-cd web; npm run test         # Vitest, saat ini 104 uji lulus
+cd web; npm run test         # Vitest, saat ini 107 uji lulus
 cd web; npm run lint
 cd web; npm run typecheck
 cd web; npm run build        # build produksi (output standalone untuk Docker)
@@ -39,7 +39,7 @@ Skenario demo juri bisa dimuat lewat URL: `/cek?contoh=a`, `/cek?contoh=b`, `/ce
 | `web/components/ui/` | Komponen bersama. Navigasi: `nav.tsx` (satu-satunya daftar menu, dipakai desktop dan Tab Bar), `NavUtama`, `TabBar`, `TombolKembali`, `LangkahAlur` (empat tombol langkah Cek Nama di awal isi halaman alur; langkah 2–4 terkunci sampai ada nama di dua dokumen dan persetujuan dicentang) |
 | `web/components/beranda/` | Bagian-bagian Beranda. Gerak gulir semuanya di `BerandaScroll.tsx` (GSAP, dibaca dari atribut `data-*`). `KartuIntip.tsx`: kartu KK yang bisa diintip menjadi KTP-el |
 | `web/lib/rules/` | Mesin aturan nama. Murni, tanpa React atau API browser. Setiap perubahan perilaku membawa uji di `rules.test.ts` |
-| `web/lib/data/kantor.ts` | Data 21 kantor lima kota, koordinat (`LOKASI`), checklist, indeks simulasi |
+| `web/lib/data/kantor.ts` | Data 21 kantor lima kota, koordinat (`LOKASI`), checklist, indeks simulasi. Tiap kantor punya `kota` (letaknya); `kantorDi(kota)` memuat MPP DKI untuk rute semua kota, sedangkan `semuaKantor()` mengelompokkan per letak (MPP hanya di Jakarta Selatan) |
 | `web/lib/data/rute-kantor.json` | Garis jalan antarkantor, hasil `npm run rute` (OSRM). Jangan diedit tangan |
 | `web/lib/api/` | Klien `GET /v1/kantor` dan `POST /v1/laporan`, beserta mock saat env kosong |
 | `web/lib/peta/rute.ts` | Dekoder polyline, `ruasAntara`, `ruteUrut`, tautan Google Maps |
@@ -127,6 +127,7 @@ Satu baris per perubahan, terbaru di atas.
 
 | Tanggal | Commit | Perubahan |
 | --- | --- | --- |
+| 15 Des 2026 | commit "T2: …" (sesudah `b85b030`) | T2: `Kantor` punya field `kota` (MPP DKI = `jakarta-selatan`); `semuaKantor()` mengelompokkan menurut field itu, bukan urutan kota pertama yang memuat MPP. Beranda kini Jakarta Pusat · 4 dan Jakarta Selatan · 5, dropdown /lapor menaruh MPP di Jakarta Selatan, total 21. `plan/api/seed-kantor-dki.json` dibuat ulang (`npm run seed`): MPP sebelumnya tertulis `"kota": "jakarta-pusat"`. Uji baru `lib/data/kantor.test.ts` (+3) |
 | 15 Des 2026 | commit "T1: …" (sesudah `791a824`) | T1: selisih jenis disingkat, beda kata, dan beda jauh dibanding per kata (`bandingKata`, `pakaiBandingKata` di `lib/rules`, +4 uji; komponen `components/nama/NamaKata.tsx`): "M." ditandai "= Muhammad", kata tambahan dan kata hilang ditandai per kata, beda jauh menyorot kata dan menulis acuannya. Kalimat pembaca layar jadi satu kalimat (`labelBanding`), misalnya "kata pertama disingkat, M. seharusnya Muhammad". Jenis spasi, salah huruf, ejaan, dan tanda baca tetap per huruf. Dipakai di diagnosis, kartu /cek, dan Coba sendiri |
 | 15 Des 2026 | commit "/progres visual-first…" (sesudah `a36a0ea`) | `/progres` visual-first: `PapanDokumen` (angka besar dan ubin dokumen Acuan/Cocok/Masih beda), kartu per kantor dengan ikon kantor dan kop "Sekarang", `JalurStatus` lima status berikon, tombol satu-ketuk ke status berikutnya (panel ubah status dan tanggal tetap ada), legenda "Arti tiap status". Model: `statusBerikut`, `petaDokumen` (+2 uji). Perbaikan: lembar Tandai selesai tertutup saat warga mengetik spasi karena `showModal()` memindahkan fokus ke tombol Tutup (`Lembar` + `data-autofocus`); animasi tinggi di lembar diganti opacity. e2e baru `progres.spec.ts` dan axe /progres siap + berjalan di dua tema |
 | 15 Des 2026 | `a36a0ea` | `/cek` visual-first: wizard tiga bagian dicabut (store `cek` tidak lagi punya `bagian`), dokumen digambar sebagai kartu dengan baris nomor terkunci dan perbandingan huruf langsung, konteks dan aksi di bawah kartu. `LangkahAlur` dari strip di bawah header menjadi empat tombol kartu (panah, ✓ selesai, gembok bila terkunci) yang juga tampil di ponsel. e2e `privasi.spec.ts` dan `bantu.ts` disesuaikan |
