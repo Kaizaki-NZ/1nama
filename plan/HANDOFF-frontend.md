@@ -19,7 +19,7 @@ Baca berurutan, kira-kira satu jam:
 ```powershell
 cd web; npm install
 cd web; npm run dev          # http://localhost:3000
-cd web; npm run test         # Vitest, saat ini 107 uji lulus
+cd web; npm run test         # Vitest, saat ini 108 uji lulus
 cd web; npm run lint
 cd web; npm run typecheck
 cd web; npm run build        # build produksi (output standalone untuk Docker)
@@ -127,6 +127,7 @@ Satu baris per perubahan, terbaru di atas.
 
 | Tanggal | Commit | Perubahan |
 | --- | --- | --- |
+| 15 Des 2026 | commit "T6: …" (sesudah `5efcfe0`) | T6: waktu tempuh antarkantor di panel rute memakai `formatDurasiMacet` (durasi OSRM ×2 sampai ×3, kelipatan 5 menit; "8,5 km ±10 menit" menjadi "±20–30 menit") dengan keterangan "Waktu tempuh perkiraan, tergantung lalu lintas." (+1 uji) |
 | 15 Des 2026 | commit "T5: …" (sesudah `03a6777`) | T5: klaim "Nama dan foto dokumen diproses di perangkatmu" di Footer dan Privasi /tentang diganti "Nama diproses di perangkatmu dan tidak dikirim ke server" (fitur foto tidak ada). "Tidak perlu NIK atau foto dokumen" di EmpatLangkah tetap |
 | 15 Des 2026 | commit "T4: …" (sesudah `f4b54a4`) | T4: /cek/rute menampilkan Chip "Data simulasi" di bawah angka "Versi warga" setiap kali `indeks.simulasi` benar, sama seperti Peta dan Berkas; e2e skenario A memeriksanya |
 | 15 Des 2026 | commit "T3: …" (sesudah `4dd4dd2`) | T3: widget Cloudflare Turnstile asli di langkah Periksa Lapor (`features/lapor/Turnstile.tsx`, mode `interaction-only`, site key `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, token diminta ulang setelah gagal; mode mock tanpa widget). CSP mengizinkan `https://challenges.cloudflare.com` di script-src, frame-src, connect-src. `web/.env.example` baru (`.gitignore` web kini mengizinkan file contoh itu saja). Backend (izin pemilik proyek, khusus T3): `TURNSTILE_GAGAL` dibalas 403, produksi menolak secret uji Cloudflare saat start, uji `api/src/test/config.test.ts`, kontrak 1.2.0 (`plan/04` §8). Rate limit backend yang sudah ada (1 laporan/kantor/hari/IP, 10/jam/jaringan) dipertahankan |
