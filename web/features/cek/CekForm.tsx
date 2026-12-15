@@ -10,7 +10,7 @@ import { IKON_DOK } from "@/components/nama/ikon-dok";
 import { LetakNama } from "@/components/nama/LetakNama";
 import { Chip } from "@/components/ui/Chip";
 import { KOTA, type KotaId } from "@/lib/data/kantor";
-import { align, classify, DOCS, KIND_LABEL, pakaiBandingKata, sesuaiAcuan, tidy, type DocId, type Names } from "@/lib/rules";
+import { align, classify, DOCS, karakterTakLazim, KIND_LABEL, pakaiBandingKata, sesuaiAcuan, tidy, type DocId, type Names } from "@/lib/rules";
 import { useCek } from "@/stores/cek";
 import { useCekHydrated, useCekView } from "@/stores/use-hydrated";
 
@@ -69,6 +69,7 @@ function KartuDokumen({ id, peran }: { id: DocId; peran: "acuan" | "wajib" | "op
   const kind = bandingkan ? classify(tidy(nama), tidy(names[ref])) : null;
   const sama = kind ? sesuaiAcuan(kind) : false;
   const namaAcuan = ref ? DOCS.find((d) => d.id === ref)!.short : "";
+  const takLazim = karakterTakLazim(nama);
 
   return (
     <motion.div
@@ -116,9 +117,17 @@ function KartuDokumen({ id, peran }: { id: DocId; peran: "acuan" | "wajib" | "op
                 spellCheck={false}
                 maxLength={60}
                 placeholder="Ketik persis seperti tertulis"
+                aria-describedby={takLazim.length ? `${fieldId}-tak-lazim` : undefined}
                 style={id === "akta" ? { viewTransitionName: "kolom-akta" } : undefined}
                 className="mt-1 h-12 w-full rounded-[10px] border border-field bg-bg px-3.5 font-mono text-[17px] tracking-[0.02em] placeholder:font-sans placeholder:text-[15px] placeholder:tracking-normal placeholder:text-muted"
               />
+              {/* Peringatan ramah (T15): tidak memblokir, karena dokumen lama bisa saja memuat karakter apa pun. */}
+              {takLazim.length > 0 && (
+                <p id={`${fieldId}-tak-lazim`} className="mt-1.5 text-[13px] leading-[1.45] text-warn">
+                  Ada karakter yang jarang ada di nama: <span className="font-mono">{takLazim.join(" ")}</span>. Cek lagi ketikanmu; kalau
+                  memang begitu tertulis, lanjutkan saja.
+                </p>
+              )}
             </div>
           </div>
           {b.foto && (

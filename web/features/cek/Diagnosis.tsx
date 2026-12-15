@@ -370,7 +370,7 @@ export function Diagnosis() {
                   {f.ok ? "✓" : "✕"}
                 </span>
                 <span>
-                  {f.id === "panjang" ? `${(d.referenceName ?? "").length} dari maks. 60 karakter` : f.label}
+                  {f.id === "panjang" ? `${(d.referenceName ?? "").length} dari maks. 60 karakter` : !f.ok && f.pesan ? f.pesan : f.label}
                   <span className="sr-only">{f.ok ? ", terpenuhi" : ", belum terpenuhi"}</span>
                 </span>
               </li>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { align, bandingKata, classify, daftarSelisih, diagnose, gabungMpp, lepasGelar, pakaiBandingKata, perkiraanSelesai, skor, validateFormat } from "./index";
+import { align, bandingKata, classify, daftarSelisih, diagnose, gabungMpp, karakterTakLazim, lepasGelar, pakaiBandingKata, perkiraanSelesai, skor, validateFormat } from "./index";
 
 // Semua kasus dari prototype/js/rules.test.mjs, tanpa mengubah harapan.
 describe("classify", () => {
@@ -209,5 +209,37 @@ describe("bandingKata (T1: perbandingan per kata)", () => {
     // Nurhidayah dan Nur Hidayat tetap per huruf.
     expect(pakaiBandingKata(classify("Nurhidayah", "Nur Hidayah"))).toBe(false);
     expect(pakaiBandingKata(classify("Nur Hidayat", "Nur Hidayah"))).toBe(false);
+  });
+});
+
+describe("aturan nama Permendagri 73/2022: gelar, tanda baca, karakter tak lazim (T14–T16)", () => {
+  const cek = (nama: string, id: string) => validateFormat(nama).find((x) => x.id === id)!;
+
+  it("gelar dilaporkan sebagai gelar, bukan singkatan", () => {
+    for (const nama of ["Dr. Budi Santoso", "Ir. Budi Santoso", "H. Budi Santoso", "Hj. Siti Aminah", "Budi Santoso, S.Kom", "Prof. Dr. Budi Santoso, M.T."]) {
+      expect(cek(nama, "gelar").ok, nama).toBe(false);
+      expect(cek(nama, "singkatan").ok, nama).toBe(true);
+      expect(cek(nama, "tanda").ok, nama).toBe(true);
+    }
+    expect(cek("Dr. Budi Santoso", "gelar").pesan).toBe("Gelar tidak dicantumkan di akta");
+    expect(cek("Budi Santoso", "gelar").ok).toBe(true);
+    // Inisial biasa tetap singkatan, bukan gelar.
+    expect(cek("M. Rizki", "gelar").ok).toBe(true);
+    expect(cek("M. Rizki", "singkatan").ok).toBe(false);
+  });
+
+  it("apostrof dan tanda hubung termasuk tanda baca; kata dihitung per spasi", () => {
+    expect(cek("Ma'ruf Amin", "tanda").ok).toBe(false);
+    expect(cek("Ma’ruf Amin", "tanda").ok).toBe(false);
+    expect(cek("Budi-Santoso", "tanda").ok).toBe(false);
+    expect(cek("Budi-Santoso", "kata").ok).toBe(false);
+    expect(cek("Nur Hidayah", "tanda").ok).toBe(true);
+  });
+
+  it("karakter tak lazim untuk peringatan ramah", () => {
+    expect(karakterTakLazim("<Andi> = (W1jaya)")).toEqual(["<", ">", "=", "(", "1", ")"]);
+    expect(karakterTakLazim("Ma'ruf Amin-Siregar, S.Kom")).toEqual([]);
+    expect(karakterTakLazim("José Dürr")).toEqual([]);
+    expect(karakterTakLazim("")).toEqual([]);
   });
 });

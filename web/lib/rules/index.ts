@@ -338,26 +338,44 @@ export function bandingKata(target: string, ref: string): KataBanding[] {
 }
 
 export interface FormatCheck {
-  id: "kata" | "panjang" | "singkatan" | "tanda";
+  id: "kata" | "panjang" | "singkatan" | "tanda" | "gelar";
   label: string;
+  /** Kalimat yang ditampilkan bila aturan tidak terpenuhi (bila beda dari label). */
+  pesan?: string;
   ok: boolean;
   value: string;
 }
 
 /*
- * Aturan format nama (Permendagri No. 73 Tahun 2022): paling sedikit 2 kata,
- * paling banyak 60 huruf termasuk spasi, tidak disingkat, tanpa angka dan tanda baca.
+ * Aturan format nama (Permendagri No. 73 Tahun 2022): paling sedikit 2 kata, paling banyak 60 huruf termasuk spasi,
+ * tidak disingkat, tanpa angka dan tanda baca, dan gelar pendidikan atau keagamaan tidak dicantumkan di akta.
  * Berlaku untuk pencatatan nama baru; dokumen lama tetap sah.
+ *
+ * Gelar dilepas dulu (lepasGelar) sebelum aturan kata, singkatan, dan tanda baca diperiksa, supaya "Dr. Budi Santoso"
+ * dilaporkan sebagai gelar, bukan sebagai singkatan (T14). Apostrof dan tanda hubung termasuk tanda baca menurut
+ * PUEBI, jadi "Ma'ruf" dan "Budi-Santoso" tidak lolos aturan tanda baca (T16); kata tetap dihitung per spasi.
  */
 export function validateFormat(name: string): FormatCheck[] {
   const t = String(name ?? "").replace(/\s+/g, " ").trim();
-  const words = t ? t.split(" ") : [];
+  const rapi = tidy(t);
+  const inti = rapi ? lepasGelar(rapi) : "";
+  const adaGelar = !!rapi && inti !== rapi;
+  const words = inti ? inti.split(" ") : [];
   return [
     { id: "kata", label: "Paling sedikit 2 kata", ok: words.length >= 2, value: `${words.length} kata` },
     { id: "panjang", label: "Paling banyak 60 huruf termasuk spasi", ok: t.length > 0 && t.length <= 60, value: `${t.length}/60` },
-    { id: "singkatan", label: "Tidak disingkat", ok: !words.some((w) => /^[A-Za-z]{1,2}\.$/.test(w)), value: "" },
-    { id: "tanda", label: "Tanpa angka dan tanda baca", ok: !/[0-9.,!?;:()"/\\]/.test(t), value: "" },
+    { id: "singkatan", label: "Tidak disingkat", ok: !words.some((w) => /^[A-Z]{1,2}\.$/.test(w)), value: "" },
+    { id: "tanda", label: "Tanpa angka dan tanda baca", ok: !/[0-9.,!?;:()"/\\'\-]/.test(inti), value: "" },
+    { id: "gelar", label: "Tanpa gelar", pesan: "Gelar tidak dicantumkan di akta", ok: !adaGelar, value: "" },
   ];
+}
+
+/**
+ * Karakter yang jarang ada di nama (T15): selain huruf (termasuk huruf beraksen), spasi, apostrof, tanda hubung,
+ * titik, dan koma. Untuk peringatan ramah di formulir; nama tetap boleh diperiksa.
+ */
+export function karakterTakLazim(name: string | null | undefined): string[] {
+  return [...new Set([...String(name ?? "")].filter((c) => !/[\p{L}\p{M}\s'‘’ʼ`´.,\-]/u.test(c)))];
 }
 
 function pickReference(names: Names): DocId | null {

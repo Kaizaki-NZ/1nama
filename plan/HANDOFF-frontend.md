@@ -19,7 +19,7 @@ Baca berurutan, kira-kira satu jam:
 ```powershell
 cd web; npm install
 cd web; npm run dev          # http://localhost:3000
-cd web; npm run test         # Vitest, saat ini 112 uji lulus
+cd web; npm run test         # Vitest, saat ini 115 uji lulus
 cd web; npm run lint
 cd web; npm run typecheck
 cd web; npm run build        # build produksi (output standalone untuk Docker)
@@ -131,6 +131,7 @@ Satu baris per perubahan, terbaru di atas.
 
 | Tanggal | Commit | Perubahan |
 | --- | --- | --- |
+| 15 Des 2026 | commit "T14–T16: …" (sesudah `0a83a02`) | T14–T16 (satu commit karena ketiganya mengubah `validateFormat` yang sama): (T14) aturan baru `gelar` — gelar dilepas dulu lewat `lepasGelar`, jadi "Dr. Budi Santoso" kini gagal di "Gelar tidak dicantumkan di akta" (field `pesan`), bukan di singkatan/tanda baca; (T16) apostrof dan tanda hubung kini termasuk tanda baca (sebelumnya lolos karena pola warisan prototipe tanpa alasan tercatat), kata tetap dihitung per spasi; (T15) `karakterTakLazim` dan peringatan ramah di kartu /cek (tidak memblokir, `aria-describedby`). Kalimat aturan di /tentang diselaraskan. +3 uji |
 | 15 Des 2026 | commit "T13: …" (sesudah `e43c716`) | T13: bilah aksi /cek (menempel mulai md) kini berlatar pekat dan bertanda `data-bilah-aksi`; `globals.css` memasang `scroll-padding-bottom: 96px` pada `html:has([data-bilah-aksi])` mulai md, sehingga kolom yang difokus atau digulir ke tampilan berhenti di atas bilah (di 1440×900 kolom Ijazah: bawah 804 px, bilah mulai 826 px). Sifat menempel tetap: saat menggulir, isi di bawah bilah memang lewat di belakangnya |
 | 15 Des 2026 | commit "T12: …" (sesudah `d3019f3`) | T12: `lib/peta/pin.ts` `geserPinBerdekatan` (+2 uji): kantor berjarak < 60 m dikelompokkan dan pinnya digeser mendatar 34 px per pin lewat `iconAnchor` di `PetaLeaflet` (koordinat tidak berubah, jarak sama di setiap zoom). Saat ini hanya Sudin Dukcapil dan Sudin Pendidikan Jakarta Pusat (±17 px); keduanya kini bisa diklik (`elementFromPoint` di tengah tiap pin mengenai pin itu sendiri) |
 | 15 Des 2026 | commit "T11: …" (sesudah `fdc78b2`) | T11: huruf tambahan kini ungu (`bg-court-soft text-court-text`, garis bawah `decoration-court`; kontras ±8:1 terang, ±9:1 gelap) dan tidak lagi kuning seperti huruf beda, di `NamaSorot`, `BarisHuruf`, dan `NamaKata`. Legenda diagnosis mendapat entri "kurang" (kotak bergaris putus). Garis putus "kurang" memakai `border-on-accent` agar terlihat di tema gelap. axe terang/gelap 0 pelanggaran untuk kasus yang memuat ketiga jenis |
