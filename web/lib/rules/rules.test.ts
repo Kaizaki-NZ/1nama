@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { align, bandingKata, classify, daftarSelisih, diagnose, gabungMpp, karakterTakLazim, lepasGelar, pakaiBandingKata, perkiraanSelesai, skor, validateFormat } from "./index";
+import {
+  align,
+  bandingKata,
+  classify,
+  daftarSelisih,
+  diagnose,
+  gabungMpp,
+  isoTanggal,
+  karakterTakLazim,
+  lepasGelar,
+  liburTerlewati,
+  pakaiBandingKata,
+  perkiraanSelesai,
+  skor,
+  tambahHariKerja,
+  validateFormat,
+} from "./index";
 
 // Semua kasus dari prototype/js/rules.test.mjs, tanpa mengubah harapan.
 describe("classify", () => {
@@ -176,6 +192,22 @@ describe("aturan baru R1–R5", () => {
     const hasil = perkiraanSelesai(senin, steps, { dukcapil: 3, sekolah: 7 });
     expect(hasil?.toDateString()).toBe(new Date(2026, 11, 21).toDateString());
     expect(perkiraanSelesai(senin, diagnose(B, { choice: "ubah-acuan" }).steps, { dukcapil: 3 })).toBeNull();
+  });
+
+  // Libur nasional dan cuti bersama mengikuti SKB 3 Menteri (GET /v1/libur). Libur yang jatuh di akhir pekan tidak menggeser apa pun.
+  it("R5 melompati libur nasional dan cuti bersama", () => {
+    const senin = new Date(2026, 11, 21);
+    const libur = new Set(["2026-12-24", "2026-12-25", "2026-12-26"]);
+    expect(tambahHariKerja(senin, 5).toDateString()).toBe(new Date(2026, 11, 28).toDateString());
+    expect(tambahHariKerja(senin, 5, libur).toDateString()).toBe(new Date(2026, 11, 30).toDateString());
+    expect(liburTerlewati(senin, new Date(2026, 11, 30), libur)).toBe(2);
+    expect(liburTerlewati(senin, new Date(2026, 11, 23), libur)).toBe(0);
+    const steps = diagnose({ akta: "Nur Hidayah", kk: "Nur Hidayah", ktp: "Nurhidayah", ijazah: "Nur Hidayah" }).steps;
+    expect(perkiraanSelesai(senin, steps, { dukcapil: 5 }, libur)?.toDateString()).toBe(new Date(2026, 11, 30).toDateString());
+  });
+
+  it("isoTanggal memakai tanggal setempat", () => {
+    expect(isoTanggal(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
   });
 });
 

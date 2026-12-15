@@ -499,23 +499,52 @@ export function gabungMpp(steps: Step[], loketMpp: OfficeKind[] | null): Step[] 
   return steps.filter((_, k) => k !== bi).map((s, k) => (k === di ? mpp : s));
 }
 
-/** Tambah n hari kerja (Senin–Jumat), sama seperti addWorkdays di prototipe. Libur nasional belum dihitung. */
-export function tambahHariKerja(dari: Date, n: number): Date {
+/** Tanggal kalender setempat sebagai "yyyy-mm-dd" (bukan toISOString, yang bergeser ke UTC). */
+export function isoTanggal(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const t = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${t}`;
+}
+
+const akhirPekan = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
+
+/**
+ * Tambah n hari kerja: Senin–Jumat, sama seperti addWorkdays di prototipe, dan melompati tanggal di `libur`
+ * (libur nasional dan cuti bersama SKB 3 Menteri, GET /v1/libur). Tanpa `libur` hanya akhir pekan yang dilompati.
+ */
+export function tambahHariKerja(dari: Date, n: number, libur: ReadonlySet<string> = new Set()): Date {
   const d = new Date(dari.getFullYear(), dari.getMonth(), dari.getDate());
   let added = 0;
   while (added < n) {
     d.setDate(d.getDate() + 1);
-    const w = d.getDay();
-    if (w !== 0 && w !== 6) added++;
+    if (!akhirPekan(d) && !libur.has(isoTanggal(d))) added++;
   }
   return d;
 }
 
+/** Jumlah tanggal libur yang jatuh di hari kerja sesudah `dari` sampai dan termasuk `sampai`. */
+export function liburTerlewati(dari: Date, sampai: Date, libur: ReadonlySet<string>): number {
+  const d = new Date(dari.getFullYear(), dari.getMonth(), dari.getDate());
+  const akhir = new Date(sampai.getFullYear(), sampai.getMonth(), sampai.getDate());
+  let n = 0;
+  while (d < akhir) {
+    d.setDate(d.getDate() + 1);
+    if (!akhirPekan(d) && libur.has(isoTanggal(d))) n++;
+  }
+  return n;
+}
+
 /**
- * R5: perkiraan selesai = hari ini + jumlah batas atas waktu proses resmi tiap langkah, dalam hari kerja.
+ * R5: perkiraan selesai = hari ini + jumlah batas atas waktu proses resmi tiap langkah, dalam hari kerja
+ * (tanpa akhir pekan dan tanpa tanggal di `libur`).
  * null bila ada langkah Pengadilan Negeri (waktunya tidak bisa diperkirakan).
  */
-export function perkiraanSelesai(hariIni: Date, steps: Step[], slaMax: Partial<Record<OfficeKind, number | null>>): Date | null {
+export function perkiraanSelesai(
+  hariIni: Date,
+  steps: Step[],
+  slaMax: Partial<Record<OfficeKind, number | null>>,
+  libur: ReadonlySet<string> = new Set(),
+): Date | null {
   if (!steps.length || steps.some((s) => s.office === "pn")) return null;
   let total = 0;
   for (const s of steps) {
@@ -523,5 +552,5 @@ export function perkiraanSelesai(hariIni: Date, steps: Step[], slaMax: Partial<R
     if (v == null) return null;
     total += v;
   }
-  return tambahHariKerja(hariIni, total);
+  return tambahHariKerja(hariIni, total, libur);
 }

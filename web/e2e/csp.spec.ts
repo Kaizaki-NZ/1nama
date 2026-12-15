@@ -14,7 +14,7 @@ test("tidak ada pelanggaran CSP di semua rute", async ({ page }) => {
     await page.waitForLoadState("networkidle");
     for (const v of await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)) temuan.push(`${rute}: ${v}`);
   };
-  for (const rute of ["/", "/cek", "/peta", "/lapor", "/progres", "/tentang"]) {
+  for (const rute of ["/", "/cek", "/peta", "/peta/jakarta-timur-dukcapil", "/transparansi", "/lapor", "/progres", "/tentang"]) {
     await page.goto(rute);
     await ambil(rute);
   }

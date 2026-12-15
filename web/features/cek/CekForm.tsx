@@ -13,6 +13,8 @@ import { KOTA, type KotaId } from "@/lib/data/kantor";
 import { align, classify, DOCS, karakterTakLazim, KIND_LABEL, pakaiBandingKata, sesuaiAcuan, tidy, type DocId, type Names } from "@/lib/rules";
 import { useCek } from "@/stores/cek";
 import { useCekHydrated, useCekView } from "@/stores/use-hydrated";
+import { CariKecamatan } from "./CariKecamatan";
+import { Pindai } from "./Pindai";
 
 const KEPERLUAN = ["CPNS", "Kuliah", "Kerja", "BPJS", "Lainnya"];
 
@@ -156,6 +158,8 @@ function KartuDokumen({ id, peran }: { id: DocId; peran: "acuan" | "wajib" | "op
           </div>
         )}
 
+        <Pindai dok={id} labelDok={b.label} nilaiSekarang={nama} onNama={(n) => setName(id, n)} />
+
         {b.luar && (
           <label className="flex min-h-11 items-center gap-2.5 text-[14px] text-muted">
             <input type="checkbox" checked={luar} onChange={(e) => setLuar(e.target.checked)} className="size-[18px] accent-brand-strong" />
@@ -210,6 +214,7 @@ function BarisKonteks() {
             ▼
           </span>
         </div>
+        <CariKecamatan onPilih={(k) => set({ kota: k })} />
       </div>
 
       <fieldset>

@@ -24,7 +24,8 @@ const apiOrigin = (() => {
 const TURNSTILE = "https://challenges.cloudflare.com";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${TURNSTILE}`,
+  // 'wasm-unsafe-eval' hanya mengizinkan kompilasi WebAssembly (inti OCR Pindai di /ocr/), bukan eval JavaScript.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} ${TURNSTILE}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://tile.openstreetmap.org",
   "font-src 'self'",
@@ -42,7 +43,8 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "no-referrer" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
-  // Kamera dibuka lagi saat fitur Pindai (F11) dibangun; lokasi dibuka untuk origin sendiri di peta rute & transparansi.
+  // Pindai (F11) memakai <input type="file" accept="image/*">: ponsel menawarkan aplikasi kamera bawaan atau galeri tanpa izin camera halaman,
+  // jadi camera tetap ditutup. Lokasi dibuka untuk origin sendiri di peta rute & transparansi.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=()" },
 ];
 
@@ -53,7 +55,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Service worker selalu diambil ulang supaya versi baru cepat terpasang.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
+    ];
   },
   turbopack: {
     rules: {

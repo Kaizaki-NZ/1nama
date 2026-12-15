@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Onest } from "next/font/google";
 import { Providers } from "@/components/motion/Providers";
+import { StatusLuring } from "@/components/ui/StatusLuring";
 import { SITE_NAME, SITE_URL } from "@/lib/situs";
 import { THEME_SCRIPT } from "@/lib/tema";
 import "./globals.css";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Lewati ke konten
         </a>
         <Providers>{children}</Providers>
+        <StatusLuring />
       </body>
     </html>
   );
