@@ -27,7 +27,7 @@ Perbedaan satu huruf, spasi, singkatan, atau ejaan lama antara **Akta Kelahiran,
 | **Berkas, Surat & Hak Warga** | `/cek/berkas` | Checklist berkas per instansi, draf **Surat Permohonan** dan **SPTJM** siap cetak, **Unduh Paket Berkas PDF (A4)** yang dibuat sepenuhnya di browser (`pdf-lib`), dan **Kartu Hak Warga** lengkap dengan pasal hukum serta kanal pengaduan resmi. |
 | **Pantau Progres & PWA** | `/progres` | Papan keselarasan dokumen + pelacak 5 tahap progres per kantor (tersimpan di `localStorage` perangkat) dan dukungan **PWA** untuk akses luring. |
 | **Peta Transparansi & Statistik** | `/peta`, `/peta/[id]`, `/transparansi` | Peta interaktif **21 kantor layanan di 5 kota DKI Jakarta**, halaman detail tiap kantor, dashboard agregasi transparansi **SDG 16** (persentase bebas pungli, perbandingan waktu proses warga vs SLA resmi, sebaran kisaran pungli, tren bulanan), dan unduh **Open Data CC BY 4.0 (CSV & JSON)**. |
-| **Lapor Anonim & SP4N-LAPOR!** | `/lapor` | Wizard laporan pilihan terstruktur tanpa teks bebas, dilindungi **Cloudflare Turnstile** dan batas laju harian/per jam, langsung memperbarui indeks kantor, sekaligus menyiapkan draf resmi siap salin ke **SP4N-LAPOR! (`lapor.go.id`)**. |
+| **Lapor Anonim & SP4N-LAPOR!** | `/lapor` | Wizard laporan pilihan terstruktur tanpa teks bebas, dilindungi **Cloudflare Turnstile** dan batas laju harian/per jam, langsung memperbarui indeks kantor, menyiapkan draf resmi siap salin ke **SP4N-LAPOR! (`lapor.go.id`)**, plus alat lokal **Siapkan Foto Bukti** (hapus metadata EXIF & sensor cepat di browser). |
 
 ---
 
@@ -137,7 +137,7 @@ Tersedia 3 skenario praisi yang dapat langsung dibuka melalui tautan berikut (pa
 | Cakupan | Perintah | Cakupan Uji |
 | --- | --- | --- |
 | **Backend (`api/`)** | `cd api; npm run typecheck; npm test` | 38 uji Vitest (rumus indeks, domain WIB/libur/BMKG/kecamatan/CSV, integrasi 11 endpoint, keamanan privasi log & DB, rate limit paralel atomik, guard produksi Turnstile, serta validasi otomatis terhadap OpenAPI 1.3.0 via Ajv). |
-| **Frontend Unit (`web/`)** | `cd web; npm run typecheck; npm run lint; npm test` | 142 uji Vitest (mesin aturan Permendagri 73/2022, diff huruf/kata, ekstraksi nama OCR, generator PDF & `.ics`, validasi skema Zod & URL aman, util peta/rute/transit, invalidasi cache). |
+| **Frontend Unit (`web/`)** | `cd web; npm run typecheck; npm run lint; npm test` | 145 uji Vitest (mesin aturan Permendagri 73/2022, diff huruf/kata, ekstraksi nama OCR, alat bukti lokal hapus EXIF, generator PDF & `.ics`, validasi skema Zod & URL aman, util peta/rute/transit, invalidasi cache). |
 | **Frontend E2E (`web/`)** | `cd web; npm run test:e2e` | 52 uji Playwright (skenario A/B/C, audit privasi jaringan 0 kebocoran termasuk Pindai OCR, CSP, tema terang/gelap, PWA luring, unduh PDF, dan **0 pelanggaran WCAG 2.2 AA** via `axe-core`). |
 
 ---

@@ -22,16 +22,28 @@ export function RingkasIndeks({ k }: { k: KantorPeta }) {
   const { indeksMinLaporan } = useMeta();
   if (ix.status === "kurang-data") {
     return (
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip tone="neutral">Belum cukup laporan</Chip>
-        <span className="text-[13px] text-muted">{ix.n} dari minimal {indeksMinLaporan} laporan</span>
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Chip tone="neutral">Belum cukup laporan</Chip>
+          <span className="text-[13px] text-muted">{ix.n} dari minimal {indeksMinLaporan} laporan</span>
+          {ix.simulasi && ix.n > 0 && <Chip tone="simulasi">Data simulasi</Chip>}
+        </div>
+        {ix.simulasi && ix.n > 0 && (
+          <p className="text-[12px] text-muted">Angka awal berupa contoh simulasi demo, bukan penilaian resmi instansi.</p>
+        )}
       </div>
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Chip tone={ix.status === "sesuai" ? "ok" : "warn"}>{ix.persenTidakDiminta}% bebas pungli</Chip>
-      <span className="text-[13px] text-muted">{ix.n} laporan</span>
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <Chip tone={ix.status === "sesuai" ? "ok" : "warn"}>{ix.persenTidakDiminta}% bebas pungli</Chip>
+        <span className="text-[13px] text-muted">{ix.n} laporan</span>
+        {ix.simulasi && <Chip tone="simulasi">Data simulasi</Chip>}
+      </div>
+      {ix.simulasi && (
+        <p className="text-[12px] text-muted">Angka awal berupa contoh simulasi demo, bukan tuduhan atau penilaian resmi instansi.</p>
+      )}
     </div>
   );
 }

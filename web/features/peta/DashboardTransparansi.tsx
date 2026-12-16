@@ -115,9 +115,19 @@ function Isi({ s, kota, jenis }: { s: Statistik; kota: string | null; jenis: Off
 
   return (
     <>
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        {r.simulasi && <Chip tone="simulasi">Data simulasi</Chip>}
-        <span className="text-[13px] text-muted">Indeks tampil setelah minimal laporan terpenuhi; kantor lain dihitung &quot;belum cukup laporan&quot;.</span>
+      <div className="mt-6 space-y-2.5">
+        {r.simulasi && (
+          <p role="note" className="rounded-[12px] border border-line bg-panel-2 px-4 py-3 text-[13.5px] leading-[1.55] text-muted">
+            <Chip tone="simulasi" className="mr-2 align-middle">
+              Data simulasi demo
+            </Chip>
+            Angka awal pada dashboard ini merupakan contoh simulasi untuk demonstrasi Techcomfest 2027 dan{" "}
+            <strong className="font-medium text-text">bukan tuduhan maupun penilaian resmi terhadap instansi mana pun</strong>. Laporan nyata warga yang masuk akan memperbarui statistik secara otomatis.
+          </p>
+        )}
+        <p className="text-[13px] text-muted">
+          Persentase dan lama rata-rata baru ditampilkan setelah memenuhi ambang minimal laporan; kantor di bawah ambang tercatat &quot;belum cukup laporan&quot;.
+        </p>
       </div>
 
       <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">

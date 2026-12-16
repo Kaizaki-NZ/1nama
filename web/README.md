@@ -64,7 +64,7 @@ Buat `web/.env.local` (diabaikan oleh `.gitignore`):
 npm run dev          # Server pengembangan di http://localhost:3000
 npm run lint         # ESLint
 npm run typecheck    # next typegen && tsc --noEmit
-npm run test         # Vitest (142 uji unit: mesin aturan, OCR, PDF, .ics, skema API, peta)
+npm run test         # Vitest (145 uji unit: mesin aturan, OCR, bukti lokal, PDF, .ics, skema API, peta)
 npm run test:e2e     # Playwright E2E (52 uji: skenario A/B/C, privasi, CSP, PWA, axe WCAG 2.2 AA)
 npm run build        # Build produksi (output standalone)
 ```

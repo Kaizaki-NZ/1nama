@@ -247,6 +247,9 @@ export function PetaTransparansi() {
                           </p>
                           <Chip tone="simulasi">Data simulasi</Chip>
                         </div>
+                        <p className="mt-1.5 text-[12px] leading-[1.45] text-muted">
+                          Indeks awal berupa contoh simulasi demo, bukan tuduhan terhadap instansi mana pun.
+                        </p>
                         <Legenda ringkas className="mt-3" />
                         <div className="mt-4 grid grid-cols-2 gap-2">
                           <TombolLokasi status={lokasi.status} onAktif={lokasi.aktifkan} onMatikan={matikanLokasi} penuh />
@@ -451,6 +454,9 @@ function CatatanData({ className = "" }: { className?: string }) {
       <Link href="/tentang#metodologi" className="text-[13px] text-accent-text underline underline-offset-4">
         Cara hitung di Tentang &amp; Sumber
       </Link>
+      <p className="w-full text-[12px] leading-[1.5] text-muted">
+        Angka indeks awal menggunakan contoh simulasi untuk demonstrasi, bukan tuduhan atau penilaian resmi terhadap instansi mana pun.
+      </p>
       <Link
         href="/transparansi"
         transitionTypes={["nav-forward"]}

@@ -21,6 +21,7 @@ import {
   type Layanan,
 } from "@/lib/lapor/model";
 import { useMeta } from "@/stores/use-meta";
+import { SiapkanBukti } from "./SiapkanBukti";
 import { Turnstile } from "./Turnstile";
 
 /*
@@ -496,6 +497,8 @@ function Terkirim({ gagal, namaKantor, hasil, draf }: { gagal: boolean; namaKant
         </div>
         <p className="mt-3 text-[13px] leading-[1.5] text-muted">Satu Nama tidak mengirim laporan ke SP4N-LAPOR!. Kamu yang menempelkan draf ini.</p>
       </div>
+
+      <SiapkanBukti />
     </section>
   );
 }

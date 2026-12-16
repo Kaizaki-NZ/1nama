@@ -194,11 +194,13 @@ export function createEksporRoutes(db: AppDb, config: AppConfig, now: () => Date
       });
     }
 
+    const adaSimulasi = rows.some((r) => r.simulasi);
     return c.json({
       dibuatPada: now().toISOString(),
       lisensi: "CC BY 4.0",
-      catatan:
-        "Data agregasi anonim indeks transparansi layanan publik DKI Jakarta dari Satu Nama. Tidak memuat identitas pelapor maupun laporan satuan.",
+      catatan: adaSimulasi
+        ? "Data agregasi anonim indeks transparansi layanan publik DKI Jakarta dari Satu Nama. Sebagian angka masih memuat data simulasi demonstrasi (bukan tuduhan maupun penilaian resmi terhadap instansi mana pun) dan tidak memuat identitas pelapor."
+        : "Data agregasi anonim indeks transparansi layanan publik DKI Jakarta dari Satu Nama. Tidak memuat identitas pelapor maupun laporan satuan.",
       data: rows,
     });
   });
