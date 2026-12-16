@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { DetailTahapRute, TabOpsiRute } from "@/features/peta/PanduanRuteLokal";
-import { PemilihLayerPeta, type GayaPeta } from "@/features/peta/PemilihLayerPeta";
+import { OPSI_SATELIT_DEFAULT, PemilihLayerPeta, type GayaPeta, type OpsiSatelit } from "@/features/peta/PemilihLayerPeta";
 import { IkonKantor, NAMA_IKON } from "@/features/peta/ikon-kantor";
 import {
   SUMBER_RUTE,
@@ -93,6 +93,7 @@ export function PanelRute({
   const [tampilTransit, setTampilTransit] = useState(true);
   const [kartuTahapBuka, setKartuTahapBuka] = useState(true);
   const [gayaPeta, setGayaPeta] = useState<GayaPeta>("osm");
+  const [opsiSatelit, setOpsiSatelit] = useState<OpsiSatelit>(OPSI_SATELIT_DEFAULT);
   const [moda, setModa] = useState<ModaNavigasi>("transit");
 
   const ruas = useMemo(() => ruteUrut(henti.map((h) => h.id)), [henti]);
@@ -276,10 +277,19 @@ export function PanelRute({
           fokus={fokus}
           sinyalFokus={sinyalFokus}
           gayaPeta={gayaPeta}
+          opsiSatelit={opsiSatelit}
         />
 
         {/* Pemilih Layer Tile Peta di Pojok Kiri Bawah */}
-        <PemilihLayerPeta gaya={gayaPeta} onUbah={setGayaPeta} arahMenu="atas" rataMenu="kiri" className="absolute bottom-3 left-3" />
+        <PemilihLayerPeta
+          gaya={gayaPeta}
+          onUbah={setGayaPeta}
+          opsiSatelit={opsiSatelit}
+          onUbahSatelit={setOpsiSatelit}
+          arahMenu="atas"
+          rataMenu="kiri"
+          className="absolute bottom-3 left-3"
+        />
 
         {/* Kartu Panduan Tahap Mengambang (bisa dilipat agar peta selalu lega) */}
         {lokasiWarga && opsiTerpilih && (

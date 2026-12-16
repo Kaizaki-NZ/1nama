@@ -65,6 +65,7 @@ export function WaktuProses({ k }: { k: KantorPeta }) {
 export function KartuKantor({
   k,
   onLapor,
+  onMinimalkan,
   onTutup,
   onLihatPeta,
   jarakM = null,
@@ -73,6 +74,8 @@ export function KartuKantor({
 }: {
   k: KantorPeta;
   onLapor: (id: string) => void;
+  /** Menyembunyikan kartu ke samping agar peta + rute tampil penuh tanpa membatalkan pilihan kantor. */
+  onMinimalkan?: () => void;
   onTutup?: () => void;
   onLihatPeta?: (id: string) => void;
   jarakM?: number | null;
@@ -96,17 +99,35 @@ export function KartuKantor({
           <span className="text-[13px] text-muted">{labelKota(k.kota)}</span>
           {jarakM !== null && <Chip tone="ok">±{formatJarak(jarakM)} darimu</Chip>}
         </div>
-        {onTutup && (
-          <button
-            type="button"
-            onClick={onTutup}
-            aria-label="Tutup kartu kantor"
-            className="-m-2 grid size-11 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-panel-2 hover:text-text"
-          >
-            <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
-              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </button>
+        {(onMinimalkan || onTutup) && (
+          <div className="-m-2 flex shrink-0 items-center gap-0.5">
+            {onMinimalkan && (
+              <button
+                type="button"
+                onClick={onMinimalkan}
+                aria-label="Sembunyikan kartu ke samping"
+                title="Sembunyikan ke samping (rute tetap tampil)"
+                className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-panel-2 hover:text-text"
+              >
+                <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M8 5l5 5-5 5M15 4v12" />
+                </svg>
+              </button>
+            )}
+            {onTutup && (
+              <button
+                type="button"
+                onClick={onTutup}
+                aria-label="Tutup kartu kantor"
+                title="Tutup kartu dan hapus rute"
+                className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-panel-2 hover:text-text"
+              >
+                <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </button>
+            )}
+          </div>
         )}
       </div>
 

@@ -17,7 +17,7 @@ import { useMeta } from "@/stores/use-meta";
 import { FILTER_JENIS, JENIS_SINGKAT, gabungKantorPeta, labelKota, urutkanTerbaik, type FilterJenis, type KantorPeta } from "./data";
 import { IkonKantor, NAMA_IKON, TetesanContoh } from "./ikon-kantor";
 import { KartuKantor } from "./KartuKantor";
-import { PemilihLayerPeta, type GayaPeta } from "./PemilihLayerPeta";
+import { OPSI_SATELIT_DEFAULT, PemilihLayerPeta, type GayaPeta, type OpsiSatelit } from "./PemilihLayerPeta";
 import { PetaPratinjau } from "./PetaPratinjau";
 import { useIndeksKantor } from "./useIndeksKantor";
 
@@ -57,6 +57,9 @@ export function PetaTransparansi() {
   const [versi, setVersi] = useState(0);
   const [urutDaftar, setUrutDaftar] = useState<"terbaik" | "terdekat">("terbaik");
   const [gayaPeta, setGayaPeta] = useState<GayaPeta>("osm");
+  const [opsiSatelit, setOpsiSatelit] = useState<OpsiSatelit>(OPSI_SATELIT_DEFAULT);
+  const [panelKiriBuka, setPanelKiriBuka] = useState(true);
+  const [panelKananBuka, setPanelKananBuka] = useState(true);
 
   // Indeks dimuat setelah hidrasi dan dimuat ulang (`versi`) setelah laporan terkirim.
   const muat = useIndeksKantor(ready, versi);
@@ -105,6 +108,23 @@ export function PetaTransparansi() {
 
   const kantorTerpilih = tampak.find((k) => k.id === terpilih) ?? null;
   const ruteKeTerpilih = useRuteLokasiku(lokasi.posisi, kantorTerpilih?.lokasi ?? null, kantorTerpilih?.nama ?? "");
+
+  const pilihKantor = useCallback((id: string) => {
+    setTerpilih(id);
+    setPanelKananBuka(true);
+  }, []);
+
+  const ruangAktif = useMemo(
+    () =>
+      desktop
+        ? {
+            ...RUANG_DESKTOP,
+            kiri: panelKiriBuka ? RUANG_DESKTOP.kiri : 16,
+            kananPilih: panelKananBuka ? RUANG_DESKTOP.kananPilih : 16,
+          }
+        : RUANG_HP,
+    [desktop, panelKiriBuka, panelKananBuka],
+  );
 
   const ubahUrl = useCallback(
     (ubah: Record<string, string | null>) => {
@@ -163,6 +183,7 @@ export function PetaTransparansi() {
               onMatikanLokasi={matikanLokasi}
               onPeta={(id) => {
                 setTerpilih(id ?? null);
+                setPanelKananBuka(true);
                 ubahUrl({ tampil: null });
               }}
               onLapor={setLapor}
@@ -174,27 +195,34 @@ export function PetaTransparansi() {
               <PetaLeaflet
                 kantor={tampak}
                 terpilih={terpilih}
-                onPilih={setTerpilih}
-                ruang={desktop ? RUANG_DESKTOP : RUANG_HP}
+                onPilih={pilihKantor}
+                ruang={ruangAktif}
                 lokasiWarga={lokasi.posisi}
                 transit={kantorTerpilih?.transit ?? []}
                 ruteAktif={lokasi.posisi && kantorTerpilih ? ruteKeTerpilih.terpilih : null}
                 gayaPeta={gayaPeta}
+                opsiSatelit={opsiSatelit}
               />
             </div>
 
-            {/* Pemilih Layer Tile Peta (Standar, Bersih, Gelap, Satelit Hybrid) */}
+            {/* Pemilih Layer Tile Peta (Standar, Bersih, Gelap, Satelit + toggle label/jalan pudar) */}
             <PemilihLayerPeta
               gaya={gayaPeta}
               onUbah={setGayaPeta}
+              opsiSatelit={opsiSatelit}
+              onUbahSatelit={setOpsiSatelit}
               arahMenu="atas"
               rataMenu="kiri"
-              className="absolute bottom-4 left-[320px] hidden lg:block xl:left-[360px]"
+              className={`absolute bottom-4 hidden transition-[left] duration-300 lg:block ${
+                panelKiriBuka ? "left-[320px] xl:left-[360px]" : "left-4"
+              }`}
             />
-            {!desktop && !kantorTerpilih && (
+            {!desktop && (!kantorTerpilih || !panelKananBuka) && (
               <PemilihLayerPeta
                 gaya={gayaPeta}
                 onUbah={setGayaPeta}
+                opsiSatelit={opsiSatelit}
+                onUbahSatelit={setOpsiSatelit}
                 arahMenu="bawah"
                 rataMenu="kanan"
                 className="absolute top-[110px] right-3"
@@ -203,42 +231,130 @@ export function PetaTransparansi() {
 
             {desktop ? (
               <>
-                <section
-                  aria-labelledby="judul-peta"
-                  className="absolute top-4 left-4 z-[500] w-[300px] max-h-[calc(100%-32px)] overflow-y-auto rounded-card border border-line bg-panel p-5 shadow-card xl:w-[340px]"
-                  data-lenis-prevent
-                >
-                  <JudulPeta />
-                  <div className="mt-5">{filter}</div>
-                  <div className="mt-4">
-                    <TombolLokasi status={lokasi.status} onAktif={lokasi.aktifkan} onMatikan={matikanLokasi} penuh />
-                    {(lokasi.status === "ditolak" || lokasi.status === "tidak-tersedia") && (
-                      <p role="status" className="mt-2 text-[12px] text-warn">
-                        {lokasi.status === "ditolak" ? "Izin lokasi ditolak peramban." : "Lokasi perangkat tidak tersedia."}
-                      </p>
-                    )}
+                <AnimatePresence mode="wait" initial={false}>
+                  {panelKiriBuka ? (
+                    <motion.section
+                      key="panel-kiri-buka"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EASE } }}
+                      exit={{ opacity: 0, x: -20, transition: { duration: 0.16, ease: EASE } }}
+                      aria-labelledby="judul-peta"
+                      className="absolute top-4 left-4 z-[500] w-[300px] max-h-[calc(100%-32px)] overflow-y-auto rounded-card border border-line bg-panel p-5 shadow-card xl:w-[340px]"
+                      data-lenis-prevent
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <JudulPeta />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setPanelKiriBuka(false)}
+                          aria-label="Sembunyikan panel filter ke kiri"
+                          title="Sembunyikan panel ke samping"
+                          className="-mt-1 -mr-1.5 grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-panel-2 hover:text-text"
+                        >
+                          <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M12 5l-5 5 5 5M5 4v12" />
+                          </svg>
+                        </button>
+                      </div>
+                      <div className="mt-5">{filter}</div>
+                      <div className="mt-4">
+                        <TombolLokasi status={lokasi.status} onAktif={lokasi.aktifkan} onMatikan={matikanLokasi} penuh />
+                        {(lokasi.status === "ditolak" || lokasi.status === "tidak-tersedia") && (
+                          <p role="status" className="mt-2 text-[12px] text-warn">
+                            {lokasi.status === "ditolak" ? "Izin lokasi ditolak peramban." : "Lokasi perangkat tidak tersedia."}
+                          </p>
+                        )}
+                      </div>
+                      <Legenda className="mt-6" />
+                      <CatatanData className="mt-5" />
+                    </motion.section>
+                  ) : (
+                    <motion.div
+                      key="panel-kiri-kecil"
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0, transition: { duration: 0.2, ease: EASE } }}
+                      exit={{ opacity: 0, x: -12, transition: { duration: 0.14, ease: EASE } }}
+                      className="absolute top-4 left-4 z-[500]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setPanelKiriBuka(true)}
+                        aria-label="Tampilkan panel filter dan legenda"
+                        className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-panel/95 px-4 text-[14px] font-medium text-text shadow-card backdrop-blur transition-colors hover:border-steel"
+                      >
+                        <svg viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M4 5h12M6 10h8M8 15h4" />
+                        </svg>
+                        <span>Filter &amp; Legenda</span>
+                        <svg viewBox="0 0 20 20" className="size-4 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M8 5l5 5-5 5" />
+                        </svg>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="pointer-events-none absolute top-4 right-4 z-[500] flex w-[320px] flex-col items-end gap-3 xl:w-[360px]">
+                  <div className="pointer-events-auto">
+                    <TombolDaftar onClick={() => ubahUrl({ tampil: "daftar" })} />
                   </div>
-                  <Legenda className="mt-6" />
-                  <CatatanData className="mt-5" />
-                </section>
-                <div className="absolute top-4 right-4 z-[500] flex w-[320px] flex-col items-end gap-3 xl:w-[360px]">
-                  <TombolDaftar onClick={() => ubahUrl({ tampil: "daftar" })} />
-                  <AnimatePresence mode="popLayout">
-                    {kantorTerpilih && (
+                  <AnimatePresence mode="wait">
+                    {kantorTerpilih && panelKananBuka && (
                       <motion.div
-                        key={kantorTerpilih.id}
-                        {...muncul()}
-                        className="max-h-[calc(100dvh-73px-96px)] w-full overflow-y-auto rounded-card"
+                        key={`kartu-${kantorTerpilih.id}`}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EASE } }}
+                        exit={{ opacity: 0, x: 20, transition: { duration: 0.16, ease: EASE } }}
+                        className="pointer-events-auto max-h-[calc(100dvh-73px-96px)] w-full overflow-y-auto rounded-card"
                         data-lenis-prevent
                       >
                         <KartuKantor
                           k={kantorTerpilih}
                           jarakM={jarakPerId?.get(kantorTerpilih.id) ?? null}
                           onLapor={setLapor}
+                          onMinimalkan={() => setPanelKananBuka(false)}
                           onTutup={() => setTerpilih(null)}
                           ruteLokal={lokasi.posisi ? ruteKeTerpilih : undefined}
                           bayangan
                         />
+                      </motion.div>
+                    )}
+                    {kantorTerpilih && !panelKananBuka && (
+                      <motion.div
+                        key={`pil-${kantorTerpilih.id}`}
+                        initial={{ opacity: 0, x: 12 }}
+                        animate={{ opacity: 1, x: 0, transition: { duration: 0.2, ease: EASE } }}
+                        exit={{ opacity: 0, x: 12, transition: { duration: 0.14, ease: EASE } }}
+                        className="pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-panel/95 p-1 pl-3 shadow-card backdrop-blur"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setPanelKananBuka(true)}
+                          aria-label={`Tampilkan detail ${kantorTerpilih.nama}`}
+                          className="inline-flex h-9 min-w-0 items-center gap-1.5 text-[13px] font-medium text-text hover:text-accent-text"
+                        >
+                          <svg viewBox="0 0 20 20" className="size-4 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M12 5l-5 5 5 5" />
+                          </svg>
+                          <span className="truncate">{kantorTerpilih.nama}</span>
+                          {lokasi.posisi && ruteKeTerpilih.terpilih && (
+                            <span className="shrink-0 rounded-full bg-panel-2 px-2 py-0.5 text-[11.5px] text-muted tabular-nums">
+                              ±{ruteKeTerpilih.terpilih.menitMin}–{ruteKeTerpilih.terpilih.menitMaks} mnt
+                            </span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTerpilih(null)}
+                          aria-label="Tutup pilihan kantor dan rute"
+                          className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-panel-2 hover:text-text"
+                        >
+                          <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true">
+                            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                          </svg>
+                        </button>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -252,26 +368,68 @@ export function PetaTransparansi() {
                     <PillJenis jenis={jenis} onJenis={(j) => { setJenis(j); setTerpilih(null); }} geser />
                   </div>
                 </div>
-                <div className="absolute inset-x-0 bottom-0 z-[500] p-3">
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    {kantorTerpilih ? (
-                      <motion.div key={kantorTerpilih.id} {...naik()} className="max-h-[60dvh] overflow-y-auto rounded-card" data-lenis-prevent>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[500] p-3">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {kantorTerpilih && panelKananBuka ? (
+                      <motion.div key={kantorTerpilih.id} {...naik()} className="pointer-events-auto max-h-[60dvh] overflow-y-auto rounded-card" data-lenis-prevent>
                         <KartuKantor
                           k={kantorTerpilih}
                           jarakM={jarakPerId?.get(kantorTerpilih.id) ?? null}
                           onLapor={setLapor}
+                          onMinimalkan={() => setPanelKananBuka(false)}
                           onTutup={() => setTerpilih(null)}
                           ruteLokal={lokasi.posisi ? ruteKeTerpilih : undefined}
                           bayangan
                         />
                       </motion.div>
-                    ) : (
-                      <motion.section key="ringkas" {...naik()} aria-label="Ringkasan peta" className="rounded-card border border-line bg-panel p-4 shadow-card">
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="font-semibold">
-                            {tampak.length} kantor di {kota === "semua" ? "Jakarta" : labelKota(kota)}
-                          </p>
-                          <Chip tone="simulasi">Data simulasi</Chip>
+                    ) : kantorTerpilih && !panelKananBuka ? (
+                      <motion.div
+                        key={`hp-pil-${kantorTerpilih.id}`}
+                        {...naik()}
+                        className="pointer-events-auto flex items-center justify-between gap-2 rounded-full border border-line bg-panel/95 p-1.5 pl-4 shadow-card backdrop-blur"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setPanelKananBuka(true)}
+                          className="flex min-w-0 flex-1 items-center gap-2 text-left text-[13.5px] font-medium text-text"
+                        >
+                          <span className="truncate">{kantorTerpilih.nama}</span>
+                          {lokasi.posisi && ruteKeTerpilih.terpilih && (
+                            <span className="shrink-0 rounded-full bg-panel-2 px-2 py-0.5 text-[11.5px] text-muted tabular-nums">
+                              ±{ruteKeTerpilih.terpilih.menitMin}–{ruteKeTerpilih.terpilih.menitMaks} mnt
+                            </span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTerpilih(null)}
+                          aria-label="Tutup pilihan kantor dan rute"
+                          className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-panel-2 hover:text-text"
+                        >
+                          <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true">
+                            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                          </svg>
+                        </button>
+                      </motion.div>
+                    ) : panelKiriBuka ? (
+                      <motion.section key="ringkas" {...naik()} aria-label="Ringkasan peta" className="pointer-events-auto rounded-card border border-line bg-panel p-4 shadow-card">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-semibold">
+                              {tampak.length} kantor di {kota === "semua" ? "Jakarta" : labelKota(kota)}
+                            </p>
+                            <Chip tone="simulasi">Data simulasi</Chip>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setPanelKiriBuka(false)}
+                            aria-label="Sembunyikan ringkasan peta"
+                            className="-mr-1 grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-panel-2 hover:text-text"
+                          >
+                            <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M5 8l5 5 5-5" />
+                            </svg>
+                          </button>
                         </div>
                         <p className="mt-1.5 text-[12px] leading-[1.45] text-muted">
                           Indeks awal berupa contoh simulasi demo, bukan tuduhan terhadap instansi mana pun.
@@ -289,6 +447,19 @@ export function PetaTransparansi() {
                           Statistik DKI &amp; data terbuka →
                         </Link>
                       </motion.section>
+                    ) : (
+                      <motion.div key="ringkas-kecil" {...naik()} className="pointer-events-auto flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setPanelKiriBuka(true)}
+                          className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-panel/95 px-4 text-[13.5px] font-medium text-text shadow-card backdrop-blur"
+                        >
+                          <span>{tampak.length} kantor · Ringkasan &amp; lokasi</span>
+                          <svg viewBox="0 0 20 20" className="size-4 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M5 12l5-5 5 5" />
+                          </svg>
+                        </button>
+                      </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
@@ -672,14 +843,6 @@ function geser(arah: 1 | -1) {
     initial: { opacity: 0, x: 24 * arah },
     animate: { opacity: 1, x: 0, transition: { duration: 0.32, ease: EASE } },
     exit: { opacity: 0, x: -24 * arah, transition: { duration: 0.2, ease: EASE } },
-  };
-}
-
-function muncul() {
-  return {
-    initial: { opacity: 0, y: -8, scale: 0.98 },
-    animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.28, ease: EASE } },
-    exit: { opacity: 0, scale: 0.98, transition: { duration: 0.16, ease: EASE } },
   };
 }
 

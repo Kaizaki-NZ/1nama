@@ -7,7 +7,7 @@ import { MapContainer, Marker, Polyline, useMap } from "react-leaflet";
 import { htmlPinKantor } from "@/features/peta/ikon-kantor";
 import { LapisLokasiTransit } from "@/features/peta/LapisLokasiTransit";
 import { LapisRuteMultiModa } from "@/features/peta/LapisRuteMultiModa";
-import type { GayaPeta } from "@/features/peta/PemilihLayerPeta";
+import type { GayaPeta, OpsiSatelit } from "@/features/peta/PemilihLayerPeta";
 import { UbinOsm } from "@/features/peta/UbinOsm";
 import { usePetaTerpasang } from "@/features/peta/usePetaTerpasang";
 import type { TitikTransit } from "@/lib/data/kantor";
@@ -40,6 +40,7 @@ export default function PetaRute(props: {
   fokus?: FokusPetaRute;
   sinyalFokus?: number;
   gayaPeta?: GayaPeta;
+  opsiSatelit?: OpsiSatelit;
 }) {
   if (!usePetaTerpasang()) return <div className="size-full bg-panel-2" aria-hidden="true" />;
   return <IsiPetaRute {...props} />;
@@ -55,6 +56,7 @@ function IsiPetaRute({
   fokus = "kantor",
   sinyalFokus = 0,
   gayaPeta = "osm",
+  opsiSatelit,
 }: {
   henti: Henti[];
   aktif: number | null;
@@ -65,6 +67,7 @@ function IsiPetaRute({
   fokus?: FokusPetaRute;
   sinyalFokus?: number;
   gayaPeta?: GayaPeta;
+  opsiSatelit?: OpsiSatelit;
 }) {
   const ruas = useMemo(() => ruteUrut(henti.map((h) => h.id)), [henti]);
   const lokasi = useMemo(() => new Map(henti.map((h) => [h.id, h.lokasi])), [henti]);
@@ -107,7 +110,7 @@ function IsiPetaRute({
       className={`peta-ubin size-full${gayaPeta !== "osm" ? " peta-ubin-asli" : ""}`}
       attributionControl
     >
-      <UbinOsm pesan="Daftar langkah dan alamat kantor tetap bisa dipakai." gaya={gayaPeta} />
+      <UbinOsm pesan="Daftar langkah dan alamat kantor tetap bisa dipakai." gaya={gayaPeta} opsiSatelit={opsiSatelit} />
       <Kamera titik={titikKamera} kunci={kunciKamera} fokusTunggal={typeof fokus === "number"} />
       {/* Jika rute multi-moda/jalan raya sudah siap, tampilkan garis multi-segmen; jika belum, tampilkan garis lurus cadangan. */}
       {lokasiWarga && opsiAktif ? (

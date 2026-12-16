@@ -4,11 +4,28 @@ import { useState } from "react";
 
 export type GayaPeta = "osm" | "bersih" | "gelap" | "satelit";
 
+export interface OpsiSatelit {
+  /** Tampilkan nama wilayah & tempat (tanpa garis jalan tebal) di atas citra satelit. */
+  labelWilayah: boolean;
+  /** Tampilkan garis jalan secara pudar (transparan) di atas citra satelit. */
+  garisJalan: boolean;
+}
+
+export const OPSI_SATELIT_DEFAULT: OpsiSatelit = {
+  labelWilayah: true,
+  garisJalan: false,
+};
+
+export const URL_SATELIT_WILAYAH =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}";
+export const URL_SATELIT_JALAN =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}";
+
 export interface DefinisiGayaPeta {
   id: GayaPeta;
   label: string;
   url: string;
-  /** Lapisan overlay transparan (mis. label jalan & wilayah di atas citra satelit atau kanvas gelap). */
+  /** Lapisan overlay transparan (mis. label di atas kanvas gelap). */
   overlayUrls?: readonly string[];
   attribution: string;
   maxZoom: number;
@@ -19,7 +36,7 @@ export interface DefinisiGayaPeta {
  * - Standar: OpenStreetMap
  * - Bersih: Esri World Street Map
  * - Gelap: Esri Dark Gray Canvas + Reference Labels
- * - Satelit: Esri World Imagery + Transportation & Places Labels (Hybrid)
+ * - Satelit: Esri World Imagery (+ label wilayah opsional & garis jalan pudar opsional agar rute tetap kontras)
  */
 export const DAFTAR_GAYA_PETA: readonly DefinisiGayaPeta[] = [
   {
@@ -50,29 +67,28 @@ export const DAFTAR_GAYA_PETA: readonly DefinisiGayaPeta[] = [
     id: "satelit",
     label: "Satelit",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    overlayUrls: [
-      "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
-      "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-    ],
     attribution: "Citra &copy; Esri, Maxar, Earthstar Geographics",
     maxZoom: 18,
   },
 ];
 
 /**
- * Kontrol mengambang untuk mengganti layer peta (Standar, Bersih, Gelap, Satelit Hybrid).
- * Tidak memakai kelas `relative` yang menimpa `absolute` dari pemanggil; menu popup muncul mengambang
- * ke atas atau ke bawah tanpa menggeser tombol atau terpotong header.
+ * Kontrol mengambang untuk mengganti layer peta (Standar, Bersih, Gelap, Satelit).
+ * Pada mode Satelit, menyediakan sakelar opsional Label wilayah & Garis jalan pudar agar garis rute tidak terganggu.
  */
 export function PemilihLayerPeta({
   gaya,
   onUbah,
+  opsiSatelit = OPSI_SATELIT_DEFAULT,
+  onUbahSatelit,
   arahMenu = "atas",
   rataMenu = "kiri",
   className = "",
 }: {
   gaya: GayaPeta;
   onUbah: (g: GayaPeta) => void;
+  opsiSatelit?: OpsiSatelit;
+  onUbahSatelit?: (o: OpsiSatelit) => void;
   arahMenu?: "atas" | "bawah";
   rataMenu?: "kiri" | "kanan";
   className?: string;
@@ -85,32 +101,60 @@ export function PemilihLayerPeta({
       <div className="relative inline-block">
         {buka && (
           <div
-            role="radiogroup"
-            aria-label="Pilih layer tampilan peta"
-            className={`absolute flex w-max gap-1 rounded-[14px] border border-line bg-panel/95 p-1.5 shadow-card backdrop-blur ${
+            className={`absolute w-max rounded-[14px] border border-line bg-panel/95 p-1.5 shadow-card backdrop-blur ${
               arahMenu === "atas" ? "bottom-full mb-2" : "top-full mt-2"
             } ${rataMenu === "kanan" ? "right-0" : "left-0"}`}
           >
-            {DAFTAR_GAYA_PETA.map((item) => {
-              const on = item.id === gaya;
-              return (
+            <div role="radiogroup" aria-label="Pilih layer tampilan peta" className="flex gap-1">
+              {DAFTAR_GAYA_PETA.map((item) => {
+                const on = item.id === gaya;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => {
+                      onUbah(item.id);
+                      if (item.id !== "satelit") setBuka(false);
+                    }}
+                    className={`h-9 rounded-full px-3 text-[12px] font-medium transition-colors ${
+                      on ? "bg-brand-strong text-bg" : "bg-panel-2 text-text hover:bg-brand-soft"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+            {gaya === "satelit" && onUbahSatelit && (
+              <div className="mt-1.5 flex items-center gap-1.5 border-t border-line pt-1.5">
                 <button
-                  key={item.id}
                   type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => {
-                    onUbah(item.id);
-                    setBuka(false);
-                  }}
-                  className={`h-9 rounded-full px-3 text-[12px] font-medium transition-colors ${
-                    on ? "bg-brand-strong text-bg" : "bg-panel-2 text-text hover:bg-brand-soft"
+                  aria-pressed={opsiSatelit.labelWilayah}
+                  onClick={() => onUbahSatelit({ ...opsiSatelit, labelWilayah: !opsiSatelit.labelWilayah })}
+                  className={`h-8 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors ${
+                    opsiSatelit.labelWilayah
+                      ? "border-brand-strong bg-brand-soft text-text"
+                      : "border-line bg-panel-2 text-muted hover:border-steel hover:text-text"
                   }`}
                 >
-                  {item.label}
+                  {opsiSatelit.labelWilayah ? "✓ Label wilayah" : "Label wilayah"}
                 </button>
-              );
-            })}
+                <button
+                  type="button"
+                  aria-pressed={opsiSatelit.garisJalan}
+                  onClick={() => onUbahSatelit({ ...opsiSatelit, garisJalan: !opsiSatelit.garisJalan })}
+                  className={`h-8 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors ${
+                    opsiSatelit.garisJalan
+                      ? "border-brand-strong bg-brand-soft text-text"
+                      : "border-line bg-panel-2 text-muted hover:border-steel hover:text-text"
+                  }`}
+                >
+                  {opsiSatelit.garisJalan ? "✓ Jalan pudar" : "Jalan pudar"}
+                </button>
+              </div>
+            )}
           </div>
         )}
         <button

@@ -12,7 +12,7 @@ import { JENIS_SINGKAT, STATUS_LABEL, type KantorPeta } from "./data";
 import { htmlPinKantor } from "./ikon-kantor";
 import { LapisLokasiTransit } from "./LapisLokasiTransit";
 import { LapisRuteMultiModa } from "./LapisRuteMultiModa";
-import type { GayaPeta } from "./PemilihLayerPeta";
+import type { GayaPeta, OpsiSatelit } from "./PemilihLayerPeta";
 import { UbinOsm } from "./UbinOsm";
 import { usePetaTerpasang } from "./usePetaTerpasang";
 
@@ -55,6 +55,7 @@ export default function PetaLeaflet({
   transit = [],
   ruteAktif = null,
   gayaPeta = "osm",
+  opsiSatelit,
 }: {
   kantor: KantorPeta[];
   terpilih: string | null;
@@ -65,6 +66,7 @@ export default function PetaLeaflet({
   transit?: TitikTransit[];
   ruteAktif?: OpsiPerjalanan | null;
   gayaPeta?: GayaPeta;
+  opsiSatelit?: OpsiSatelit;
 }) {
   const geser = useMemo(() => geserPinBerdekatan(kantor), [kantor]);
   // Lepas peta saat halaman disembunyikan Next.js, pasang baru saat tampil lagi (usePetaTerpasang).
@@ -79,7 +81,7 @@ export default function PetaLeaflet({
       className={`peta-ubin size-full${gayaPeta !== "osm" ? " peta-ubin-asli" : ""}`}
       attributionControl
     >
-      <UbinOsm pesan="Buka tampilan Daftar untuk melihat semua kantor dan indeksnya." gaya={gayaPeta} />
+      <UbinOsm pesan="Buka tampilan Daftar untuk melihat semua kantor dan indeksnya." gaya={gayaPeta} opsiSatelit={opsiSatelit} />
       <Pengatur kantor={kantor} terpilih={terpilih} ruang={ruang} ruteAktif={ruteAktif} />
       <LapisRuteMultiModa opsi={ruteAktif} />
       {kantor.map((k, i) => (
@@ -121,31 +123,38 @@ function Pengatur({
   const map = useMap();
   const kunci = kantor.map((k) => k.id).join(",");
   const pertama = useRef(true);
+  const ruangRef = useRef(ruang);
+  useEffect(() => {
+    ruangRef.current = ruang;
+  }, [ruang]);
+
   useEffect(() => {
     if (!kantor.length) return;
     map.invalidateSize();
+    const r = ruangRef.current;
     const batas = L.latLngBounds(kantor.map((k) => k.lokasi));
     const opsi = {
-      paddingTopLeft: L.point(ruang.kiri + 32, ruang.atas + 32),
-      paddingBottomRight: L.point(48, ruang.bawah + 32),
+      paddingTopLeft: L.point(r.kiri + 32, r.atas + 32),
+      paddingBottomRight: L.point(48, r.bawah + 32),
       maxZoom: 14,
     };
     if (pertama.current || kurangiGerak()) map.fitBounds(batas, { ...opsi, animate: false });
     else map.flyToBounds(batas, { ...opsi, duration: 0.9 });
     pertama.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kunci, ruang.kiri, ruang.atas, ruang.bawah, map]);
+  }, [kunci, map]);
 
   useEffect(() => {
     const k = kantor.find((x) => x.id === terpilih);
     if (!k) return;
     map.stop();
+    const r = ruangRef.current;
     if (ruteAktif && ruteAktif.segmen.length) {
       const titik = ruteAktif.segmen.flatMap((s) => s.titik);
       if (titik.length >= 2) {
         const opsi = {
-          paddingTopLeft: L.point(ruang.kiri + 28, ruang.atas + 28),
-          paddingBottomRight: L.point(ruang.kananPilih + 28, ruang.bawahPilih + 28),
+          paddingTopLeft: L.point(r.kiri + 28, r.atas + 28),
+          paddingBottomRight: L.point(r.kananPilih + 28, r.bawahPilih + 28),
           maxZoom: 15,
         };
         if (kurangiGerak()) map.fitBounds(L.latLngBounds(titik), { ...opsi, animate: false });
@@ -154,7 +163,7 @@ function Pengatur({
       }
     }
     const zoom = Math.max(map.getZoom(), 13);
-    const geser = L.point((ruang.kiri - ruang.kananPilih) / 2, (ruang.atas - ruang.bawahPilih) / 2);
+    const geser = L.point((r.kiri - r.kananPilih) / 2, (r.atas - r.bawahPilih) / 2);
     const pusat = map.unproject(map.project(k.lokasi, zoom).subtract(geser), zoom);
     if (kurangiGerak()) map.setView(pusat, zoom);
     else map.flyTo(pusat, zoom, { duration: 0.8 });
