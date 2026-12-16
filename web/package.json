@@ -15,6 +15,7 @@
     "peeps": "node scripts/build-peeps.mjs",
     "rute": "node scripts/rute-kantor.mjs",
     "transit": "node scripts/transit-kantor.mjs",
+    "graf-transit": "node scripts/graf-transit.mjs",
     "seed": "node scripts/seed-kantor.mts",
     "jalan": "node scripts/jalan-utama.mjs"
   },

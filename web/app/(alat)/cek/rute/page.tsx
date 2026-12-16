@@ -11,7 +11,7 @@ export default function RutePage() {
     <PageTransition>
       {/* Ubin peta adalah elemen LCP; React 19 memindahkan <link> ini ke <head>. */}
       <link rel="preconnect" href="https://tile.openstreetmap.org" />
-      <main id="isi" tabIndex={-1} className="page-gutter page-max py-10 outline-none md:py-14">
+      <main id="isi" tabIndex={-1} className="outline-none">
         <Suspense>
           <ContohLoader />
         </Suspense>

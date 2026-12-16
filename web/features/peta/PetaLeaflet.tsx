@@ -5,13 +5,15 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef } from "react";
 import { MapContainer, Marker, useMap } from "react-leaflet";
 import type { TitikTransit } from "@/lib/data/kantor";
-import type { Titik } from "@/lib/peta/rute";
-import { JENIS_SINGKAT, STATUS_LABEL, type KantorPeta } from "./data";
-import { LapisLokasiTransit } from "./LapisLokasiTransit";
 import { geserPinBerdekatan } from "@/lib/peta/pin";
+import type { Titik } from "@/lib/peta/rute";
+import type { OpsiPerjalanan } from "@/lib/peta/rute-transit";
+import { JENIS_SINGKAT, STATUS_LABEL, type KantorPeta } from "./data";
 import { htmlPinKantor } from "./ikon-kantor";
-import { usePetaTerpasang } from "./usePetaTerpasang";
+import { LapisLokasiTransit } from "./LapisLokasiTransit";
+import { LapisRuteMultiModa } from "./LapisRuteMultiModa";
 import { UbinOsm } from "./UbinOsm";
+import { usePetaTerpasang } from "./usePetaTerpasang";
 
 /*
  * Peta Leaflet + ubin OpenStreetMap (plan/03: dimuat dinamis tanpa SSR).
@@ -50,6 +52,7 @@ export default function PetaLeaflet({
   ruang,
   lokasiWarga = null,
   transit = [],
+  ruteAktif = null,
 }: {
   kantor: KantorPeta[];
   terpilih: string | null;
@@ -58,6 +61,7 @@ export default function PetaLeaflet({
   ruang: Ruang;
   lokasiWarga?: Titik | null;
   transit?: TitikTransit[];
+  ruteAktif?: OpsiPerjalanan | null;
 }) {
   const geser = useMemo(() => geserPinBerdekatan(kantor), [kantor]);
   // Lepas peta saat halaman disembunyikan Next.js, pasang baru saat tampil lagi (usePetaTerpasang).
@@ -73,7 +77,8 @@ export default function PetaLeaflet({
       attributionControl
     >
       <UbinOsm pesan="Buka tampilan Daftar untuk melihat semua kantor dan indeksnya." />
-      <Pengatur kantor={kantor} terpilih={terpilih} ruang={ruang} />
+      <Pengatur kantor={kantor} terpilih={terpilih} ruang={ruang} ruteAktif={ruteAktif} />
+      <LapisRuteMultiModa opsi={ruteAktif} />
       {kantor.map((k, i) => (
         <Pin key={`${k.id}-${terpilih === k.id}`} k={k} i={i} aktif={terpilih === k.id} geserPx={geser.get(k.id) ?? 0} onPilih={onPilih} />
       ))}
@@ -98,8 +103,18 @@ function Pin({ k, i, aktif, geserPx, onPilih }: { k: KantorPeta; i: number; akti
   );
 }
 
-/** Menyesuaikan kamera: muat semua pin saat filter berubah, terbang ke kantor saat dipilih. */
-function Pengatur({ kantor, terpilih, ruang }: { kantor: KantorPeta[]; terpilih: string | null; ruang: Ruang }) {
+/** Menyesuaikan kamera: muat semua pin saat filter berubah, terbang ke kantor saat dipilih, atau muat seluruh rute aktif. */
+function Pengatur({
+  kantor,
+  terpilih,
+  ruang,
+  ruteAktif,
+}: {
+  kantor: KantorPeta[];
+  terpilih: string | null;
+  ruang: Ruang;
+  ruteAktif: OpsiPerjalanan | null;
+}) {
   const map = useMap();
   const kunci = kantor.map((k) => k.id).join(",");
   const pertama = useRef(true);
@@ -112,25 +127,35 @@ function Pengatur({ kantor, terpilih, ruang }: { kantor: KantorPeta[]; terpilih:
       paddingBottomRight: L.point(48, ruang.bawah + 32),
       maxZoom: 14,
     };
-    // Pemuatan pertama langsung di tempat; perubahan filter terbang pelan kecuali gerak dikurangi.
     if (pertama.current || kurangiGerak()) map.fitBounds(batas, { ...opsi, animate: false });
     else map.flyToBounds(batas, { ...opsi, duration: 0.9 });
     pertama.current = false;
-    // Kamera hanya bergerak saat himpunan kantor atau ruang panel berubah, bukan setiap render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kunci, ruang.kiri, ruang.atas, ruang.bawah, map]);
 
   useEffect(() => {
     const k = kantor.find((x) => x.id === terpilih);
     if (!k) return;
+    if (ruteAktif && ruteAktif.segmen.length) {
+      const titik = ruteAktif.segmen.flatMap((s) => s.titik);
+      if (titik.length >= 2) {
+        const opsi = {
+          paddingTopLeft: L.point(ruang.kiri + 28, ruang.atas + 28),
+          paddingBottomRight: L.point(ruang.kananPilih + 28, ruang.bawahPilih + 28),
+          maxZoom: 15,
+        };
+        if (kurangiGerak()) map.fitBounds(L.latLngBounds(titik), { ...opsi, animate: false });
+        else map.flyToBounds(L.latLngBounds(titik), { ...opsi, duration: 0.7 });
+        return;
+      }
+    }
     const zoom = Math.max(map.getZoom(), 13);
-    // Taruh pin di tengah area yang tidak tertutup panel filter maupun kartu kantor.
     const geser = L.point((ruang.kiri - ruang.kananPilih) / 2, (ruang.atas - ruang.bawahPilih) / 2);
     const pusat = map.unproject(map.project(k.lokasi, zoom).subtract(geser), zoom);
     if (kurangiGerak()) map.setView(pusat, zoom);
     else map.flyTo(pusat, zoom, { duration: 0.8 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [terpilih, map]);
+  }, [terpilih, ruteAktif?.id, map]);
 
   return null;
 }

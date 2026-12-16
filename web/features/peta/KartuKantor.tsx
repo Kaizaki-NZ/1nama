@@ -7,6 +7,7 @@ import { Chip } from "@/components/ui/Chip";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { JENIS_LABEL } from "@/lib/data/kantor";
 import { formatJarak, tautanGoogleMaps } from "@/lib/peta/rute";
+import type { HasilRuteLokasiku } from "@/lib/peta/use-rute-lokasiku";
 import { useMeta } from "@/stores/use-meta";
 import Link from "next/link";
 import { TombolHakWarga } from "@/features/siap/KartuHakWarga";
@@ -14,6 +15,7 @@ import { StatusBuka } from "@/features/siap/StatusBuka";
 import { DaftarTransit } from "./DaftarTransit";
 import { JENIS_SINGKAT, LAYANAN_KANTOR, labelKota, type KantorPeta } from "./data";
 import { MODA_LABEL } from "./ikon-kantor";
+import { DetailTahapRute, TabOpsiRute } from "./PanduanRuteLokal";
 
 const fmtHari = (n: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 1 });
 
@@ -67,6 +69,7 @@ export function KartuKantor({
   onLihatPeta,
   jarakM = null,
   bayangan = false,
+  ruteLokal,
 }: {
   k: KantorPeta;
   onLapor: (id: string) => void;
@@ -74,6 +77,7 @@ export function KartuKantor({
   onLihatPeta?: (id: string) => void;
   jarakM?: number | null;
   bayangan?: boolean;
+  ruteLokal?: HasilRuteLokasiku;
 }) {
   const [detail, setDetail] = useState(false);
   const idDetail = useId();
@@ -119,6 +123,30 @@ export function KartuKantor({
           </p>
         )}
       </div>
+
+      {/* Pilihan rute dari lokasi warga (TJ+JakLingko, KRL/MRT/LRT, Motor, Mobil) saat "Terdekat dariku" aktif di /peta */}
+      {ruteLokal && (ruteLokal.memuat || ruteLokal.opsi.length > 0) && (
+        <section aria-label="Rute dari lokasimu" className="mt-4 space-y-2.5 rounded-[12px] border border-line bg-panel-2/70 p-3">
+          <p className="text-[12.5px] font-semibold text-text">Rute ke sini dari lokasimu</p>
+          <TabOpsiRute
+            opsi={ruteLokal.opsi}
+            idTerpilih={ruteLokal.idTerpilih}
+            onPilih={ruteLokal.pilih}
+            memuat={ruteLokal.memuat}
+            ringkas
+          />
+          {ruteLokal.terpilih && (
+            <DetailTahapRute
+              opsi={ruteLokal.terpilih}
+              tautanMaps={tautanGoogleMaps(
+                [{ nama: k.nama, kotaLabel: labelKota(k.kota), lokasi: k.lokasi }],
+                ruteLokal.terpilih.id === "motor" ? "two-wheeler" : ruteLokal.terpilih.id === "mobil" ? "driving" : "transit",
+              )}
+              tujuanNama={k.nama}
+            />
+          )}
+        </section>
+      )}
 
       <button
         type="button"

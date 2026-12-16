@@ -64,7 +64,7 @@ Buat `web/.env.local` (diabaikan oleh `.gitignore`):
 npm run dev          # Server pengembangan di http://localhost:3000
 npm run lint         # ESLint
 npm run typecheck    # next typegen && tsc --noEmit
-npm run test         # Vitest (145 uji unit: mesin aturan, OCR, bukti lokal, PDF, .ics, skema API, peta)
+npm run test         # Vitest (149 uji unit: mesin aturan, OCR, bukti lokal, graf transit, PDF, .ics, skema API, peta)
 npm run test:e2e     # Playwright E2E (52 uji: skenario A/B/C, privasi, CSP, PWA, axe WCAG 2.2 AA)
 npm run build        # Build produksi (output standalone)
 ```
@@ -76,6 +76,7 @@ npm run build        # Build produksi (output standalone)
 ```powershell
 npm run rute         # Hitung ulang garis jalan OSRM antarkantor ke lib/data/rute-kantor.json
 npm run transit      # Ekstrak halte TransJakarta (GTFS) & stasiun rel terdekat ke lib/data/transit-kantor.json
+npm run graf-transit # Bangun graf jaringan transit Jabodetabek (TJ, JakLingko, KRL, MRT, LRT) ke public/data/graf-transit.json
 npm run seed         # Sinkronkan 21 kantor ke ../plan/api/seed-kantor-dki.json
 npm run jalan        # Perbarui SVG jalan utama Jakarta untuk peta Beranda
 npm run peeps        # Susun ulang sprite ilustrasi warga

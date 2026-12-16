@@ -5,17 +5,14 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef } from "react";
 import { MapContainer, Marker, Polyline, useMap } from "react-leaflet";
 import { htmlPinKantor } from "@/features/peta/ikon-kantor";
-import { UbinOsm } from "@/features/peta/UbinOsm";
 import { LapisLokasiTransit } from "@/features/peta/LapisLokasiTransit";
+import { LapisRuteMultiModa } from "@/features/peta/LapisRuteMultiModa";
+import { UbinOsm } from "@/features/peta/UbinOsm";
 import { usePetaTerpasang } from "@/features/peta/usePetaTerpasang";
 import type { TitikTransit } from "@/lib/data/kantor";
 import { ruteUrut, type Titik } from "@/lib/peta/rute";
+import type { OpsiPerjalanan } from "@/lib/peta/rute-transit";
 import type { OfficeKind } from "@/lib/rules";
-
-/*
- * Peta rute kunjungan: pin berikon jenis kantor dengan lencana nomor urut, dan garis jalan antarkantor
- * yang sudah dipra-hitung (lib/peta/rute.ts). Hanya koordinat kantor publik; lokasi warga tidak dipakai.
- */
 
 export interface Henti {
   id: string;
@@ -24,10 +21,11 @@ export interface Henti {
   kotaLabel: string;
   lokasi: Titik;
   jenis: OfficeKind;
-  /** Lokasi kantor masih data simulasi prototipe. */
   simulasi: boolean;
   transit: TitikTransit[];
 }
+
+export type FokusPetaRute = "semua" | "kantor" | number;
 
 const kurangiGerak = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -37,8 +35,10 @@ export default function PetaRute(props: {
   onPilih: (nomor: number) => void;
   lokasiWarga?: Titik | null;
   tampilTransit?: boolean;
+  opsiAktif?: OpsiPerjalanan | null;
+  fokus?: FokusPetaRute;
+  sinyalFokus?: number;
 }) {
-  // Lepas peta saat halaman disembunyikan Next.js, pasang baru saat tampil lagi (usePetaTerpasang).
   if (!usePetaTerpasang()) return <div className="size-full bg-panel-2" aria-hidden="true" />;
   return <IsiPetaRute {...props} />;
 }
@@ -49,12 +49,18 @@ function IsiPetaRute({
   onPilih,
   lokasiWarga = null,
   tampilTransit = true,
+  opsiAktif = null,
+  fokus = "kantor",
+  sinyalFokus = 0,
 }: {
   henti: Henti[];
   aktif: number | null;
   onPilih: (nomor: number) => void;
   lokasiWarga?: Titik | null;
   tampilTransit?: boolean;
+  opsiAktif?: OpsiPerjalanan | null;
+  fokus?: FokusPetaRute;
+  sinyalFokus?: number;
 }) {
   const ruas = useMemo(() => ruteUrut(henti.map((h) => h.id)), [henti]);
   const lokasi = useMemo(() => new Map(henti.map((h) => [h.id, h.lokasi])), [henti]);
@@ -63,31 +69,45 @@ function IsiPetaRute({
     [tampilTransit, henti],
   );
 
-  // Garis tiap ruas; ruas tanpa data jalan digambar lurus putus-putus sebagai cadangan.
   const garis = ruas.map((r, i) => ({
     kunci: `${r.dari}>${r.ke}`,
     titik: r.ruas ? r.ruas.titik : [lokasi.get(r.dari)!, lokasi.get(r.ke)!],
     lurus: !r.ruas,
-    // Ruas ke-i menuju henti bernomor i + 2.
     keAktif: aktif === i + 2,
   }));
   const adaAktif = aktif !== null && aktif > 1;
-  const titikKamera = [
-    ...garis.flatMap((g) => g.titik),
-    ...henti.map((h) => h.lokasi),
-    ...(lokasiWarga ? [lokasiWarga] : []),
-  ];
-  const kunciKamera = `${henti.map((h) => h.id).join(",")}|${lokasiWarga ? "gps" : "no"}`;
+
+  // Titik kamera mengikuti fokus aktif: "kantor" (koridor antarkantor anti-numpuk), "semua" (termasuk lokasiku), atau nomor langkah.
+  const titikKamera = useMemo<Titik[]>(() => {
+    if (typeof fokus === "number") {
+      const target = henti.find((h) => h.nomor === fokus);
+      if (target) return [target.lokasi];
+    }
+    const titikKantor = [...garis.flatMap((g) => g.titik), ...henti.map((h) => h.lokasi)];
+    if (fokus === "semua" && lokasiWarga) {
+      const titikOpsi = opsiAktif ? opsiAktif.segmen.flatMap((s) => s.titik) : [];
+      return [...titikKantor, lokasiWarga, ...titikOpsi];
+    }
+    return titikKantor;
+  }, [fokus, henti, garis, lokasiWarga, opsiAktif]);
+
+  const kunciKamera = `${henti.map((h) => h.id).join(",")}|${fokus}|${opsiAktif?.id ?? "none"}|${lokasiWarga ? "gps" : "no"}|${sinyalFokus}`;
 
   return (
     <MapContainer center={henti[0]?.lokasi ?? [-6.2, 106.845]} zoom={13} minZoom={10} maxZoom={18} className="peta-ubin size-full" attributionControl>
-      <UbinOsm pesan="Daftar langkah dan alamat kantor di bawah tetap bisa dipakai." />
-      <Kamera titik={titikKamera} kunci={kunciKamera} />
-      {lokasiWarga && henti[0] && (
-        <Polyline
-          positions={[lokasiWarga, henti[0].lokasi]}
-          pathOptions={{ className: "garis-warga", weight: 3, dashArray: "5 8", lineCap: "round", interactive: false }}
-        />
+      <UbinOsm pesan="Daftar langkah dan alamat kantor tetap bisa dipakai." />
+      <Kamera titik={titikKamera} kunci={kunciKamera} fokusTunggal={typeof fokus === "number"} />
+      {/* Jika rute multi-moda/jalan raya sudah siap, tampilkan garis multi-segmen; jika belum, tampilkan garis lurus cadangan. */}
+      {lokasiWarga && opsiAktif ? (
+        <LapisRuteMultiModa opsi={opsiAktif} />
+      ) : (
+        lokasiWarga &&
+        henti[0] && (
+          <Polyline
+            positions={[lokasiWarga, henti[0].lokasi]}
+            pathOptions={{ className: "garis-warga", weight: 3, dashArray: "5 8", lineCap: "round", interactive: false }}
+          />
+        )
       )}
       {garis.map((g) => (
         <Polyline
@@ -141,31 +161,36 @@ function Pin({ h, aktif, onPilih }: { h: Henti; aktif: boolean; onPilih: (nomor:
   );
 }
 
-/** Muat seluruh rute di layar; bergerak lagi hanya bila urutan kantor berubah (misalnya Rute Hemat). */
-function Kamera({ titik, kunci }: { titik: Titik[]; kunci: string }) {
+function Kamera({ titik, kunci, fokusTunggal }: { titik: Titik[]; kunci: string; fokusTunggal: boolean }) {
   const map = useMap();
   const pertama = useRef(true);
+
   useEffect(() => {
     if (!titik.length) return;
     map.invalidateSize();
-    const batas = L.latLngBounds(titik);
-    const opsi = { padding: L.point(36, 36), maxZoom: 15 };
-    // Pemuatan pertama langsung di tempat; perubahan urutan terbang pelan kecuali gerak dikurangi.
-    if (pertama.current || kurangiGerak()) map.fitBounds(batas, { ...opsi, animate: false });
-    else map.flyToBounds(batas, { ...opsi, duration: 0.8 });
+    const tanpaAnim = pertama.current || kurangiGerak();
+    if (fokusTunggal && titik.length === 1) {
+      if (tanpaAnim) map.setView(titik[0]!, 15, { animate: false });
+      else map.flyTo(titik[0]!, 15, { duration: 0.65 });
+    } else {
+      const batas = L.latLngBounds(titik);
+      const opsi = { padding: L.point(44, 44), maxZoom: 15 };
+      if (tanpaAnim) map.fitBounds(batas, { ...opsi, animate: false });
+      else map.flyToBounds(batas, { ...opsi, duration: 0.7 });
+    }
     pertama.current = false;
-    // Titik dihitung ulang setiap render; kamera cukup mengikuti himpunan kantor.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kunci, map]);
 
-  // Bila ukuran peta berubah (putar layar, ubah jendela), muat ulang seluruh rute selama warga belum menggeser peta sendiri.
   useEffect(() => {
     let digeser = false;
     const tandai = () => (digeser = true);
     map.on("dragstart", tandai);
     const amati = new ResizeObserver(() => {
       map.invalidateSize();
-      if (!digeser && titik.length) map.fitBounds(L.latLngBounds(titik), { padding: L.point(36, 36), maxZoom: 15, animate: false });
+      if (!digeser && titik.length > 1) {
+        map.fitBounds(L.latLngBounds(titik), { padding: L.point(44, 44), maxZoom: 15, animate: false });
+      }
     });
     amati.observe(map.getContainer());
     return () => {

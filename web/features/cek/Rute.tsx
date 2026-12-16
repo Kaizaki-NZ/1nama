@@ -7,26 +7,27 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { SourceNote } from "@/components/ui/SourceNote";
+import { LaporDialog } from "@/features/lapor/LaporDialog";
 import { DaftarTransit } from "@/features/peta/DaftarTransit";
 import { kotaDari, labelKota } from "@/features/peta/data";
 import { useIndeksKantor } from "@/features/peta/useIndeksKantor";
-import { JENIS_LABEL, KOTA, kantorDi, kantorJenis } from "@/lib/data/kantor";
-import { formatJarak, jarakHaversineM, ruteUrut, tautanGoogleMaps, type Titik } from "@/lib/peta/rute";
-import { useLokasiWarga } from "@/lib/peta/use-lokasi-warga";
-import { gabungMpp, liburTerlewati, perkiraanSelesai, shortOf, type OfficeKind } from "@/lib/rules";
-import { useCek } from "@/stores/cek";
-import { useCekHydrated } from "@/stores/use-hydrated";
-import { LaporDialog } from "@/features/lapor/LaporDialog";
 import { CuacaKantor } from "@/features/siap/Cuaca";
 import { TombolHakWarga } from "@/features/siap/KartuHakWarga";
 import { StatusBuka } from "@/features/siap/StatusBuka";
 import { useLibur } from "@/features/siap/useLibur";
-import { UnduhKalender } from "./UnduhKalender";
+import { JENIS_LABEL, KOTA, kantorDi, kantorJenis } from "@/lib/data/kantor";
+import { formatJarak, jarakHaversineM, ruteUrut, tautanGoogleMaps, type Titik } from "@/lib/peta/rute";
+import { useLokasiWarga } from "@/lib/peta/use-lokasi-warga";
+import { useRuteLokasiku } from "@/lib/peta/use-rute-lokasiku";
+import { gabungMpp, liburTerlewati, perkiraanSelesai, shortOf, type OfficeKind } from "@/lib/rules";
+import { useCek } from "@/stores/cek";
+import { useCekHydrated } from "@/stores/use-hydrated";
 import { PanelRute } from "./PanelRute";
-import type { Henti } from "./PetaRute";
+import type { FokusPetaRute, Henti } from "./PetaRute";
+import { UnduhKalender } from "./UnduhKalender";
 import { useDiagnosis } from "./useDiagnosis";
 
-/* Peta tampil di kolom kanan pada layar lebar, dan di bawah judul pada layar sempit; hanya satu yang dipasang. */
+/* Peta tampil di kolom kanan (terkunci penuh tinggi layar) pada desktop, dan di atas daftar pada layar sempit. */
 const MQ_LEBAR = "(min-width: 1024px)";
 const langganLebar = (cb: () => void) => {
   const m = window.matchMedia(MQ_LEBAR);
@@ -45,8 +46,15 @@ export function Rute() {
   const [laporKantor, setLaporKantor] = useState<string | null>(null);
   const [versi, setVersi] = useState(0);
   const [aktif, setAktif] = useState<number | null>(null);
+  const [fokus, setFokus] = useState<FokusPetaRute>("kantor");
+  const [sinyalFokus, setSinyalFokus] = useState(0);
+  const [petaPenuh, setPetaPenuh] = useState(false);
+
   const muat = useIndeksKantor(ready, versi);
-  const lokasi = useLokasiWarga();
+  const lokasi = useLokasiWarga(() => {
+    setFokus("semua");
+    setSinyalFokus((n) => n + 1);
+  });
   const { libur, aktif: liburAktif } = useLibur();
   const lebar = useSyncExternalStore(langganLebar, () => window.matchMedia(MQ_LEBAR).matches, () => true);
 
@@ -83,6 +91,9 @@ export function Rute() {
     [steps, kota],
   );
 
+  // Rute multi-moda (TJ + JakLingko, KRL/MRT/LRT, Motor, Mobil) dari titik GPS akurat ke Langkah 1.
+  const ruteDariWarga = useRuteLokasiku(lokasi.posisi, henti[0]?.lokasi ?? null, henti[0]?.nama ?? "Langkah 1");
+
   const stepsDasar = d.steps;
   const perbandinganMpp = useMemo(() => {
     if (!bisaHemat || !lokasi.posisi || !mpp) return null;
@@ -108,16 +119,25 @@ export function Rute() {
     };
   }, [bisaHemat, lokasi.posisi, mpp, kota, stepsDasar, hemat]);
 
-  // Pin diketuk: sorot langkahnya dan gulir kartunya ke layar.
+  const pilihFokus = (f: FokusPetaRute) => {
+    setFokus(f);
+    setSinyalFokus((n) => n + 1);
+  };
+
   const pilihDariPeta = (nomor: number) => {
     setAktif(nomor);
+    if (petaPenuh) setPetaPenuh(false);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById(`langkah-${nomor}`)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
   };
 
+  const matikanLokasi = () => {
+    lokasi.matikan();
+    pilihFokus("kantor");
+  };
+
   if (!ready) return <div className="min-h-[60vh]" aria-busy="true" />;
 
-  // Tanggal hari ini hanya dibaca di klien (setelah hidrasi), bukan saat prerender.
   const hariIni = new Date();
   const selesai = perkiraanSelesai(hariIni, steps, slaMax, libur);
   const batas = tenggat ? new Date(`${tenggat}T00:00:00`) : null;
@@ -125,7 +145,7 @@ export function Rute() {
 
   if (!d.steps.length) {
     return (
-      <div className="max-w-[560px] py-10">
+      <div className="page-gutter page-max max-w-[560px] py-10 md:py-14">
         <PageHeading sub={d.path === "selaras" ? "Semua nama sudah sama, jadi tidak ada kantor yang perlu didatangi." : "Rute muncul setelah diagnosis selesai."}>
           {d.path === "selaras" ? "Tidak perlu ke kantor mana pun" : "Belum ada rute"}
         </PageHeading>
@@ -138,15 +158,44 @@ export function Rute() {
 
   const namaKota = KOTA.find((k) => k.id === kota)?.label ?? kota;
 
+  const panelPetaProps = {
+    henti,
+    aktif,
+    onPilih: lebar ? pilihDariPeta : setAktif,
+    lokasiWarga: lokasi.posisi,
+    statusLokasi: lokasi.status,
+    onAktifLokasi: lokasi.aktifkan,
+    onMatikanLokasi: matikanLokasi,
+    perbandinganMpp,
+    opsiRute: ruteDariWarga.opsi,
+    opsiTerpilih: ruteDariWarga.terpilih,
+    idOpsiTerpilih: ruteDariWarga.idTerpilih,
+    onPilihOpsi: (id: typeof ruteDariWarga.idTerpilih) => {
+      ruteDariWarga.pilih(id);
+      pilihFokus("semua");
+    },
+    memuatOpsi: ruteDariWarga.memuat,
+    fokus,
+    sinyalFokus,
+    onFokus: pilihFokus,
+  };
+
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_440px] lg:gap-14">
-      <div className="min-w-0">
+    /* Desktop (lg+): split-screen terkunci setinggi sisa layar — daftar langkah di kiri scroll mandiri, peta di kanan selalu stay! */
+    <div className="lg:flex lg:h-[calc(100dvh-73px-84px)] lg:min-h-[600px] lg:overflow-hidden">
+      {/* Kolom Kiri: Daftar Langkah (scroll mandiri di desktop) */}
+      <div
+        className={`min-w-0 px-4 py-6 sm:px-6 lg:shrink-0 lg:overflow-y-auto lg:px-6 lg:py-6 ${
+          petaPenuh ? "lg:hidden" : "lg:w-[470px] xl:w-[520px]"
+        }`}
+        data-lenis-prevent
+      >
         <PageHeading sub={`Urutan kunjungan untuk domisili ${namaKota}. Datangi sesuai nomor agar tidak bolak-balik.`}>
           {steps.length} langkah, {new Set(steps.map((s) => s.office)).size} kantor
         </PageHeading>
 
         {bisaHemat && (
-          <label className="mt-6 flex cursor-pointer items-center justify-between gap-4 rounded-[12px] border border-line bg-panel p-4">
+          <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-[12px] border border-line bg-panel p-4">
             <span>
               <span className="block font-medium">Rute Hemat 1 Lokasi</span>
               <span className="block text-[14px] text-muted">Urus Dukcapil dan BPJS sekaligus di {mpp!.nama}.</span>
@@ -164,7 +213,7 @@ export function Rute() {
         {batas && !steps.some((s) => s.office === "pn") && selesai && (
           <p
             role="note"
-            className={`mt-4 rounded-[12px] p-4 text-[15px] leading-[1.55] ${selesai <= batas ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}
+            className={`mt-4 rounded-[12px] p-4 text-[14.5px] leading-[1.55] ${selesai <= batas ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}
           >
             {batas < new Date()
               ? "Tenggatmu sudah lewat. Tanyakan ke instansi tujuan apakah ada perpanjangan."
@@ -184,21 +233,12 @@ export function Rute() {
 
         {!lebar && (
           <div className="mt-6">
-            <PanelRute
-              henti={henti}
-              aktif={aktif}
-              onPilih={setAktif}
-              lokasiWarga={lokasi.posisi}
-              statusLokasi={lokasi.status}
-              onAktifLokasi={lokasi.aktifkan}
-              onMatikanLokasi={lokasi.matikan}
-              perbandinganMpp={perbandinganMpp}
-            />
+            <PanelRute {...panelPetaProps} />
           </div>
         )}
 
         <LayoutGroup>
-          <ol className="mt-8 space-y-4">
+          <ol className="mt-6 space-y-4">
             <AnimatePresence mode="popLayout" initial={false}>
               {steps.map((s, i) => {
                 const k = kantorJenis(kota, s.office);
@@ -215,11 +255,11 @@ export function Rute() {
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
-                    className={`scroll-mt-28 rounded-card border bg-panel p-5 transition-[border-color,box-shadow] ${
+                    className={`scroll-mt-6 rounded-card border bg-panel p-5 transition-[border-color,box-shadow] ${
                       aktif === i + 1 ? "border-accent shadow-card" : "border-line"
                     }`}
                   >
-                    <div className="flex items-start gap-4">
+                    <div className="flex items-start gap-3.5">
                       <motion.span
                         layout="position"
                         className={`grid size-9 shrink-0 place-items-center rounded-full font-medium shadow-pin ${
@@ -230,9 +270,23 @@ export function Rute() {
                         {i + 1}
                       </motion.span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] text-muted">
-                          Langkah {i + 1} · {JENIS_LABEL[s.office]}
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-[13px] text-muted">
+                            Langkah {i + 1} · {JENIS_LABEL[s.office]}
+                          </p>
+                          {k && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAktif(i + 1);
+                                pilihFokus(i + 1);
+                              }}
+                              className="text-[12.5px] font-medium text-accent-text underline-offset-4 hover:underline"
+                            >
+                              Fokus di peta
+                            </button>
+                          )}
+                        </div>
                         <h2 className="mt-0.5 text-[18px] font-medium">{k?.nama ?? JENIS_LABEL[s.office]}</h2>
                         <p className="mt-1 text-[15px]">
                           {s.task} <span className="text-muted">({s.docs.map(shortOf).join(", ")})</span>
@@ -240,7 +294,23 @@ export function Rute() {
                         {k ? (
                           <>
                             <p className="mt-2 text-[14px] text-muted">{k.alamat}</p>
-                            <dl className="mt-4 grid grid-cols-2 gap-3 text-[14px] sm:grid-cols-4">
+
+                            {/* Ringkasan rute terpilih dari lokasi warga khusus Langkah 1 */}
+                            {i === 0 && lokasi.posisi && ruteDariWarga.terpilih && (
+                              <div className="mt-3 rounded-[10px] border border-line bg-panel-2 px-3 py-2.5 text-[13px]">
+                                <div className="flex flex-wrap items-center justify-between gap-1">
+                                  <span className="font-semibold text-text">
+                                    Rute dari lokasimu ({ruteDariWarga.terpilih.judul})
+                                  </span>
+                                  <span className="font-medium text-accent-text tabular-nums">
+                                    ±{ruteDariWarga.terpilih.menitMin}–{ruteDariWarga.terpilih.menitMaks} mnt
+                                  </span>
+                                </div>
+                                <p className="mt-1 leading-[1.45] text-muted">{ruteDariWarga.terpilih.ringkas}</p>
+                              </div>
+                            )}
+
+                            <dl className="mt-4 grid grid-cols-2 gap-3 text-[14px]">
                               <div>
                                 <dt className="text-muted">Tarif resmi</dt>
                                 <dd className="font-medium">{k.tarif}</dd>
@@ -253,14 +323,15 @@ export function Rute() {
                               </div>
                               <div>
                                 <dt className="text-muted">Versi warga</dt>
-                                <dd className="font-medium">{muat.status === "memuat"
+                                <dd className="font-medium">
+                                  {muat.status === "memuat"
                                     ? "memuat…"
                                     : indeks && indeks.status !== "kurang-data" && indeks.rataHari !== null
                                       ? `${indeks.rataHari.toLocaleString("id-ID")} hari`
                                       : muat.status === "galat"
                                         ? "gagal dimuat"
-                                        : "kurang data"}</dd>
-                                {/* Angka versi warga dari laporan contoh wajib berlabel (AGENTS.md aturan 4), sama seperti Peta dan Berkas. */}
+                                        : "kurang data"}
+                                </dd>
                                 {indeks?.simulasi && (
                                   <dd className="mt-1">
                                     <Chip tone="simulasi">Data simulasi</Chip>
@@ -272,12 +343,18 @@ export function Rute() {
                                 <dd className="font-medium">{k.jam}</dd>
                               </div>
                             </dl>
+
                             <div className="mt-4 flex flex-wrap items-center gap-2">
                               {i === 0 ? <Chip tone="ok">Bisa dimulai</Chip> : <Chip tone="neutral">Setelah langkah {i}</Chip>}
                               <StatusBuka status={muat.status === "siap" ? muat.statusBuka[k.id] : null} />
                               {jarakDariWarga !== null && <Chip tone="brand">±{formatJarak(jarakDariWarga)} darimu</Chip>}
                               <Chip tone="simulasi">{k.simulasi ? "Data simulasi" : "Perkiraan, cek ke kantor"}</Chip>
                             </div>
+                            {indeks?.simulasi && (
+                              <p className="mt-2 text-[12px] text-muted">
+                                Angka versi warga adalah contoh simulasi demonstrasi, bukan tuduhan terhadap instansi mana pun.
+                              </p>
+                            )}
                             <CuacaKantor kantorId={k.id} ringkas className="mt-4" />
                             <DaftarTransit transit={k.transit} className="mt-4" />
                             <TombolHakWarga jenis={s.office} kantorId={k.id} className="mt-4" />
@@ -323,34 +400,34 @@ export function Rute() {
             </AnimatePresence>
           </ol>
         </LayoutGroup>
-      </div>
 
-      <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label="Peta dan langkah berikutnya">
-        {lebar && (
-          <PanelRute
-            henti={henti}
-            aktif={aktif}
-            onPilih={pilihDariPeta}
-            lokasiWarga={lokasi.posisi}
-            statusLokasi={lokasi.status}
-            onAktifLokasi={lokasi.aktifkan}
-            onMatikanLokasi={lokasi.matikan}
-            perbandinganMpp={perbandinganMpp}
-          />
-        )}
-        <div className="rounded-card border border-line bg-panel-2 p-5">
+        {/* CTA Langkah Berikutnya di Bawah Daftar Langkah */}
+        <div className="mt-6 rounded-card border border-line bg-panel-2 p-5">
           <p className="text-[14px] text-muted">Langkah berikutnya</p>
-          <p className="mt-2 text-[17px] font-medium">Siapkan berkas dan draf surat untuk tiap kantor.</p>
+          <p className="mt-1.5 text-[17px] font-medium">Siapkan berkas dan draf surat untuk tiap kantor.</p>
           <Link
             href="/cek/berkas"
             transitionTypes={["nav-forward"]}
             style={{ viewTransitionName: "cta-lanjut" }}
-            className="mt-5 flex h-12 items-center justify-center rounded-full bg-accent text-[15px] font-medium text-on-accent transition-transform hover:shadow-accent active:scale-[0.97]"
+            className="mt-4 flex h-12 items-center justify-center rounded-full bg-accent text-[15px] font-medium text-on-accent transition-transform hover:shadow-accent active:scale-[0.97]"
           >
             Siapkan berkas &amp; surat
           </Link>
         </div>
-      </aside>
+      </div>
+
+      {/* Kolom Kanan (Desktop): Peta Terkunci Penuh Tinggi Layar (selalu stay saat kiri di-scroll) */}
+      {lebar && (
+        <aside className="min-w-0 lg:h-full lg:flex-1" aria-label="Peta rute interaktif">
+          <PanelRute
+            {...panelPetaProps}
+            penuh={petaPenuh}
+            onTogglePenuh={() => setPetaPenuh((v) => !v)}
+            isiPenuhTinggi
+          />
+        </aside>
+      )}
+
       <LaporDialog
         kantorId={laporKantor}
         onTutup={() => {

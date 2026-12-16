@@ -10,6 +10,7 @@ import { LaporDialog } from "@/features/lapor/LaporDialog";
 import { KOTA, kantorDi, type KotaId } from "@/lib/data/kantor";
 import { jarakHaversineM } from "@/lib/peta/rute";
 import { useLokasiWarga, type StatusLokasiWarga } from "@/lib/peta/use-lokasi-warga";
+import { useRuteLokasiku } from "@/lib/peta/use-rute-lokasiku";
 import type { OfficeKind } from "@/lib/rules";
 import { useCekHydrated } from "@/stores/use-hydrated";
 import { useMeta } from "@/stores/use-meta";
@@ -101,6 +102,7 @@ export function PetaTransparansi() {
   };
 
   const kantorTerpilih = tampak.find((k) => k.id === terpilih) ?? null;
+  const ruteKeTerpilih = useRuteLokasiku(lokasi.posisi, kantorTerpilih?.lokasi ?? null, kantorTerpilih?.nama ?? "");
 
   const ubahUrl = useCallback(
     (ubah: Record<string, string | null>) => {
@@ -174,6 +176,7 @@ export function PetaTransparansi() {
                 ruang={desktop ? RUANG_DESKTOP : RUANG_HP}
                 lokasiWarga={lokasi.posisi}
                 transit={kantorTerpilih?.transit ?? []}
+                ruteAktif={lokasi.posisi && kantorTerpilih ? ruteKeTerpilih.terpilih : null}
               />
             </div>
 
@@ -212,6 +215,7 @@ export function PetaTransparansi() {
                           jarakM={jarakPerId?.get(kantorTerpilih.id) ?? null}
                           onLapor={setLapor}
                           onTutup={() => setTerpilih(null)}
+                          ruteLokal={lokasi.posisi ? ruteKeTerpilih : undefined}
                           bayangan
                         />
                       </motion.div>
@@ -236,6 +240,7 @@ export function PetaTransparansi() {
                           jarakM={jarakPerId?.get(kantorTerpilih.id) ?? null}
                           onLapor={setLapor}
                           onTutup={() => setTerpilih(null)}
+                          ruteLokal={lokasi.posisi ? ruteKeTerpilih : undefined}
                           bayangan
                         />
                       </motion.div>

@@ -532,6 +532,26 @@ html.lenis body {
 .garis-rute-aktif { stroke: var(--c-accent); }
 .garis-redup { stroke-opacity: 0.35; }
 .garis-warga { stroke: var(--c-muted); stroke-opacity: 0.85; }
+.garis-segmen-jalan { stroke: var(--c-muted); stroke-opacity: 0.9; }
+.garis-segmen-tj { stroke: var(--c-brand-strong); }
+.garis-segmen-jak { stroke: var(--c-ok); }
+.garis-segmen-krl { stroke: var(--c-bad); }
+.garis-segmen-mrt { stroke: var(--c-ok); }
+.garis-segmen-lrt { stroke: var(--c-court); }
+
+.pin-hub-rute {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--c-panel);
+  border: 3px solid var(--c-brand-strong);
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--c-text) 30%, transparent);
+}
+.pin-hub-transit {
+  border-color: var(--c-accent);
+  background: var(--c-brand-strong);
+}
 
 /* Penanda halte/stasiun angkutan umum dan titik lokasi perangkat di browser. */
 .pin-transit {

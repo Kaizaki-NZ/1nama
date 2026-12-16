@@ -22,6 +22,9 @@ const apiOrigin = (() => {
  * hanya dipasang di langkah kirim Lapor dan tidak pernah menerima nama warga.
  */
 const TURNSTILE = "https://challenges.cloudflare.com";
+// Router jalan raya publik OSRM: hanya dihubungi saat warga mengaktifkan tombol "Pakai lokasiku" untuk menggambar
+// rute Motor/Mobil (tidak pernah menerima nama, NIK, atau identitas). Rute angkutan umum 100% lokal di browser.
+const OSRM = "https://router.project-osrm.org";
 const csp = [
   "default-src 'self'",
   // 'wasm-unsafe-eval' hanya mengizinkan kompilasi WebAssembly (inti OCR Pindai di /ocr/), bukan eval JavaScript.
@@ -30,7 +33,7 @@ const csp = [
   "img-src 'self' blob: data: https://tile.openstreetmap.org",
   "font-src 'self'",
   `frame-src ${TURNSTILE}`,
-  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""} ${TURNSTILE}`,
+  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""} ${TURNSTILE} ${OSRM}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
