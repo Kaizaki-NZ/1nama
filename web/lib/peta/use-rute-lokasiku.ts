@@ -40,10 +40,12 @@ export function useRuteLokasiku(
 ): HasilRuteLokasiku {
   const [idTerpilih, setIdTerpilih] = useState<IdOpsiRute>("tj");
   const [grafState, setGrafState] = useState<{ selesai: boolean; data: GrafTransit | null }>({ selesai: false, data: null });
-  const [jalanState, setJalanState] = useState<{ kunci: string; opsi: OpsiPerjalanan[] } | null>(null);
-  const [halusState, setHalusState] = useState<{ kunci: string; opsi: OpsiPerjalanan } | null>(null);
+  const [jalanState, setJalanState] = useState<{ kunci: string; tujuan: string; opsi: OpsiPerjalanan[] } | null>(null);
+  const [halusState, setHalusState] = useState<{ kunci: string; tujuan: string; id: IdOpsiRute; opsi: OpsiPerjalanan } | null>(null);
 
-  const kunciKoord = asal && tujuan ? `${asal[0].toFixed(4)},${asal[1].toFixed(4)}>${tujuan[0].toFixed(4)},${tujuan[1].toFixed(4)}` : null;
+  // Bulatkan asal ke ~110 m untuk kunci pemanggilan OSRM agar perpindahan kecil GPS tidak memicu muat ulang.
+  const kunciTujuan = tujuan ? `${tujuan[0].toFixed(4)},${tujuan[1].toFixed(4)}` : null;
+  const kunciKoord = asal && kunciTujuan ? `${asal[0].toFixed(3)},${asal[1].toFixed(3)}>${kunciTujuan}` : null;
 
   // Muat graf transit lokal sekali saat lokasi aktif
   useEffect(() => {
@@ -66,20 +68,21 @@ export function useRuteLokasiku(
 
   // Ambil rute jalan raya (Motor & Mobil) via OSRM + fallback lokal
   useEffect(() => {
-    if (!asal || !tujuan || !kunciKoord) return;
+    if (!asal || !tujuan || !kunciKoord || !kunciTujuan) return;
     const ctrl = new AbortController();
     ambilRuteJalan(asal, tujuan, namaTujuan, ctrl.signal).then((hasil) => {
       if (!ctrl.signal.aborted) {
-        setJalanState({ kunci: kunciKoord, opsi: hasil });
+        setJalanState({ kunci: kunciKoord, tujuan: kunciTujuan, opsi: hasil });
       }
     });
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kunciKoord, namaTujuan]);
+  }, [kunciKoord, kunciTujuan, namaTujuan]);
 
+  // Pertahankan opsi Motor/Mobil tujuan yang sama saat GPS bergerak agar bar opsi tidak berkedip hilang.
   const ruteJalan = useMemo(
-    () => (kunciKoord && jalanState?.kunci === kunciKoord ? jalanState.opsi : []),
-    [kunciKoord, jalanState],
+    () => (kunciTujuan && jalanState?.tujuan === kunciTujuan ? jalanState.opsi : []),
+    [kunciTujuan, jalanState],
   );
 
   const opsi = useMemo(() => [...opsiTransit, ...ruteJalan], [opsiTransit, ruteJalan]);
@@ -99,17 +102,22 @@ export function useRuteLokasiku(
 
   // Haluskan segmen bus/JakLingko/jalan kaki dari graf lokal agar menempel jalan raya nyata (non-blocking).
   useEffect(() => {
-    if (!kunciHalus || !terpilihDasar || terpilihDasar.sumber !== "graf-lokal") return;
+    if (!kunciHalus || !kunciTujuan || !terpilihDasar || terpilihDasar.sumber !== "graf-lokal") return;
     const ctrl = new AbortController();
     haluskanSegmenTransit(terpilihDasar, ctrl.signal).then((hasil) => {
       if (!ctrl.signal.aborted) {
-        setHalusState({ kunci: kunciHalus, opsi: hasil });
+        setHalusState({ kunci: kunciHalus, tujuan: kunciTujuan, id: terpilihDasar.id, opsi: hasil });
       }
     });
     return () => ctrl.abort();
-  }, [kunciHalus, terpilihDasar]);
+  }, [kunciHalus, kunciTujuan, terpilihDasar]);
 
-  const terpilih = kunciHalus && halusState?.kunci === kunciHalus ? halusState.opsi : terpilihDasar;
+  const terpilih =
+    kunciHalus && halusState?.kunci === kunciHalus
+      ? halusState.opsi
+      : kunciHalus && kunciTujuan && halusState?.tujuan === kunciTujuan && halusState.id === terpilihDasar?.id
+        ? halusState.opsi
+        : terpilihDasar;
 
   return {
     opsi,

@@ -132,7 +132,7 @@ export function PanelRute({
       }`}
     >
       {/* Toolbar Atas: Lokasi, Halte, Fokus Kamera, dan Tombol Penuh */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-line px-3.5 py-2.5">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-line px-3.5 py-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {onAktifLokasi && onMatikanLokasi && (
             <button
@@ -228,7 +228,7 @@ export function PanelRute({
 
       {/* Strip 4 Opsi Rute dari Lokasiku -> Langkah 1 (hanya tampil saat lokasi aktif) */}
       {lokasiWarga && onPilihOpsi && (
-        <div className="shrink-0 border-b border-line bg-panel-2/60 px-3.5 py-2.5">
+        <div className="shrink-0 border-b border-line bg-panel-2/60 px-3.5 py-2">
           <TabOpsiRute
             opsi={opsiRute}
             idTerpilih={idOpsiTerpilih}
@@ -263,7 +263,7 @@ export function PanelRute({
 
       {/* Area Peta Utama (mengisi penuh tinggi sisa panel) */}
       <div
-        className={`relative isolate w-full ${isiPenuhTinggi ? "min-h-[360px] flex-1" : "h-[340px] sm:h-[400px]"}`}
+        className={`relative isolate w-full ${isiPenuhTinggi ? "min-h-[180px] flex-1" : "h-[340px] sm:h-[400px]"}`}
         data-lenis-prevent
       >
         <PetaRute
@@ -279,7 +279,7 @@ export function PanelRute({
         />
 
         {/* Pemilih Layer Tile Peta di Pojok Kiri Bawah */}
-        <PemilihLayerPeta gaya={gayaPeta} onUbah={setGayaPeta} arahMenu="atas" rataMenu="kiri" className="absolute bottom-7 left-3" />
+        <PemilihLayerPeta gaya={gayaPeta} onUbah={setGayaPeta} arahMenu="atas" rataMenu="kiri" className="absolute bottom-3 left-3" />
 
         {/* Kartu Panduan Tahap Mengambang (bisa dilipat agar peta selalu lega) */}
         {lokasiWarga && opsiTerpilih && (
@@ -305,7 +305,7 @@ export function PanelRute({
       </div>
 
       {/* Footer Peta Ringkas: Ruas Antarkantor, Legenda, & Navigasi Google Maps */}
-      <figcaption className="shrink-0 space-y-2.5 border-t border-line bg-panel px-4 py-3 text-[13px]">
+      <figcaption className="shrink-0 space-y-1.5 border-t border-line bg-panel px-3.5 py-2 text-[13px]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <ul aria-label="Legenda pin" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
             {[...new Set(henti.map((h) => h.jenis))].map((j) => (
@@ -369,7 +369,7 @@ export function PanelRute({
         )}
 
         {/* Baris Navigasi Google Maps */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
           {!lokasiWarga ? (
             <div role="radiogroup" aria-label="Moda navigasi Google Maps" className="inline-flex rounded-full border border-line bg-panel-2 p-0.5">
               {PILIHAN_MODA.map((m) => {

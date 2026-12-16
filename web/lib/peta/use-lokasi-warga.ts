@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Titik } from "./rute";
+import { jarakHaversineM, type Titik } from "./rute";
+
+const AMBANG_GESER_GPS_M = 35;
 
 export type StatusLokasiWarga = "mati" | "meminta" | "aktif" | "ditolak" | "tidak-tersedia";
 
@@ -24,6 +26,7 @@ export function useLokasiWarga(onLokasiPertama?: (pos: Titik) => void): LokasiWa
   const [akurasiM, setAkurasiM] = useState<number | null>(null);
   const watchIdRef = useRef<number | null>(null);
   const sudahPertamaRef = useRef(false);
+  const posisiTerakhirRef = useRef<Titik | null>(null);
   const callbackRef = useRef(onLokasiPertama);
 
   useEffect(() => {
@@ -39,6 +42,7 @@ export function useLokasiWarga(onLokasiPertama?: (pos: Titik) => void): LokasiWa
 
   const matikan = useCallback(() => {
     bersihkan();
+    posisiTerakhirRef.current = null;
     setPosisi(null);
     setAkurasiM(null);
     setStatus("mati");
@@ -51,34 +55,60 @@ export function useLokasiWarga(onLokasiPertama?: (pos: Titik) => void): LokasiWa
     }
     bersihkan();
     sudahPertamaRef.current = false;
+    posisiTerakhirRef.current = null;
     setStatus("meminta");
-    watchIdRef.current = navigator.geolocation.watchPosition(
-      (pos) => {
-        const titik: Titik = [pos.coords.latitude, pos.coords.longitude];
-        setPosisi(titik);
-        setAkurasiM(Math.round(pos.coords.accuracy));
-        setStatus("aktif");
-        if (!sudahPertamaRef.current) {
-          sudahPertamaRef.current = true;
-          callbackRef.current?.(titik);
-        }
-      },
-      (err) => {
-        bersihkan();
-        setPosisi(null);
-        setAkurasiM(null);
-        if (err.code === 1) {
-          setStatus("ditolak");
-        } else {
+    const mulaiPantau = (akurasiTinggi: boolean) => {
+      bersihkan();
+      watchIdRef.current = navigator.geolocation.watchPosition(
+        (pos) => {
+          const titik: Titik = [pos.coords.latitude, pos.coords.longitude];
+          const sebelumnya = posisiTerakhirRef.current;
+          // Abaikan goyangan GPS mikro (< 35 m) saat diam agar opsi rute dan kamera peta tidak berkedip.
+          if (sebelumnya && jarakHaversineM(sebelumnya, titik) < AMBANG_GESER_GPS_M) {
+            return;
+          }
+          posisiTerakhirRef.current = titik;
+          setPosisi(titik);
+          setAkurasiM(Math.round(pos.coords.accuracy));
+          setStatus("aktif");
+          if (!sudahPertamaRef.current) {
+            sudahPertamaRef.current = true;
+            callbackRef.current?.(titik);
+          }
+        },
+        (err) => {
+          // Jika izin dicabut, langsung hentikan.
+          if (err.code === 1) {
+            bersihkan();
+            posisiTerakhirRef.current = null;
+            setPosisi(null);
+            setAkurasiM(null);
+            setStatus("ditolak");
+            return;
+          }
+          // Jika sudah punya posisi valid, abaikan galat transien (TIMEOUT / POSITION_UNAVAILABLE) agar peta & bar opsi tidak hilang.
+          if (posisiTerakhirRef.current) {
+            return;
+          }
+          // Jika percobaan akurasi tinggi gagal di awal, coba ulang sekali dengan mode standar (Wi-Fi/jaringan).
+          if (akurasiTinggi) {
+            mulaiPantau(false);
+            return;
+          }
+          bersihkan();
+          setPosisi(null);
+          setAkurasiM(null);
           setStatus("tidak-tersedia");
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 15_000,
-        timeout: 15_000,
-      },
-    );
+        },
+        {
+          enableHighAccuracy: akurasiTinggi,
+          maximumAge: 30_000,
+          timeout: 15_000,
+        },
+      );
+    };
+
+    mulaiPantau(true);
   }, [bersihkan]);
 
   useEffect(() => bersihkan, [bersihkan]);

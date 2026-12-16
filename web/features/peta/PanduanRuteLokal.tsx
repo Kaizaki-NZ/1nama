@@ -35,9 +35,9 @@ export function TabOpsiRute({
 }) {
   if (memuat && !opsi.length) {
     return (
-      <p role="status" className="text-[13px] text-muted">
+      <div role="status" className="flex min-h-[54px] items-center rounded-[12px] border border-line bg-panel px-3 py-2 text-[13px] text-muted">
         Menghitung rute TransJakarta, JakLingko, KRL/MRT/LRT, dan jalan raya…
-      </p>
+      </div>
     );
   }
   if (!opsi.length) return null;
@@ -49,6 +49,15 @@ export function TabOpsiRute({
     return jamMin === jamMaks ? `±${jamMin} jam` : `±${jamMin}–${jamMaks} jam`;
   };
 
+  const kelasGrid =
+    opsi.length === 1
+      ? "grid grid-cols-1 gap-1.5"
+      : ringkas || opsi.length === 2
+        ? "grid grid-cols-2 gap-1.5"
+        : opsi.length === 3
+          ? "grid grid-cols-3 gap-1.5"
+          : "grid grid-cols-2 gap-1.5 sm:grid-cols-4";
+
   return (
     <div className="space-y-2">
       {luarJangkauanTransit && (
@@ -58,11 +67,7 @@ export function TabOpsiRute({
             : "Lokasimu di luar jangkauan langsung TransJakarta/KRL Jabodetabek. Menampilkan opsi Motor & Mobil (atau buka Google Maps untuk bus/kereta antarkota)."}
         </p>
       )}
-      <div
-        role="radiogroup"
-        aria-label="Pilihan rute dari lokasimu"
-        className={ringkas || opsi.length <= 2 ? "grid grid-cols-2 gap-1.5" : "grid grid-cols-2 gap-1.5 sm:grid-cols-4"}
-      >
+      <div role="radiogroup" aria-label="Pilihan rute dari lokasimu" className={kelasGrid}>
         {opsi.map((o) => {
           const aktif = o.id === idTerpilih;
           return (

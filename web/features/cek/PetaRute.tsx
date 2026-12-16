@@ -95,7 +95,8 @@ function IsiPetaRute({
     return titikKantor;
   }, [fokus, henti, garis, lokasiWarga, opsiAktif]);
 
-  const kunciKamera = `${henti.map((h) => h.id).join(",")}|${fokus}|${opsiAktif?.id ?? "none"}|${lokasiWarga ? "gps" : "no"}|${sinyalFokus}`;
+  // Kunci kamera hanya berubah saat daftar kantor berubah atau pengguna menekan tombol fokus/tab opsi secara eksplisit.
+  const kunciKamera = `${henti.map((h) => h.id).join(",")}|${fokus}|${lokasiWarga ? "gps" : "no"}|${sinyalFokus}`;
 
   return (
     <MapContainer
@@ -182,7 +183,8 @@ function Kamera({ titik, kunci, fokusTunggal }: { titik: Titik[]; kunci: string;
 
   useEffect(() => {
     if (!titik.length) return;
-    map.invalidateSize();
+    map.stop();
+    map.invalidateSize({ animate: false });
     const tanpaAnim = pertama.current || kurangiGerak();
     if (fokusTunggal && titik.length === 1) {
       if (tanpaAnim) map.setView(titik[0]!, 15, { animate: false });
@@ -197,22 +199,19 @@ function Kamera({ titik, kunci, fokusTunggal }: { titik: Titik[]; kunci: string;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kunci, map]);
 
+  // Saat ukuran kontainer berubah (mis. buka/tutup Peta penuh atau ubah ukuran jendela),
+  // cukup segarkan ukuran kanvas Leaflet tanpa menggeser atau mengembalikan zoom pilihan pengguna.
   useEffect(() => {
-    let digeser = false;
-    const tandai = () => (digeser = true);
-    map.on("dragstart", tandai);
+    let raf = 0;
     const amati = new ResizeObserver(() => {
-      map.invalidateSize();
-      if (!digeser && titik.length > 1) {
-        map.fitBounds(L.latLngBounds(titik), { padding: L.point(44, 44), maxZoom: 15, animate: false });
-      }
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => map.invalidateSize({ animate: false }));
     });
     amati.observe(map.getContainer());
     return () => {
+      cancelAnimationFrame(raf);
       amati.disconnect();
-      map.off("dragstart", tandai);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kunci, map]);
+  }, [map]);
   return null;
 }

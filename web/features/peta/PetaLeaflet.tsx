@@ -139,6 +139,7 @@ function Pengatur({
   useEffect(() => {
     const k = kantor.find((x) => x.id === terpilih);
     if (!k) return;
+    map.stop();
     if (ruteAktif && ruteAktif.segmen.length) {
       const titik = ruteAktif.segmen.flatMap((s) => s.titik);
       if (titik.length >= 2) {

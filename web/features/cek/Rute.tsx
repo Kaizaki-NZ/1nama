@@ -183,12 +183,13 @@ export function Rute() {
   };
 
   return (
-    /* Desktop (lg+): split-screen terkunci setinggi sisa layar — daftar langkah di kiri scroll mandiri, peta di kanan selalu stay! */
-    <div className="lg:flex lg:h-[calc(100dvh-73px-84px)] lg:min-h-[600px] lg:overflow-hidden">
+    /* Desktop (lg+): split-screen terkunci pas setinggi sisa layar (TopBar 73 + LangkahAlur 88 + mt-5 20 = 181 px).
+       Kelas `relative` pada wadah dan kolom gulir menahan elemen `sr-only` (position: absolute) agar tidak bocor ke <html>. */
+    <div className="mt-4 border-t border-line lg:relative lg:mt-5 lg:flex lg:h-[calc(100dvh-181px)] lg:min-h-[460px] lg:overflow-hidden">
       {/* Kolom Kiri: Daftar Langkah (scroll mandiri di desktop) */}
       <div
-        className={`min-w-0 px-4 py-6 sm:px-6 lg:shrink-0 lg:overflow-y-auto lg:px-6 lg:py-6 ${
-          petaPenuh ? "lg:hidden" : "lg:w-[470px] xl:w-[520px]"
+        className={`relative min-w-0 px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-y-auto lg:px-7 lg:py-6 xl:px-8 ${
+          petaPenuh ? "lg:hidden" : "lg:w-[450px] xl:w-[490px]"
         }`}
         data-lenis-prevent
       >
@@ -420,7 +421,7 @@ export function Rute() {
 
       {/* Kolom Kanan (Desktop): Peta Terkunci Penuh Tinggi Layar (selalu stay saat kiri di-scroll) */}
       {lebar && (
-        <aside className="min-w-0 lg:h-full lg:flex-1" aria-label="Peta rute interaktif">
+        <aside className="relative min-w-0 lg:h-full lg:flex-1" aria-label="Peta rute interaktif">
           <PanelRute
             {...panelPetaProps}
             penuh={petaPenuh}
