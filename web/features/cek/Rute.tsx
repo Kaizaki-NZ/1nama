@@ -175,6 +175,8 @@ export function Rute() {
       pilihFokus("semua");
     },
     memuatOpsi: ruteDariWarga.memuat,
+    luarJangkauanTransit: ruteDariWarga.luarJangkauanTransit,
+    jarakJauh: ruteDariWarga.jarakJauh,
     fokus,
     sinyalFokus,
     onFokus: pilihFokus,

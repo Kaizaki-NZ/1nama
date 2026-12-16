@@ -22,12 +22,16 @@ export function TabOpsiRute({
   onPilih,
   memuat = false,
   ringkas = false,
+  luarJangkauanTransit = false,
+  jarakJauh = false,
 }: {
   opsi: OpsiPerjalanan[];
   idTerpilih: IdOpsiRute;
   onPilih: (id: IdOpsiRute) => void;
   memuat?: boolean;
   ringkas?: boolean;
+  luarJangkauanTransit?: boolean;
+  jarakJauh?: boolean;
 }) {
   if (memuat && !opsi.length) {
     return (
@@ -38,34 +42,53 @@ export function TabOpsiRute({
   }
   if (!opsi.length) return null;
 
+  const formatDurasiSingkat = (minM: number, maksM: number) => {
+    if (maksM < 90) return `±${minM}–${maksM} mnt`;
+    const jamMin = Math.round(minM / 60);
+    const jamMaks = Math.max(jamMin, Math.round(maksM / 60));
+    return jamMin === jamMaks ? `±${jamMin} jam` : `±${jamMin}–${jamMaks} jam`;
+  };
+
   return (
-    <div
-      role="radiogroup"
-      aria-label="Pilihan rute dari lokasimu"
-      className={ringkas ? "grid grid-cols-2 gap-1.5" : "grid grid-cols-2 gap-1.5 sm:grid-cols-4"}
-    >
-      {opsi.map((o) => {
-        const aktif = o.id === idTerpilih;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={aktif}
-            onClick={() => onPilih(o.id)}
-            className={`min-h-11 rounded-[12px] border px-2.5 py-2 text-left transition-colors ${
-              aktif
-                ? "border-brand-strong bg-panel shadow-sm ring-1 ring-brand-strong"
-                : "border-line bg-panel-2/70 hover:border-steel hover:bg-panel"
-            }`}
-          >
-            <span className="block truncate text-[12.5px] font-semibold text-text">{o.judul}</span>
-            <span className="mt-0.5 block truncate text-[11.5px] text-muted tabular-nums">
-              ±{o.menitMin}–{o.menitMaks} mnt · {o.id === "tj" || o.id === "rel" ? o.tarifLabel.split(" ")[0] === "Rp" || o.tarifLabel.startsWith("±Rp") ? o.tarifLabel.replace(/\s*\(.*\)/, "") : o.tarifLabel : formatJarak(o.jarakTotalM)}
-            </span>
-          </button>
-        );
-      })}
+    <div className="space-y-2">
+      {luarJangkauanTransit && (
+        <p role="status" className="rounded-[10px] border border-line bg-panel px-3 py-2 text-[12px] leading-[1.45] text-muted">
+          {jarakJauh
+            ? "Lokasimu di luar jangkauan layanan langsung TransJakarta/KRL Jabodetabek. Menampilkan opsi kendaraan (Motor/Mobil) — buka Google Maps untuk kereta antarkota, kapal, atau pesawat."
+            : "Lokasimu di luar jangkauan langsung TransJakarta/KRL Jabodetabek. Menampilkan opsi Motor & Mobil (atau buka Google Maps untuk bus/kereta antarkota)."}
+        </p>
+      )}
+      <div
+        role="radiogroup"
+        aria-label="Pilihan rute dari lokasimu"
+        className={ringkas || opsi.length <= 2 ? "grid grid-cols-2 gap-1.5" : "grid grid-cols-2 gap-1.5 sm:grid-cols-4"}
+      >
+        {opsi.map((o) => {
+          const aktif = o.id === idTerpilih;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={aktif}
+              onClick={() => onPilih(o.id)}
+              className={`min-h-11 rounded-[12px] border px-2.5 py-2 text-left transition-colors ${
+                aktif
+                  ? "border-brand-strong bg-panel shadow-sm ring-1 ring-brand-strong"
+                  : "border-line bg-panel-2/70 hover:border-steel hover:bg-panel"
+              }`}
+            >
+              <span className="block truncate text-[12.5px] font-semibold text-text">{o.judul}</span>
+              <span className="mt-0.5 block truncate text-[11.5px] text-muted tabular-nums">
+                {formatDurasiSingkat(o.menitMin, o.menitMaks)} ·{" "}
+                {o.id === "tj" || o.id === "rel"
+                  ? o.tarifLabel.replace(/\s*\(.*\)/, "")
+                  : formatJarak(o.jarakTotalM)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

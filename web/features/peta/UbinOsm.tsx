@@ -2,26 +2,35 @@
 
 import { useRef, useState } from "react";
 import { TileLayer } from "react-leaflet";
+import { DAFTAR_GAYA_PETA, type GayaPeta } from "./PemilihLayerPeta";
 
 const BATAS_GAGAL = 4;
 
-/*
- * Ubin OpenStreetMap untuk semua peta. Bila ubin gagal dimuat (offline, diblokir, server ubin mati)
- * dan belum ada satu pun yang berhasil, tampilkan pesan pengganti di atas peta (plan/07 §4 uji offline).
- * Isi halaman di luar peta (daftar langkah, daftar kantor) tidak bergantung pada ubin.
+/**
+ * Ubin peta untuk /cek/rute dan /peta dengan dukungan 4 gaya layer (Standar OSM, Bersih CARTO, Gelap CARTO, Satelit Esri).
+ * Bila ubin gagal dimuat (luring / diblokir) tampilkan pesan pengganti yang ramah.
  */
-export function UbinOsm({ pesan }: { pesan: string }) {
+export function UbinOsm({ pesan, gaya = "osm" }: { pesan: string; gaya?: GayaPeta }) {
+  const aktif = DAFTAR_GAYA_PETA.find((g) => g.id === gaya) ?? DAFTAR_GAYA_PETA[0]!;
+  return <LapisanUbin key={aktif.id} aktif={aktif} pesan={pesan} />;
+}
+
+function LapisanUbin({
+  aktif,
+  pesan,
+}: {
+  aktif: (typeof DAFTAR_GAYA_PETA)[number];
+  pesan: string;
+}) {
   const hitung = useRef({ gagal: 0, muat: 0 });
   const [gagal, setGagal] = useState(false);
 
   return (
     <>
       <TileLayer
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">kontributor OpenStreetMap</a>'
-        maxZoom={19}
-        // Situs memasang Referrer-Policy: no-referrer. OSM menolak (403) ubin tanpa Referer,
-        // jadi khusus ubin kirim origin saja. Path tidak ikut, dan nama warga tidak pernah ada di URL.
+        url={aktif.url}
+        attribution={aktif.attribution}
+        maxZoom={aktif.maxZoom}
         referrerPolicy="strict-origin-when-cross-origin"
         eventHandlers={{
           tileload: () => {

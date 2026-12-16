@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { DetailTahapRute, TabOpsiRute } from "@/features/peta/PanduanRuteLokal";
+import { PemilihLayerPeta, type GayaPeta } from "@/features/peta/PemilihLayerPeta";
 import { IkonKantor, NAMA_IKON } from "@/features/peta/ikon-kantor";
 import {
   SUMBER_RUTE,
@@ -58,6 +59,8 @@ export function PanelRute({
   idOpsiTerpilih = "tj",
   onPilihOpsi,
   memuatOpsi = false,
+  luarJangkauanTransit = false,
+  jarakJauh = false,
   fokus = "kantor",
   sinyalFokus = 0,
   onFokus,
@@ -78,6 +81,8 @@ export function PanelRute({
   idOpsiTerpilih?: IdOpsiRute;
   onPilihOpsi?: (id: IdOpsiRute) => void;
   memuatOpsi?: boolean;
+  luarJangkauanTransit?: boolean;
+  jarakJauh?: boolean;
   fokus?: FokusPetaRute;
   sinyalFokus?: number;
   onFokus?: (f: FokusPetaRute) => void;
@@ -87,6 +92,7 @@ export function PanelRute({
 }) {
   const [tampilTransit, setTampilTransit] = useState(true);
   const [kartuTahapBuka, setKartuTahapBuka] = useState(true);
+  const [gayaPeta, setGayaPeta] = useState<GayaPeta>("osm");
   const [moda, setModa] = useState<ModaNavigasi>("transit");
 
   const ruas = useMemo(() => ruteUrut(henti.map((h) => h.id)), [henti]);
@@ -223,7 +229,14 @@ export function PanelRute({
       {/* Strip 4 Opsi Rute dari Lokasiku -> Langkah 1 (hanya tampil saat lokasi aktif) */}
       {lokasiWarga && onPilihOpsi && (
         <div className="shrink-0 border-b border-line bg-panel-2/60 px-3.5 py-2.5">
-          <TabOpsiRute opsi={opsiRute} idTerpilih={idOpsiTerpilih} onPilih={onPilihOpsi} memuat={memuatOpsi} />
+          <TabOpsiRute
+            opsi={opsiRute}
+            idTerpilih={idOpsiTerpilih}
+            onPilih={onPilihOpsi}
+            memuat={memuatOpsi}
+            luarJangkauanTransit={luarJangkauanTransit}
+            jarakJauh={jarakJauh}
+          />
           {perbandinganMpp && (
             <p className="mt-2 text-[12px] text-muted">
               Perbandingan jarak: Rute Biasa{" "}
@@ -262,7 +275,11 @@ export function PanelRute({
           opsiAktif={lokasiWarga ? opsiTerpilih : null}
           fokus={fokus}
           sinyalFokus={sinyalFokus}
+          gayaPeta={gayaPeta}
         />
+
+        {/* Pemilih Layer Tile Peta di Pojok Kiri Bawah */}
+        <PemilihLayerPeta gaya={gayaPeta} onUbah={setGayaPeta} className="absolute bottom-7 left-3" />
 
         {/* Kartu Panduan Tahap Mengambang (bisa dilipat agar peta selalu lega) */}
         {lokasiWarga && opsiTerpilih && (

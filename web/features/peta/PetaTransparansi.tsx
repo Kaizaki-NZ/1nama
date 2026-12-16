@@ -17,6 +17,7 @@ import { useMeta } from "@/stores/use-meta";
 import { FILTER_JENIS, JENIS_SINGKAT, gabungKantorPeta, labelKota, urutkanTerbaik, type FilterJenis, type KantorPeta } from "./data";
 import { IkonKantor, NAMA_IKON, TetesanContoh } from "./ikon-kantor";
 import { KartuKantor } from "./KartuKantor";
+import { PemilihLayerPeta, type GayaPeta } from "./PemilihLayerPeta";
 import { PetaPratinjau } from "./PetaPratinjau";
 import { useIndeksKantor } from "./useIndeksKantor";
 
@@ -55,6 +56,7 @@ export function PetaTransparansi() {
   const [lapor, setLapor] = useState<string | null>(null);
   const [versi, setVersi] = useState(0);
   const [urutDaftar, setUrutDaftar] = useState<"terbaik" | "terdekat">("terbaik");
+  const [gayaPeta, setGayaPeta] = useState<GayaPeta>("osm");
 
   // Indeks dimuat setelah hidrasi dan dimuat ulang (`versi`) setelah laporan terkirim.
   const muat = useIndeksKantor(ready, versi);
@@ -177,8 +179,23 @@ export function PetaTransparansi() {
                 lokasiWarga={lokasi.posisi}
                 transit={kantorTerpilih?.transit ?? []}
                 ruteAktif={lokasi.posisi && kantorTerpilih ? ruteKeTerpilih.terpilih : null}
+                gayaPeta={gayaPeta}
               />
             </div>
+
+            {/* Pemilih Layer Tile Peta (Standar, Bersih, Gelap, Satelit) */}
+            <PemilihLayerPeta
+              gaya={gayaPeta}
+              onUbah={setGayaPeta}
+              className="absolute bottom-4 left-[320px] hidden lg:block xl:left-[360px]"
+            />
+            {!desktop && !kantorTerpilih && (
+              <PemilihLayerPeta
+                gaya={gayaPeta}
+                onUbah={setGayaPeta}
+                className="absolute top-[110px] right-3"
+              />
+            )}
 
             {desktop ? (
               <>

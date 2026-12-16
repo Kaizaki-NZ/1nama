@@ -43,6 +43,21 @@ describe("rute-transit (graf GTFS TransJakarta + JakLingko + KRL/MRT/LRT Jabodet
     expect(tj!.tarifLabel).toContain("3.500");
   });
 
+  it("menemukan rute TransJakarta dan KRL dari Bogor, Depok, Bekasi, dan Cikarang ke Jakarta Timur", () => {
+    const dukcapilJaktim: [number, number] = [-6.24785, 106.91744];
+    const kotaPenyangga: Array<[string, [number, number]]> = [
+      ["Kota Bogor", [-6.595, 106.795]],
+      ["Depok (Margonda)", [-6.375, 106.832]],
+      ["Bekasi Kota", [-6.238, 106.995]],
+      ["Cikarang", [-6.256, 107.145]],
+    ];
+    for (const [nama, titik] of kotaPenyangga) {
+      const opsi = cariOpsiTransit(grafNyata, titik, dukcapilJaktim, "Sudin Dukcapil Jakarta Timur");
+      expect(opsi.some((o) => o.id === "tj"), `${nama} punya opsi TJ`).toBe(true);
+      expect(opsi.some((o) => o.id === "rel"), `${nama} punya opsi KRL`).toBe(true);
+    }
+  });
+
   it("mengembalikan daftar kosong secara aman bila lokasi jauh di luar Jabodetabek", () => {
     const luarJangkauan: [number, number] = [-7.2575, 112.7521]; // Surabaya
     const dukcapilJaktim: [number, number] = [-6.24785, 106.91744];

@@ -133,6 +133,8 @@ export function KartuKantor({
             idTerpilih={ruteLokal.idTerpilih}
             onPilih={ruteLokal.pilih}
             memuat={ruteLokal.memuat}
+            luarJangkauanTransit={ruteLokal.luarJangkauanTransit}
+            jarakJauh={ruteLokal.jarakJauh}
             ringkas
           />
           {ruteLokal.terpilih && (

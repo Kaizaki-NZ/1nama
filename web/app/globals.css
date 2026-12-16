@@ -498,9 +498,11 @@ html.lenis body {
   outline-offset: 2px;
   border-radius: 9999px;
 }
-/* Ubin OSM diredam agar selaras dengan palet; di tema gelap dibalik. */
+/* Ubin OSM diredam agar selaras dengan palet; di tema gelap dibalik. Gaya selain OSM memakai warna aslinya. */
 .peta-ubin .leaflet-tile-pane { filter: saturate(0.45) brightness(1.04); }
 [data-tema="gelap"] .peta-ubin .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.8) contrast(0.92); }
+.peta-ubin-asli .leaflet-tile-pane,
+[data-tema="gelap"] .peta-ubin-asli .leaflet-tile-pane { filter: none; }
 .leaflet-control-attribution {
   background: color-mix(in oklab, var(--c-panel) 85%, transparent) !important;
   color: var(--c-muted) !important;

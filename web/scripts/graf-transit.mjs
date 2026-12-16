@@ -15,8 +15,8 @@ import { inflateRawSync } from "node:zlib";
 const GTFS_URL = "https://gtfs.transjakarta.co.id/files/file_gtfs.zip";
 const KELUARAN = new URL("../public/data/graf-transit.json", import.meta.url);
 
-// Cakupan Jabodetabek (DKI Jakarta, Tangerang, Tangsel, Depok, Bekasi, Bogor Utara).
-const BBOX = { minLat: -6.62, maxLat: -6.05, minLng: 106.52, maxLng: 107.12 };
+// Cakupan Jabodetabek penuh (DKI Jakarta, Kota/Kab. Bogor, Depok, Kota/Kab. Bekasi–Cikarang, Tangerang, Tangsel).
+const BBOX = { minLat: -6.70, maxLat: -6.00, minLng: 106.45, maxLng: 107.22 };
 
 // Kode moda ringkas untuk ukuran berkas JSON minimal:
 // 0 = tj (TransJakarta & Transjabodetabek), 1 = jak (JakLingko Mikrotrans), 2 = krl, 3 = mrt, 4 = lrt
@@ -44,9 +44,11 @@ const JALUR_REL = [
   },
   {
     kode: "KRL Rangkasbitung",
-    nama: "KRL Serpong / Tangsel – Tanah Abang",
+    nama: "KRL Parung Panjang / Serpong / Tangsel – Tanah Abang",
     moda: MODA.krl,
     stasiun: [
+      ["Stasiun Parung Panjang", -6.3446, 106.5692],
+      ["Stasiun Cicayur", -6.3314, 106.6227],
       ["Stasiun Cisauk", -6.3256, 106.6410],
       ["Stasiun Serpong", -6.3204, 106.6649],
       ["Stasiun Rawa Buntu", -6.3145, 106.6763],
@@ -60,9 +62,13 @@ const JALUR_REL = [
   },
   {
     kode: "KRL Bogor",
-    nama: "KRL Depok / Bogor – Jakarta Kota",
+    nama: "KRL Bogor / Depok – Jakarta Kota",
     moda: MODA.krl,
     stasiun: [
+      ["Stasiun Bogor", -6.5955, 106.7905],
+      ["Stasiun Cilebut", -6.5306, 106.8007],
+      ["Stasiun Bojong Gede", -6.4932, 106.7949],
+      ["Stasiun Citayam", -6.4488, 106.8024],
       ["Stasiun Depok", -6.4049, 106.8174],
       ["Stasiun Depok Baru", -6.3914, 106.8216],
       ["Stasiun Pondok Cina", -6.3690, 106.8323],
@@ -86,10 +92,25 @@ const JALUR_REL = [
     ],
   },
   {
-    kode: "KRL Cikarang (Manggarai)",
-    nama: "KRL Bekasi / Cikarang – Manggarai – Tanah Abang – Duri",
+    kode: "KRL Nambo / Cibinong",
+    nama: "KRL Nambo – Cibinong – Citayam – Depok",
     moda: MODA.krl,
     stasiun: [
+      ["Stasiun Nambo", -6.4622, 106.9242],
+      ["Stasiun Cibinong", -6.4647, 106.8548],
+      ["Stasiun Citayam", -6.4488, 106.8024],
+      ["Stasiun Depok", -6.4049, 106.8174],
+    ],
+  },
+  {
+    kode: "KRL Cikarang (Manggarai)",
+    nama: "KRL Cikarang / Bekasi – Manggarai – Tanah Abang – Duri",
+    moda: MODA.krl,
+    stasiun: [
+      ["Stasiun Cikarang", -6.2554, 107.1453],
+      ["Stasiun Metland Telagamurni", -6.2547, 107.1128],
+      ["Stasiun Cibitung", -6.2617, 107.0837],
+      ["Stasiun Tambun", -6.2615, 107.0566],
       ["Stasiun Bekasi Timur", -6.2406, 107.0191],
       ["Stasiun Bekasi", -6.2362, 106.9994],
       ["Stasiun Kranji", -6.2244, 106.9793],

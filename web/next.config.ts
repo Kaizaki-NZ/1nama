@@ -30,7 +30,7 @@ const csp = [
   // 'wasm-unsafe-eval' hanya mengizinkan kompilasi WebAssembly (inti OCR Pindai di /ocr/), bukan eval JavaScript.
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} ${TURNSTILE}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data: https://tile.openstreetmap.org",
+  "img-src 'self' blob: data: https://tile.openstreetmap.org https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://server.arcgisonline.com",
   "font-src 'self'",
   `frame-src ${TURNSTILE}`,
   `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""} ${TURNSTILE} ${OSRM}`,

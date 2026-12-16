@@ -12,6 +12,7 @@ import { JENIS_SINGKAT, STATUS_LABEL, type KantorPeta } from "./data";
 import { htmlPinKantor } from "./ikon-kantor";
 import { LapisLokasiTransit } from "./LapisLokasiTransit";
 import { LapisRuteMultiModa } from "./LapisRuteMultiModa";
+import type { GayaPeta } from "./PemilihLayerPeta";
 import { UbinOsm } from "./UbinOsm";
 import { usePetaTerpasang } from "./usePetaTerpasang";
 
@@ -53,6 +54,7 @@ export default function PetaLeaflet({
   lokasiWarga = null,
   transit = [],
   ruteAktif = null,
+  gayaPeta = "osm",
 }: {
   kantor: KantorPeta[];
   terpilih: string | null;
@@ -62,6 +64,7 @@ export default function PetaLeaflet({
   lokasiWarga?: Titik | null;
   transit?: TitikTransit[];
   ruteAktif?: OpsiPerjalanan | null;
+  gayaPeta?: GayaPeta;
 }) {
   const geser = useMemo(() => geserPinBerdekatan(kantor), [kantor]);
   // Lepas peta saat halaman disembunyikan Next.js, pasang baru saat tampil lagi (usePetaTerpasang).
@@ -70,13 +73,13 @@ export default function PetaLeaflet({
     <MapContainer
       center={PUSAT_JAKARTA}
       zoom={12}
-      minZoom={10}
+      minZoom={5}
       maxZoom={18}
       zoomControl={false}
-      className="peta-ubin size-full"
+      className={`peta-ubin size-full${gayaPeta !== "osm" ? " peta-ubin-asli" : ""}`}
       attributionControl
     >
-      <UbinOsm pesan="Buka tampilan Daftar untuk melihat semua kantor dan indeksnya." />
+      <UbinOsm pesan="Buka tampilan Daftar untuk melihat semua kantor dan indeksnya." gaya={gayaPeta} />
       <Pengatur kantor={kantor} terpilih={terpilih} ruang={ruang} ruteAktif={ruteAktif} />
       <LapisRuteMultiModa opsi={ruteAktif} />
       {kantor.map((k, i) => (

@@ -7,6 +7,7 @@ import { MapContainer, Marker, Polyline, useMap } from "react-leaflet";
 import { htmlPinKantor } from "@/features/peta/ikon-kantor";
 import { LapisLokasiTransit } from "@/features/peta/LapisLokasiTransit";
 import { LapisRuteMultiModa } from "@/features/peta/LapisRuteMultiModa";
+import type { GayaPeta } from "@/features/peta/PemilihLayerPeta";
 import { UbinOsm } from "@/features/peta/UbinOsm";
 import { usePetaTerpasang } from "@/features/peta/usePetaTerpasang";
 import type { TitikTransit } from "@/lib/data/kantor";
@@ -38,6 +39,7 @@ export default function PetaRute(props: {
   opsiAktif?: OpsiPerjalanan | null;
   fokus?: FokusPetaRute;
   sinyalFokus?: number;
+  gayaPeta?: GayaPeta;
 }) {
   if (!usePetaTerpasang()) return <div className="size-full bg-panel-2" aria-hidden="true" />;
   return <IsiPetaRute {...props} />;
@@ -52,6 +54,7 @@ function IsiPetaRute({
   opsiAktif = null,
   fokus = "kantor",
   sinyalFokus = 0,
+  gayaPeta = "osm",
 }: {
   henti: Henti[];
   aktif: number | null;
@@ -61,6 +64,7 @@ function IsiPetaRute({
   opsiAktif?: OpsiPerjalanan | null;
   fokus?: FokusPetaRute;
   sinyalFokus?: number;
+  gayaPeta?: GayaPeta;
 }) {
   const ruas = useMemo(() => ruteUrut(henti.map((h) => h.id)), [henti]);
   const lokasi = useMemo(() => new Map(henti.map((h) => [h.id, h.lokasi])), [henti]);
@@ -94,8 +98,15 @@ function IsiPetaRute({
   const kunciKamera = `${henti.map((h) => h.id).join(",")}|${fokus}|${opsiAktif?.id ?? "none"}|${lokasiWarga ? "gps" : "no"}|${sinyalFokus}`;
 
   return (
-    <MapContainer center={henti[0]?.lokasi ?? [-6.2, 106.845]} zoom={13} minZoom={10} maxZoom={18} className="peta-ubin size-full" attributionControl>
-      <UbinOsm pesan="Daftar langkah dan alamat kantor tetap bisa dipakai." />
+    <MapContainer
+      center={henti[0]?.lokasi ?? [-6.2, 106.845]}
+      zoom={13}
+      minZoom={5}
+      maxZoom={18}
+      className={`peta-ubin size-full${gayaPeta !== "osm" ? " peta-ubin-asli" : ""}`}
+      attributionControl
+    >
+      <UbinOsm pesan="Daftar langkah dan alamat kantor tetap bisa dipakai." gaya={gayaPeta} />
       <Kamera titik={titikKamera} kunci={kunciKamera} fokusTunggal={typeof fokus === "number"} />
       {/* Jika rute multi-moda/jalan raya sudah siap, tampilkan garis multi-segmen; jika belum, tampilkan garis lurus cadangan. */}
       {lokasiWarga && opsiAktif ? (

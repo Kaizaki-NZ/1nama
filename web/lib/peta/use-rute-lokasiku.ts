@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Titik } from "./rute";
+import { jarakHaversineM, type Titik } from "./rute";
 import { ambilRuteJalan } from "./rute-jalan";
 import { cariOpsiTransit, type GrafTransit, type IdOpsiRute, type OpsiPerjalanan } from "./rute-transit";
 
@@ -23,6 +23,10 @@ export interface HasilRuteLokasiku {
   terpilih: OpsiPerjalanan | null;
   idTerpilih: IdOpsiRute;
   pilih: (id: IdOpsiRute) => void;
+  /** True bila lokasi warga berada di luar jangkauan layanan langsung TransJakarta/KRL Jabodetabek. */
+  luarJangkauanTransit: boolean;
+  /** True bila jarak lurus > 250 km (antarkota jauh / luar pulau). */
+  jarakJauh: boolean;
 }
 
 /**
@@ -79,6 +83,8 @@ export function useRuteLokasiku(
 
   const opsi = useMemo(() => [...opsiTransit, ...ruteJalan], [opsiTransit, ruteJalan]);
   const memuat = Boolean(kunciKoord) && (!grafState.selesai || (opsi.length === 0 && jalanState?.kunci !== kunciKoord));
+  const luarJangkauanTransit = Boolean(kunciKoord) && grafState.selesai && opsiTransit.length === 0;
+  const jarakJauh = Boolean(asal && tujuan && jarakHaversineM(asal, tujuan) > 250_000);
 
   const terpilih = useMemo(() => {
     if (!opsi.length) return null;
@@ -91,5 +97,7 @@ export function useRuteLokasiku(
     terpilih,
     idTerpilih: terpilih?.id ?? idTerpilih,
     pilih: setIdTerpilih,
+    luarJangkauanTransit,
+    jarakJauh,
   };
 }

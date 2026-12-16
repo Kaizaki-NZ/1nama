@@ -23,26 +23,33 @@ function estimasiFallback(id: "motor" | "mobil", asal: Titik, tujuan: Titik, nam
   const lurusM = jarakHaversineM(asal, tujuan);
   const jarakJalanM = Math.round(lurusM * 1.32);
   const km = jarakJalanM / 1000;
-  // Kecepatan rata-rata macet Jakarta: motor ~20-28 km/jam, mobil ~16-24 km/jam.
-  const minMnt = bulatkan5((km / (id === "motor" ? 28 : 24)) * 60);
-  const maksMnt = Math.max(minMnt + 5, bulatkan5((km / (id === "motor" ? 19 : 15)) * 60));
+  const antarPulau = lurusM > 600_000;
+  // Kecepatan rata-rata: dalam kota macet vs antarkota (jarak > 80 km).
+  const kecMotor = km > 80 ? 52 : 24;
+  const kecMobil = km > 80 ? 65 : 20;
+  const minMnt = bulatkan5((km / (id === "motor" ? kecMotor * 1.15 : kecMobil * 1.15)) * 60);
+  const maksMnt = Math.max(minMnt + 5, bulatkan5((km / (id === "motor" ? kecMotor * 0.85 : kecMobil * 0.85)) * 60));
   const judul = id === "motor" ? "Motor" : "Mobil";
 
   return {
     id,
     judul,
-    subJudul: `±${(jarakJalanM / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} km (perkiraan)`,
-    ringkas: `Estimasi perjalanan menuju ${namaTujuan} (router jalan sedang tidak terjangkau).`,
+    subJudul: antarPulau
+      ? `±${Math.round(km).toLocaleString("id-ID")} km (jarak jauh)`
+      : `±${km.toLocaleString("id-ID", { maximumFractionDigits: 1 })} km (perkiraan)`,
+    ringkas: antarPulau
+      ? `Lokasimu sangat jauh (±${Math.round(lurusM / 1000).toLocaleString("id-ID")} km) dari ${namaTujuan}. Gunakan Google Maps untuk opsi kereta antarkota, kapal, atau pesawat.`
+      : `Estimasi perjalanan menuju ${namaTujuan} (router jalan sedang tidak terjangkau).`,
     menitMin: minMnt,
     menitMaks: maksMnt,
     jarakTotalM: jarakJalanM,
-    tarifLabel: id === "motor" ? "Non-tol" : "Jalan raya",
+    tarifLabel: antarPulau ? "Jarak jauh" : id === "motor" ? "Non-tol" : "Jalan raya",
     jumlahTransit: 0,
     segmen: [
       {
         jenis: "jalan",
         kode: judul,
-        label: `Perkiraan jalur ${judul.toLowerCase()}`,
+        label: antarPulau ? "Garis jarak menuju Jakarta" : `Perkiraan jalur ${judul.toLowerCase()}`,
         dariNama: "Lokasiku",
         keNama: namaTujuan,
         jarakM: jarakJalanM,
