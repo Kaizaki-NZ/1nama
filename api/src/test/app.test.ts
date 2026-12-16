@@ -491,7 +491,7 @@ describe("Satu Nama API integration", () => {
     expect(statJson.data.ringkasan.totalLaporan).toBeGreaterThan(0);
     expect(statJson.data.perKota).toHaveLength(5);
     expect(statJson.data.perJenis).toHaveLength(5);
-    expect(statJson.data.trenBulanan.length).toBeGreaterThan(0);
+    expect(statJson.data.trenBulanan.map((t) => t.bulan)).toEqual(["2026-09", "2026-10", "2026-11", "2026-12"]);
 
     const expJsonRes = await app.request("/v1/ekspor?format=json");
     expect(expJsonRes.status).toBe(200);

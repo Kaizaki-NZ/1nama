@@ -766,7 +766,9 @@ export const SEED_BERKAS: SeedBerkasButir[] = [
   },
 ];
 
-type RawReport = [lamaHari: number, pungli?: 1];
+type RawReport = [lamaHari: number, pungli?: 1, kisaran?: SeedLaporanSimulasi["kisaranRp"]];
+
+const BULAN_SIMULASI = ["2026-09", "2026-10", "2026-11", "2026-12"] as const;
 
 const RAW_REPORTS: Record<
   string,
@@ -780,14 +782,14 @@ const RAW_REPORTS: Record<
     layanan: "ktp",
     slaMax: 3,
     rows: [
-      [3], [4], [5], [3], [4], [6], [3], [4], [5, 1], [4], [3], [4],
-      [5], [3], [4], [4], [6, 1], [3], [4], [5], [3], [4], [3], [4],
+      [3], [4], [5, 1, "50-150rb"], [3], [4], [6], [3], [4], [6, 1, "150-500rb"], [4], [3], [4],
+      [5], [3], [4], [4], [5], [3], [4], [5], [3], [4], [3], [4],
     ],
   },
   "jakarta-timur-sekolah": {
     layanan: "ijazah",
     slaMax: 7,
-    rows: [[5], [7], [6], [9, 1], [5], [6], [8]],
+    rows: [[5], [9, 1, "lt50rb"], [7], [6], [5], [6], [8]],
   },
   "jakarta-timur-pn": {
     layanan: "penetapan-nama",
@@ -802,7 +804,7 @@ const RAW_REPORTS: Record<
   "jakarta-selatan-dukcapil": {
     layanan: "ktp",
     slaMax: 3,
-    rows: [[2], [3], [3], [4], [2], [3], [5, 1], [3], [2], [3], [3], [4]],
+    rows: [[2], [3], [3], [4], [2], [3], [5, 1, "50-150rb"], [3], [2], [3], [3], [4]],
   },
   "jakarta-selatan-sekolah": {
     layanan: "ijazah",
@@ -828,19 +830,20 @@ const RAW_REPORTS: Record<
 
 export const SEED_LAPORAN_SIMULASI: SeedLaporanSimulasi[] = Object.entries(RAW_REPORTS).flatMap(
   ([kantorId, { layanan, slaMax, rows }]) =>
-    rows.map(([lamaHari, pungli]) => {
+    rows.map(([lamaHari, pungli, kisaran], idx) => {
       const kategori: SeedLaporanSimulasi["kategori"] = pungli
         ? "pungli"
         : slaMax !== null && lamaHari > slaMax
           ? "lambat"
           : "baik";
+      const bulan = BULAN_SIMULASI[Math.floor((idx * BULAN_SIMULASI.length) / rows.length)] ?? "2026-11";
       return {
         kantorId,
         kategori,
         layanan,
-        bulan: "2026-11",
+        bulan,
         lamaHari,
-        kisaranRp: pungli ? "50-150rb" : null,
+        kisaranRp: pungli ? (kisaran ?? "50-150rb") : null,
       };
     }),
 );
