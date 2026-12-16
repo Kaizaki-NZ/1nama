@@ -4,7 +4,7 @@
  * Bila jaringan dibatasi atau luring, otomatis jatuh kembali ke estimasi jarak lokal tanpa mematahkan antarmuka.
  */
 import { dekodePolyline, jarakHaversineM, type Titik } from "./rute";
-import type { OpsiPerjalanan } from "./rute-transit";
+import type { OpsiPerjalanan, SegmenRute } from "./rute-transit";
 
 interface OsrmRoute {
   distance: number;
@@ -121,7 +121,7 @@ export async function ambilRuteJalan(
   ];
 
   try {
-    const url = `https://router.project-osrm.org/route/v1/driving/${asal[1]},${asal[0]};${tujuan[1]},${tujuan[0]}?overview=simplified&geometries=polyline&alternatives=true`;
+    const url = `https://router.project-osrm.org/route/v1/driving/${asal[1]},${asal[0]};${tujuan[1]},${tujuan[0]}?overview=full&geometries=polyline&alternatives=true`;
     const timeout = AbortSignal.timeout(5000);
     const gabunganSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
     const res = await fetch(url, { credentials: "omit", signal: gabunganSignal });
@@ -144,4 +144,128 @@ export async function ambilRuteJalan(
   } catch {
     return fallback;
   }
+}
+
+const cacheSegmenHalus = new Map<string, Titik[]>();
+
+/**
+ * Mencuplik titik pemberhentian secara merata dengan jarak minimum antar-titik
+ * agar permintaan ke OSRM tetap ringkas dan tidak memicu putar balik mikro akibat halte berhimpitan.
+ */
+export function cuplikTitikJalan(titik: readonly Titik[], maks = 10, jarakMinM = 150): Titik[] {
+  if (titik.length <= 2) return [...titik];
+
+  const awal = titik[0]!;
+  const akhir = titik[titik.length - 1]!;
+  const tersaring: Titik[] = [awal];
+
+  for (let i = 1; i < titik.length - 1; i++) {
+    const kandidat = titik[i]!;
+    const prev = tersaring[tersaring.length - 1]!;
+    if (jarakHaversineM(prev, kandidat) >= jarakMinM && jarakHaversineM(kandidat, akhir) >= jarakMinM) {
+      tersaring.push(kandidat);
+    }
+  }
+  tersaring.push(akhir);
+
+  if (tersaring.length <= maks) return tersaring;
+
+  const hasil: Titik[] = [awal];
+  const slot = maks - 2;
+  for (let i = 1; i <= slot; i++) {
+    const idx = Math.round((i * (tersaring.length - 1)) / (maks - 1));
+    const kandidat = tersaring[idx]!;
+    if (kandidat !== hasil[hasil.length - 1]) hasil.push(kandidat);
+  }
+  hasil.push(akhir);
+  return hasil;
+}
+
+function panjangGarisM(titik: readonly Titik[]): number {
+  let total = 0;
+  for (let i = 1; i < titik.length; i++) {
+    total += jarakHaversineM(titik[i - 1]!, titik[i]!);
+  }
+  return total;
+}
+
+function gabungUjung(asli: readonly Titik[], osrm: readonly Titik[]): Titik[] {
+  if (!osrm.length) return [...asli];
+  const hasil = [...osrm];
+  const awal = asli[0]!;
+  const akhir = asli[asli.length - 1]!;
+  if (jarakHaversineM(awal, hasil[0]!) > 15) hasil.unshift(awal);
+  if (jarakHaversineM(akhir, hasil[hasil.length - 1]!) > 15) hasil.push(akhir);
+  return hasil;
+}
+
+async function ambilGeometriOsrm(
+  waypoints: readonly Titik[],
+  signal?: AbortSignal,
+): Promise<{ titik: Titik[]; distance: number } | null> {
+  if (waypoints.length < 2) return null;
+  try {
+    const coords = waypoints.map((p) => `${p[1].toFixed(5)},${p[0].toFixed(5)}`).join(";");
+    const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=polyline`;
+    const timeout = AbortSignal.timeout(4500);
+    const gabunganSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    const res = await fetch(url, { credentials: "omit", signal: gabunganSignal });
+    if (!res.ok) return null;
+
+    const json = (await res.json()) as OsrmResponse;
+    const rute = json.routes?.find((r) => r.geometry && Number.isFinite(r.distance));
+    if (!rute) return null;
+
+    const titik = dekodePolyline(rute.geometry);
+    return titik.length >= 2 ? { titik, distance: rute.distance } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function haluskanSatuSegmen(segmen: SegmenRute, signal?: AbortSignal): Promise<SegmenRute> {
+  if (segmen.titik.length < 2) return segmen;
+  // Rel kereta berjalan di jalurnya sendiri; jalan kaki pendek (< 90 m) cukup garis putus langsung.
+  if (segmen.jenis === "krl" || segmen.jenis === "mrt" || segmen.jenis === "lrt") return segmen;
+  if (segmen.jenis === "jalan" && segmen.jarakM < 90) return segmen;
+
+  const awal = segmen.titik[0]!;
+  const akhir = segmen.titik[segmen.titik.length - 1]!;
+  const waypoints = segmen.jenis === "jalan" ? [awal, akhir] : cuplikTitikJalan(segmen.titik, 10, 150);
+  const kunci = `${segmen.jenis}|${waypoints.map((p) => `${p[0].toFixed(4)},${p[1].toFixed(4)}`).join(";")}`;
+
+  const tersimpan = cacheSegmenHalus.get(kunci);
+  if (tersimpan) return { ...segmen, titik: tersimpan };
+
+  const jarakAsliM = Math.max(segmen.jarakM, panjangGarisM(segmen.titik));
+  const batasJarakM =
+    segmen.jenis === "jalan"
+      ? Math.max(jarakAsliM * 2.2, jarakAsliM + 450)
+      : Math.max(jarakAsliM * 2.4, jarakAsliM + 1500);
+
+  let kandidat = await ambilGeometriOsrm(waypoints, signal);
+  // Jika satu halte di jalur berlawanan memicu putar balik panjang, coba jalur 2 titik ujung-ke-ujung.
+  if (segmen.jenis !== "jalan" && waypoints.length > 2 && (!kandidat || kandidat.distance > batasJarakM)) {
+    kandidat = await ambilGeometriOsrm([awal, akhir], signal);
+  }
+
+  if (!kandidat || kandidat.distance > batasJarakM) return segmen;
+
+  const titikHalus = gabungUjung(segmen.titik, kandidat.titik);
+  if (cacheSegmenHalus.size > 200) cacheSegmenHalus.clear();
+  cacheSegmenHalus.set(kunci, titikHalus);
+  return { ...segmen, titik: titikHalus };
+}
+
+/**
+ * Menghaluskan segmen bus (TransJakarta/JakLingko) dan akses jalan kaki pada opsi transit lokal
+ * agar garis rute mengikuti lekukan jalan raya sebenarnya via OSRM, bukan garis lurus antarhalte.
+ */
+export async function haluskanSegmenTransit(
+  opsi: OpsiPerjalanan,
+  signal?: AbortSignal,
+): Promise<OpsiPerjalanan> {
+  if (opsi.sumber !== "graf-lokal" || !opsi.segmen.length) return opsi;
+  const segmen = await Promise.all(opsi.segmen.map((s) => haluskanSatuSegmen(s, signal)));
+  return { ...opsi, segmen };
 }

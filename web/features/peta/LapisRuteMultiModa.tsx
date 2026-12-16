@@ -1,7 +1,7 @@
 "use client";
 
 import L from "leaflet";
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { Marker, Polyline, Tooltip } from "react-leaflet";
 import { formatJarak } from "@/lib/peta/rute";
 import type { JenisModaSegmen, OpsiPerjalanan, TitikHubRute } from "@/lib/peta/rute-transit";
@@ -31,20 +31,27 @@ export function LapisRuteMultiModa({ opsi }: { opsi: OpsiPerjalanan | null }) {
   return (
     <>
       {opsi.segmen.map((s, idx) => (
-        <span key={`seg-${opsi.id}-${idx}`}>
-          {s.jenis !== "jalan" && (
-            <Polyline
-              positions={s.titik}
-              pathOptions={{ className: "garis-alas", weight: 9, lineCap: "round", interactive: false }}
-            />
-          )}
+        <Fragment key={`seg-${opsi.id}-${idx}-${s.jenis}`}>
           <Polyline
             positions={s.titik}
+            className="garis-alas"
+            interactive={false}
             pathOptions={{
-              className: KELAS_GARIS[s.jenis],
+              weight: s.jenis === "jalan" ? 6.5 : 9,
+              dashArray: s.jenis === "jalan" ? "5 7" : undefined,
+              opacity: s.jenis === "jalan" ? 0.85 : 1,
+              lineCap: "round",
+              lineJoin: "round",
+            }}
+          />
+          <Polyline
+            positions={s.titik}
+            className={KELAS_GARIS[s.jenis]}
+            pathOptions={{
               weight: s.jenis === "jalan" ? 3.5 : 5,
               dashArray: s.jenis === "jalan" ? "5 7" : undefined,
               lineCap: "round",
+              lineJoin: "round",
             }}
           >
             <Tooltip sticky>
@@ -54,7 +61,7 @@ export function LapisRuteMultiModa({ opsi }: { opsi: OpsiPerjalanan | null }) {
               </span>
             </Tooltip>
           </Polyline>
-        </span>
+        </Fragment>
       ))}
       {opsi.hubs.map((hub, idx) => (
         <PinHub key={`hub-${opsi.id}-${idx}-${hub.nama}`} hub={hub} />

@@ -279,7 +279,7 @@ export function PanelRute({
         />
 
         {/* Pemilih Layer Tile Peta di Pojok Kiri Bawah */}
-        <PemilihLayerPeta gaya={gayaPeta} onUbah={setGayaPeta} className="absolute bottom-7 left-3" />
+        <PemilihLayerPeta gaya={gayaPeta} onUbah={setGayaPeta} arahMenu="atas" rataMenu="kiri" className="absolute bottom-7 left-3" />
 
         {/* Kartu Panduan Tahap Mengambang (bisa dilipat agar peta selalu lega) */}
         {lokasiWarga && opsiTerpilih && (

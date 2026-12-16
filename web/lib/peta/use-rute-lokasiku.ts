@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { jarakHaversineM, type Titik } from "./rute";
-import { ambilRuteJalan } from "./rute-jalan";
+import { ambilRuteJalan, haluskanSegmenTransit } from "./rute-jalan";
 import { cariOpsiTransit, type GrafTransit, type IdOpsiRute, type OpsiPerjalanan } from "./rute-transit";
 
 let cacheGraf: Promise<GrafTransit | null> | null = null;
@@ -41,6 +41,7 @@ export function useRuteLokasiku(
   const [idTerpilih, setIdTerpilih] = useState<IdOpsiRute>("tj");
   const [grafState, setGrafState] = useState<{ selesai: boolean; data: GrafTransit | null }>({ selesai: false, data: null });
   const [jalanState, setJalanState] = useState<{ kunci: string; opsi: OpsiPerjalanan[] } | null>(null);
+  const [halusState, setHalusState] = useState<{ kunci: string; opsi: OpsiPerjalanan } | null>(null);
 
   const kunciKoord = asal && tujuan ? `${asal[0].toFixed(4)},${asal[1].toFixed(4)}>${tujuan[0].toFixed(4)},${tujuan[1].toFixed(4)}` : null;
 
@@ -86,10 +87,29 @@ export function useRuteLokasiku(
   const luarJangkauanTransit = Boolean(kunciKoord) && grafState.selesai && opsiTransit.length === 0;
   const jarakJauh = Boolean(asal && tujuan && jarakHaversineM(asal, tujuan) > 250_000);
 
-  const terpilih = useMemo(() => {
+  const terpilihDasar = useMemo(() => {
     if (!opsi.length) return null;
     return opsi.find((o) => o.id === idTerpilih) ?? opsi[0]!;
   }, [opsi, idTerpilih]);
+
+  const kunciHalus =
+    kunciKoord && terpilihDasar?.sumber === "graf-lokal"
+      ? `${kunciKoord}|${terpilihDasar.id}|${terpilihDasar.subJudul}`
+      : null;
+
+  // Haluskan segmen bus/JakLingko/jalan kaki dari graf lokal agar menempel jalan raya nyata (non-blocking).
+  useEffect(() => {
+    if (!kunciHalus || !terpilihDasar || terpilihDasar.sumber !== "graf-lokal") return;
+    const ctrl = new AbortController();
+    haluskanSegmenTransit(terpilihDasar, ctrl.signal).then((hasil) => {
+      if (!ctrl.signal.aborted) {
+        setHalusState({ kunci: kunciHalus, opsi: hasil });
+      }
+    });
+    return () => ctrl.abort();
+  }, [kunciHalus, terpilihDasar]);
+
+  const terpilih = kunciHalus && halusState?.kunci === kunciHalus ? halusState.opsi : terpilihDasar;
 
   return {
     opsi,

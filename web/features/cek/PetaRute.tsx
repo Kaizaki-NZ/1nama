@@ -116,7 +116,9 @@ function IsiPetaRute({
         henti[0] && (
           <Polyline
             positions={[lokasiWarga, henti[0].lokasi]}
-            pathOptions={{ className: "garis-warga", weight: 3, dashArray: "5 8", lineCap: "round", interactive: false }}
+            className="garis-warga"
+            interactive={false}
+            pathOptions={{ weight: 3, dashArray: "5 8", lineCap: "round" }}
           />
         )
       )}
@@ -124,19 +126,21 @@ function IsiPetaRute({
         <Polyline
           key={`alas-${g.kunci}-${g.keAktif}`}
           positions={g.titik}
-          pathOptions={{ className: g.keAktif ? "garis-alas-aktif" : "garis-alas", weight: g.keAktif ? 10 : 9, interactive: false }}
+          className={g.keAktif ? "garis-alas-aktif" : "garis-alas"}
+          interactive={false}
+          pathOptions={{ weight: g.keAktif ? 10 : 9 }}
         />
       ))}
       {garis.map((g) => (
         <Polyline
           key={`${g.kunci}-${g.keAktif}-${adaAktif}`}
           positions={g.titik}
+          className={`${g.keAktif ? "garis-rute-aktif" : "garis-rute"} ${adaAktif && !g.keAktif ? "garis-redup" : ""}`}
+          interactive={false}
           pathOptions={{
-            className: `${g.keAktif ? "garis-rute-aktif" : "garis-rute"} ${adaAktif && !g.keAktif ? "garis-redup" : ""}`,
             weight: g.keAktif ? 6 : 5,
             dashArray: g.lurus ? "2 10" : undefined,
             lineCap: "round",
-            interactive: false,
           }}
         />
       ))}

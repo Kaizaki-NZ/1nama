@@ -183,16 +183,20 @@ export function PetaTransparansi() {
               />
             </div>
 
-            {/* Pemilih Layer Tile Peta (Standar, Bersih, Gelap, Satelit) */}
+            {/* Pemilih Layer Tile Peta (Standar, Bersih, Gelap, Satelit Hybrid) */}
             <PemilihLayerPeta
               gaya={gayaPeta}
               onUbah={setGayaPeta}
+              arahMenu="atas"
+              rataMenu="kiri"
               className="absolute bottom-4 left-[320px] hidden lg:block xl:left-[360px]"
             />
             {!desktop && !kantorTerpilih && (
               <PemilihLayerPeta
                 gaya={gayaPeta}
                 onUbah={setGayaPeta}
+                arahMenu="bawah"
+                rataMenu="kanan"
                 className="absolute top-[110px] right-3"
               />
             )}
