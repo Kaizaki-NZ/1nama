@@ -9,6 +9,10 @@ export function createWilayahRoutes(db: AppDb) {
   const app = new Hono();
 
   app.get("/", async (c) => {
+    const unknownKey = Object.keys(c.req.queries())[0];
+    if (unknownKey) {
+      return galatJson(c, 400, "VALIDASI", `Parameter query tidak dikenal: ${unknownKey}.`, unknownKey);
+    }
     const rows = await db.select().from(wilayah).orderBy(asc(wilayah.id));
     return c.json({
       data: rows.map((row) => ({

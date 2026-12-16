@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { cacheDataPublik } from "./cache-publik";
 import { memakaiMock } from "./laporan";
 
 export type MuatData<T> = { status: "memuat" } | { status: "siap"; data: T } | { status: "kosong" };
-
-// Satu permintaan per kunci per kunjungan; kartu yang memakai data yang sama berbagi hasilnya.
-// Hasil null (server mati, respons di luar kontrak) tidak disimpan, supaya kunjungan berikutnya mencoba lagi.
-const cache = new Map<string, Promise<unknown>>();
 
 /**
  * Data baca-saja dari lib/api/data-publik.ts. `kunci` null berarti belum perlu dimuat.
@@ -18,14 +15,14 @@ export function useDataPublik<T>(kunci: string | null, ambil: () => Promise<T | 
 
   useEffect(() => {
     if (!kunci || memakaiMock) return;
-    let janji = cache.get(kunci) as Promise<T | null> | undefined;
+    let janji = cacheDataPublik.get(kunci) as Promise<T | null> | undefined;
     if (!janji) {
       janji = ambil();
-      cache.set(kunci, janji);
+      cacheDataPublik.set(kunci, janji);
     }
     let hidup = true;
     janji.then((data) => {
-      if (data === null) cache.delete(kunci);
+      if (data === null) cacheDataPublik.delete(kunci);
       if (hidup) setHasil({ kunci, muat: data === null ? { status: "kosong" } : { status: "siap", data } });
     });
     return () => {

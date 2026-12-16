@@ -51,13 +51,22 @@ export function createApp(deps: AppDeps) {
 
   const app = new Hono();
 
-  // Catat hanya metode, path, status, dan durasi (tanpa IP, UA, atau body).
+  // Catat hanya metode, path, status, dan durasi (tanpa IP, UA, atau body) + header keamanan dasar.
   app.use("*", async (c, next) => {
     const start = Date.now();
     await next();
+    c.header("X-Content-Type-Options", "nosniff");
+    c.header("Referrer-Policy", "no-referrer");
     const ms = Date.now() - start;
     log(`${c.req.method} ${c.req.path} ${c.res.status} ${ms}ms`);
   });
+
+  // Endpoint dinamis (indeks laporan & status buka real-time WIB) tidak boleh di-cache proxy.
+  const isDynamicV1Path = (path: string) =>
+    path === "/v1/kantor" ||
+    path.startsWith("/v1/kantor/") ||
+    path === "/v1/statistik" ||
+    path === "/v1/ekspor";
 
   // CORS untuk /v1/* tanpa credentials.
   app.use("/v1/*", async (c, next) => {
@@ -76,7 +85,11 @@ export function createApp(deps: AppDeps) {
     await next();
 
     if (c.req.method === "GET" && c.res.status === 200) {
-      c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+      if (isDynamicV1Path(c.req.path)) {
+        c.header("Cache-Control", "no-store");
+      } else {
+        c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+      }
     } else if (c.req.method === "POST") {
       c.header("Cache-Control", "no-store");
     }

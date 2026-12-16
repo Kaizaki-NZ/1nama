@@ -47,7 +47,7 @@ export function Footer({ dicekPada = "30 Nov 2026" }: { dicekPada?: string }) {
                 <path d="M8 1.5 2.5 3.6v4c0 3.3 2.4 5.8 5.5 6.9 3.1-1.1 5.5-3.6 5.5-6.9v-4Z" />
                 <path d="m5.6 8 1.7 1.7 3.2-3.4" strokeLinecap="round" />
               </svg>
-              Nama diproses di perangkatmu dan tidak dikirim ke server.
+              Nama dan foto dokumen diproses di perangkatmu dan tidak dikirim ke server.
             </p>
           </div>
           {COLS.map((c) => (

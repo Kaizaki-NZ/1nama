@@ -13,6 +13,6 @@
 
 Dokumen desain ada di [`../design/`](../design/README.md).
 
-Perencanaan website (PRD, arsitektur Next.js, kontrak API, agen, roadmap) ada di [`../plan/`](../plan/README.md). Bila dokumen di sini bertentangan dengan `plan/`, ikuti `plan/` dan lihat [`../plan/08-keputusan.md`](../plan/08-keputusan.md) §4.
+Perencanaan website (PRD, arsitektur Next.js, kontrak API, roadmap) ada di [`../plan/`](../plan/README.md). Bila dokumen di sini bertentangan dengan `plan/`, ikuti `plan/` dan lihat [`../plan/08-keputusan.md`](../plan/08-keputusan.md) §4.
 
 Konsep awal tim tetap di [`../Konsep MVP Web Penyelarasan Nama Dokumen & Peta Instansi — Techcomfest 2027.md`](<../Konsep MVP Web Penyelarasan Nama Dokumen & Peta Instansi — Techcomfest 2027.md>) dan menjadi sumber ide untuk semua dokumen di sini.

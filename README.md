@@ -1,78 +1,149 @@
 # Satu Nama
 
-Platform penyelarasan nama dokumen dan peta instansi publik. Proyek Techcomfest 2027, kategori Web Application, Sub-Tema 1: Smart Governance & Public Service (SDG 16).
+Platform penyelarasan nama dokumen kependudukan & pendidikan serta peta transparansi layanan publik DKI Jakarta.  
+Dibangun untuk **Techcomfest 2027** — Kategori *Web Application*, Sub-Tema 1: **Smart Governance & Public Service (SDG 16)**.
 
-Warga mengetik nama persis seperti di Akta Kelahiran, KK, KTP-el, Ijazah, dan BPJS. Satu Nama menunjukkan huruf yang berbeda, menentukan jalurnya (pembetulan di Dukcapil tanpa sidang, atau perubahan nama lewat Pengadilan Negeri), menyusun urutan kantor bernomor di peta, menyiapkan checklist berkas dan draf surat, lalu menyediakan kanal lapor pungli/keterlambatan secara anonim dengan draf siap salin ke SP4N-LAPOR!.
+- **Aplikasi Live:** [https://1nama.xevora.me](https://1nama.xevora.me)
+- **Dokumentasi API Interaktif (Scalar):** [https://api-1nama.xevora.me/docs](https://api-1nama.xevora.me/docs)
+- **Spesifikasi OpenAPI 3.1 (v1.3.0):** [https://api-1nama.xevora.me/openapi.yaml](https://api-1nama.xevora.me/openapi.yaml)
 
-> Status: **perencanaan website.** Desain acuan adalah desain teman di Figma (Beranda versi A). Frontend akan dibangun dengan Next.js + Tailwind; backend dikerjakan teman backend lewat kontrak API. Seluruh rencana ada di [plan/README.md](plan/README.md). Belum ada kode website; prototipe v2 statis di `prototype/` tetap menjadi rujukan perilaku. Aturan untuk agen AI ada di [AGENTS.md](AGENTS.md).
+---
 
-## Struktur folder
+## Mengapa Satu Nama Dibangun?
 
+Perbedaan satu huruf, spasi, singkatan, atau ejaan lama antara **Akta Kelahiran, Kartu Keluarga, KTP-el, Ijazah, dan BPJS Kesehatan** sering membuat warga gagal daftar sekolah, CPNS, beasiswa, atau layanan kesehatan. Karena alurnya tidak jelas, banyak warga salah mengira semua perbedaan nama harus sidang Pengadilan Negeri, bolak-balik antarinstansi, hingga rentan diminta pungutan liar atau menggunakan jasa calo.
+
+**Satu Nama** membantu warga mengetahui perbedaan nama secara presisi, menentukan jalur hukum yang tepat tanpa bingung, merencanakan kunjungan kantor secara efisien, memahami hak layanan gratis, dan ikut mengawasi kualitas pelayanan publik secara anonim.
+
+---
+
+## Fitur Utama
+
+| Modul | Rute | Ringkasan Kemampuan |
+| --- | --- | --- |
+| **Cek Nama & Pindai Lokal** | `/cek` | Kartu dokumen visual (Akta, KK, KTP-el, Ijazah, BPJS), perbandingan huruf/kata langsung, pencarian **42 kecamatan DKI Jakarta**, dan **Pindai Dokumen (OCR)** berbasis `tesseract.js` lokal di browser (tanpa unggah foto). |
+| **Diagnosis & Mesin Aturan** | `/cek/diagnosis` | Validasi format nama (**Permendagri 73/2022**), *guardrail* bila Akta ≠ KK, pemisahan otomatis jalur **Pembetulan Dukcapil (Rp 0, tanpa sidang)** vs **Perubahan Nama (Pengadilan Negeri)**, serta skor keselarasan dokumen. |
+| **Rute, Peta & Siap Berangkat** | `/cek/rute` | Urutan kunjungan kantor bernomor di peta Leaflet, garis jalan OSRM dengan estimasi macet Jakarta, perbandingan **Rute Biasa vs Rute Hemat via MPP DKI**, halte/stasiun **TransJakarta, KRL, MRT, LRT** terdekat, posisi GPS lokal browser, tautan Google Maps (angkutan umum/motor/mobil), **status buka real-time WIB**, **cuaca BMKG per kelurahan** + saran map kedap air, kalkulator tenggat sadar **hari libur nasional & cuti bersama SKB 3 Menteri (2026–2027)**, serta ekspor pengingat kalender **`.ics`**. |
+| **Berkas, Surat & Hak Warga** | `/cek/berkas` | Checklist berkas per instansi, draf **Surat Permohonan** dan **SPTJM** siap cetak, **Unduh Paket Berkas PDF (A4)** yang dibuat sepenuhnya di browser (`pdf-lib`), dan **Kartu Hak Warga** lengkap dengan pasal hukum serta kanal pengaduan resmi. |
+| **Pantau Progres & PWA** | `/progres` | Papan keselarasan dokumen + pelacak 5 tahap progres per kantor (tersimpan di `localStorage` perangkat) dan dukungan **PWA** untuk akses luring. |
+| **Peta Transparansi & Statistik** | `/peta`, `/peta/[id]`, `/transparansi` | Peta interaktif **21 kantor layanan di 5 kota DKI Jakarta**, halaman detail tiap kantor, dashboard agregasi transparansi **SDG 16** (persentase bebas pungli, perbandingan waktu proses warga vs SLA resmi, sebaran kisaran pungli, tren bulanan), dan unduh **Open Data CC BY 4.0 (CSV & JSON)**. |
+| **Lapor Anonim & SP4N-LAPOR!** | `/lapor` | Wizard laporan pilihan terstruktur tanpa teks bebas, dilindungi **Cloudflare Turnstile** dan batas laju harian/per jam, langsung memperbarui indeks kantor, sekaligus menyiapkan draf resmi siap salin ke **SP4N-LAPOR! (`lapor.go.id`)**. |
+
+---
+
+## Arsitektur *Privacy by Design* (Zero-PII)
+
+Privasi warga adalah prinsip utama sejak perancangan:
+
+- **100% di Perangkat Warga (Browser):** Seluruh nama dokumen, hasil perbandingan huruf, foto pindai OCR (`tesseract.js` Web Worker dari aset self-hosted `/ocr/`), draf surat/SPTJM, pembuatan PDF (`pdf-lib`), file `.ics`, progres pribadi (`localStorage`), dan titik GPS browser **tidak pernah dikirim ke server mana pun** — diperkuat dengan *Content Security Policy* (`connect-src`) yang ketat.
+- **Laporan Anonim Tanpa Teks Bebas:** Backend hanya menerima pilihan terstruktur (`kantorId`, `kategori`, `layanan`, `bulan`, `lamaHari`, `kisaranRp`, `turnstileToken`) dan menolak kolom asing dengan `400 VALIDASI`.
+- **Perlindungan Identitas Pelapor:** Tidak ada login, tidak ada IP/User-Agent yang disimpan di tabel `laporan` maupun log server. Pembatasan anti-spam (`1 laporan/kantor/hari WIB` & `10/jam/jaringan`) memakai hash **HMAC-SHA256** dengan garam harian (`RATE_LIMIT_SALT + tanggal WIB`) dan terhapus otomatis saat kedaluwarsa. Indeks kantor dan statistik hanya ditampilkan setelah memenuhi ambang minimal **5 laporan**.
+
+---
+
+## Arsitektur & Tech Stack
+
+```text
+Browser Warga (Next.js 16 + React 19 + Tailwind CSS 4)
+├── Mesin aturan nama, diff huruf/kata, OCR lokal, PDF, .ics, GPS lokal (100% di browser)
+└── Panggilan baca/tulis ketat via OpenAPI 1.3.0 (tanpa PII, credentials: omit)
+        │
+        ▼
+Backend Publik Anonim (Node.js + TypeScript + Hono + Zod + Drizzle ORM)
+├── PostgreSQL (Supabase / Neon di produksi · PGlite in-process untuk lokal)
+├── Proxy Cuaca BMKG (cache TTL 30 mnt, singleflight, backoff, fallback aman)
+├── Kalender Libur Nasional SKB 3 Menteri (2026–2027) & status buka WIB
+└── Anti-spam Cloudflare Turnstile + HMAC Rate Limiter atomik
 ```
-Techcomfest_Lomba/
-├── README.md                     ← dokumen ini
-├── AGENTS.md                     ← aturan proyek untuk agen AI (CLAUDE.md mengimpornya)
-├── CLAUDE.md
-├── Konsep MVP Web ... 2027.md    ← konsep awal tim (sumber ide, tidak diubah)
-├── plan/                         ← perencanaan website: PRD, IA, arsitektur Next.js, kontrak API,
-│   │                               desain, agen & skill, roadmap & DoD, keputusan
-│   └── api/openapi.yaml          ← kontrak API frontend–backend
-├── docs/                         ← dokumentasi produk & teknis
-│   ├── README.md                 ← indeks dokumen
-│   ├── 01-product-brief.md
-│   ├── 02-user-flow.md
-│   ├── 03-rule-engine.md
-│   ├── 04-arsitektur-teknis.md
-│   ├── 05-data-wilayah-demo.md
-│   ├── 06-skenario-demo-juri.md
-│   ├── 07-pembagian-kerja.md
-│   └── 08-referensi.md
-├── design/                       ← desain
-│   ├── README.md
-│   ├── DESIGN-SYSTEM.md          ← token, tipografi, warna, komponen, aturan
-│   ├── UI-UX-UPGRADE.md          ← audit Figma v1 → keputusan v2, per layar
-│   └── figma-v1/                 ← tangkapan layar Figma v1 (rujukan "sebelum")
-├── prototype/                    ← prototipe v2 yang bisa dijalankan
-│   ├── index.html                ← beranda
-│   ├── app.html                  ← alat: Cek → Diagnosis → Rute & Peta → Berkas → Lapor
-│   ├── css/  tokens.css · landing.css · app.css
-│   ├── js/   rules.js (mesin aturan) · rules.test.mjs · data.js · app.js · landing.js
-│   └── assets/  img/ (foto berlisensi CC) · credits.json
-├── .claude/launch.json           ← konfigurasi server pratinjau (port 5180)
-├── .claude/agents/               ← subagen proyek (lihat plan/06-agen-dan-skill.md)
-└── .taste-skill/                 ← berkas kerja inspeksi desain (boleh diabaikan, tidak di-commit)
+
+| Lapisan | Teknologi |
+| --- | --- |
+| **Frontend (`web/`)** | Next.js 16 (App Router, `output: standalone`), React 19, TypeScript, Tailwind CSS 4, Zustand, Leaflet + `react-leaflet`, `tesseract.js` + `@tesseract.js-data/ind`, `pdf-lib`, Motion, GSAP, Lenis, PWA (`sw.js`) |
+| **Backend (`api/`)** | Node.js 22+, TypeScript, Hono, Zod, Drizzle ORM, PostgreSQL (`pg`) / PGlite, Scalar API Reference |
+| **Data Terbuka & Peta** | OpenStreetMap (ODbL), OSRM, GTFS TransJakarta (CC BY 4.0), BMKG Open Data (`api.bmkg.go.id`), SKB 3 Menteri |
+| **Pengujian** | Vitest (unit & integrasi), Ajv (validasi kontrak OpenAPI 3.1), Playwright (E2E, privasi jaringan, CSP, offline/PWA), `@axe-core/playwright` (WCAG 2.2 AA) |
+| **Deployment** | Docker multi-stage (`web/Dockerfile`, `api/Dockerfile`) di Coolify + PostgreSQL Cloud (Supabase) |
+
+---
+
+## Struktur Repositori
+
+```text
+SatuNama/
+├── README.md                 # Dokumen utama ini
+├── web/                      # Aplikasi frontend Next.js 16 (lihat web/README.md)
+├── api/                      # Backend API Hono + Drizzle + OpenAPI 1.3.0 (lihat api/README.md)
+├── plan/                     # Dokumen PRD, arsitektur, kontrak OpenAPI, & data seed
+│   ├── api/openapi.yaml      # Kontrak OpenAPI 3.1 (v1.3.0)
+│   └── api/seed-kantor-dki.json
+├── docs/                     # Product brief, user flow, spesifikasi rule engine, skenario demo juri
+├── design/                   # Dokumentasi sistem desain & rujukan evolusi antarmuka
+├── prototype/                # Arsip prototipe statis awal (HTML/JS)
+└── Konsep MVP Web ... 2027.md # Konsep awal tim
 ```
 
-## Menjalankan prototipe
+---
 
-Butuh Python 3 (atau server statis apa pun). Dari folder proyek:
+## Menjalankan Secara Lokal
+
+Prasyarat: **Node.js 22+** dan **npm 10+**.
+
+### 1. Jalankan Backend (`api/`)
+
+Secara bawaan `.env.example` memakai **PGlite** lokal sehingga backend bisa langsung berjalan tanpa instalasi PostgreSQL eksternal:
 
 ```powershell
-python -m http.server 5180 --directory prototype
+cd api
+Copy-Item .env.example .env
+npm install
+npm run seed
+npm run dev
 ```
 
-Lalu buka `http://localhost:5180/` (beranda) atau `http://localhost:5180/app.html` (alat). Font, Leaflet, dan ubin peta OpenStreetMap dimuat dari internet; tanpa internet, peta diganti pesan dan urutan kantor tetap tampil.
+Backend aktif di `http://localhost:8080` (Dokumentasi Scalar: `http://localhost:8080/docs`, health check: `http://localhost:8080/healthz`).  
+Detail konfigurasi PostgreSQL, reset data demo, dan deploy ada di [api/README.md](api/README.md).
 
-Beranda dan alat punya mode terang dan gelap. Sakelarnya ada di kanan atas beranda dan di bawah sidebar alat; bawaannya mengikuti preferensi sistem, dan pilihan terbawa antarhalaman. Bisa juga dipaksa lewat parameter, misalnya `index.html?tema=gelap` atau `app.html?contoh=a&tema=gelap#rute`.
+### 2. Jalankan Frontend (`web/`)
 
-Tautan demo juri (mengisi skenario otomatis):
-
-- `app.html?contoh=a#diagnosis`: salah 1 huruf dan spasi (Dukcapil + Sekolah)
-- `app.html?contoh=b#diagnosis`: beda kata (warga memilih: ikuti akta, atau perubahan nama via PN)
-- `app.html?contoh=c#diagnosis`: ejaan lama di ijazah
-
-## Menguji mesin aturan
+Di terminal baru:
 
 ```powershell
-node prototype/js/rules.test.mjs
+cd web
+Copy-Item .env.example .env.local
+# Isi NEXT_PUBLIC_API_BASE_URL=http://localhost:8080 di web/.env.local
+npm install
+npm run dev
 ```
 
-Keluaran yang diharapkan: `rules: semua uji lulus`.
+Frontend aktif di `http://localhost:3000`. Jika `NEXT_PUBLIC_API_BASE_URL` dikosongkan, frontend tetap dapat dijalankan penuh dalam mode mock lokal. Detail perintah dan skrip data ada di [web/README.md](web/README.md).
 
-## Hal yang wajib diverifikasi sebelum demo publik
+---
 
-1. Alamat, koordinat, jam layanan, dan SLA kantor di `prototype/js/data.js` masih **data simulasi** (`verified: false`). Lihat [docs/05-data-wilayah-demo.md](docs/05-data-wilayah-demo.md).
-2. Checklist berkas per instansi perlu dicocokkan dengan standar pelayanan resmi tiap kantor.
-3. Laporan warga dan indeks transparansi di prototipe adalah simulasi; belum ada backend.
-4. Prototipe ini bukan situs resmi pemerintah dan menyatakannya di footer beranda.
-5. Ilustrasi kerumunan dan tiga foto suasana layanan di `prototype/assets/img/v1/` berasal dari desain v1 tim. Pastikan sumber dan lisensinya sebelum dipublikasikan, terutama bila foto itu hasil generator gambar.
+## Skenario Demo Juri
+
+Tersedia 3 skenario praisi yang dapat langsung dibuka melalui tautan berikut (panduan naskah lengkap ada di [docs/06-skenario-demo-juri.md](docs/06-skenario-demo-juri.md)):
+
+1. **Skenario A — Pembetulan tanpa sidang (Dukcapil + Sekolah):** `/cek?contoh=a`  
+   Beda spasi dan 1 huruf (*Nur Hidayah* vs *Nurhidayah* / *Nur Hidayat*), jalur Rp 0 di Dukcapil + Surat Keterangan Sekolah, perbandingan Rute Hemat MPP, cuaca BMKG, Kartu Hak Warga, paket PDF, dan pengingat `.ics`.
+2. **Skenario B — Beda kata / Perubahan Nama (Pengadilan Negeri):** `/cek?contoh=b`  
+   Warga dapat memilih menyelaraskan ke Akta atau menempuh penetapan Pengadilan Negeri lengkap dengan biaya panjar resmi dan panduan Posbakum.
+3. **Skenario C — Ejaan lama di Ijazah & Lapor Anonim:** `/cek?contoh=c`  
+   Ejaan lama (*Soekarno* vs *Sukarno*) → dilanjutkan ke `/peta`, `/transparansi`, dan simulasi kirim laporan di `/lapor` (Sudin Dukcapil Jakarta Timur langsung berubah dari `24 laporan · 92%` menjadi `25 laporan · 88%` dan menghasilkan draf SP4N-LAPOR!).
+
+---
+
+## Pengujian & Jaminan Mutu
+
+| Cakupan | Perintah | Cakupan Uji |
+| --- | --- | --- |
+| **Backend (`api/`)** | `cd api; npm run typecheck; npm test` | 38 uji Vitest (rumus indeks, domain WIB/libur/BMKG/kecamatan/CSV, integrasi 11 endpoint, keamanan privasi log & DB, rate limit paralel atomik, guard produksi Turnstile, serta validasi otomatis terhadap OpenAPI 1.3.0 via Ajv). |
+| **Frontend Unit (`web/`)** | `cd web; npm run typecheck; npm run lint; npm test` | 142 uji Vitest (mesin aturan Permendagri 73/2022, diff huruf/kata, ekstraksi nama OCR, generator PDF & `.ics`, validasi skema Zod & URL aman, util peta/rute/transit, invalidasi cache). |
+| **Frontend E2E (`web/`)** | `cd web; npm run test:e2e` | 52 uji Playwright (skenario A/B/C, audit privasi jaringan 0 kebocoran termasuk Pindai OCR, CSP, tema terang/gelap, PWA luring, unduh PDF, dan **0 pelanggaran WCAG 2.2 AA** via `axe-core`). |
+
+---
+
+## Atribusi Data & Disclaimer
+
+- **Bukan Situs Resmi Pemerintah:** Satu Nama adalah purwarupa lomba Techcomfest 2027 untuk informasi publik dan bukan nasihat hukum maupun situs resmi instansi pemerintah. Persyaratan dan tarif resmi selalu dikonfirmasi ke instansi tujuan.
+- **Data Simulasi & Verifikasi:** Alamat, koordinat, dan jam layanan 21 kantor DKI Jakarta telah dicocokkan terhadap rujukan resmi/OpenStreetMap, sementara indeks laporan awal ditandai jelas dengan label **"Data simulasi"** untuk keperluan demonstrasi.
+- **Kredit & Lisensi Terbuka:** Peta © kontributor OpenStreetMap (ODbL); Data cuaca publik dari BMKG; Data halte dari GTFS TransJakarta (CC BY 4.0); Foto suasana layanan dari Wikimedia Commons (CC BY-SA 4.0); Figur warga dari Open Peeps oleh Pablo Stanley (CC0); Huruf Onest & JetBrains Mono (SIL OFL).

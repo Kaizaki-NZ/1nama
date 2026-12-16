@@ -92,12 +92,17 @@ describe("Satu Nama API integration", () => {
     const res = await app.request("/v1/meta");
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("public, max-age=300, stale-while-revalidate=600");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
     expect(await res.json()).toEqual({
       dataDicekPada: "2026-11-30",
       indeksMinLaporan: 5,
       indeksAmbangBebasPungli: 90,
       simulasi: true,
     });
+
+    const badMeta = await app.request("/v1/meta?asing=1");
+    expect(badMeta.status).toBe(400);
   });
 
   it("menerapkan CORS dengan benar tanpa Access-Control-Allow-Credentials", async () => {
@@ -127,6 +132,7 @@ describe("Satu Nama API integration", () => {
     const app = makeApp();
     const allRes = await app.request("/v1/kantor");
     expect(allRes.status).toBe(200);
+    expect(allRes.headers.get("cache-control")).toBe("no-store");
     const allJson = (await allRes.json()) as {
       data: Array<{ id: string; indeks: { n: number; status: string }; transit: Array<{ nama: string; moda: string; jarakM: number }> }>;
     };
@@ -162,6 +168,11 @@ describe("Satu Nama API integration", () => {
     expect(missing.status).toBe(404);
     const missingJson = (await missing.json()) as { galat: { kode: string } };
     expect(missingJson.galat.kode).toBe("TIDAK_DITEMUKAN");
+
+    const badQuery = await app.request("/v1/kantor/jakarta-timur-pn?asing=1");
+    expect(badQuery.status).toBe(400);
+    const badWilayah = await app.request("/v1/wilayah?asing=1");
+    expect(badWilayah.status).toBe(400);
   });
 
   it("GET /v1/berkas mengembalikan daftar butir stabil termasuk gabungan untuk mpp", async () => {
@@ -479,22 +490,41 @@ describe("Satu Nama API integration", () => {
     const app = makeApp();
     const statRes = await app.request("/v1/statistik");
     expect(statRes.status).toBe(200);
+    expect(statRes.headers.get("cache-control")).toBe("no-store");
     const statJson = (await statRes.json()) as {
       data: {
-        ringkasan: { totalKantor: number; totalLaporan: number };
-        perKota: Array<{ kota: string }>;
-        perJenis: Array<{ jenis: string }>;
+        ringkasan: { totalKantor: number; totalLaporan: number; rataPersenBebasPungli: number | null; rataLamaHari: number | null };
+        perKota: Array<{ kota: string; rataPersenBebasPungli: number | null }>;
+        perJenis: Array<{ jenis: string; persenBebasPungli: number | null }>;
         trenBulanan: Array<{ bulan: string }>;
       };
     };
     expect(statJson.data.ringkasan.totalKantor).toBe(21);
     expect(statJson.data.ringkasan.totalLaporan).toBeGreaterThan(0);
+    expect(statJson.data.ringkasan.rataPersenBebasPungli).not.toBeNull();
     expect(statJson.data.perKota).toHaveLength(5);
     expect(statJson.data.perJenis).toHaveLength(5);
     expect(statJson.data.trenBulanan.map((t) => t.bulan)).toEqual(["2026-09", "2026-10", "2026-11", "2026-12"]);
 
+    // Filter yang hanya memiliki < 5 laporan menyembunyikan persentase & lama rata-rata (konsisten dengan ambang privasi).
+    const smallStatRes = await app.request("/v1/statistik?kota=jakarta-selatan&jenis=pn");
+    expect(smallStatRes.status).toBe(200);
+    const smallStat = (await smallStatRes.json()) as {
+      data: {
+        ringkasan: { totalLaporan: number; rataPersenBebasPungli: number | null; rataLamaHari: number | null };
+        perKota: Array<{ rataPersenBebasPungli: number | null; rataLamaHari: number | null }>;
+        perJenis: Array<{ persenBebasPungli: number | null; rataHariWarga: number | null }>;
+      };
+    };
+    expect(smallStat.data.ringkasan.totalLaporan).toBe(2);
+    expect(smallStat.data.ringkasan.rataPersenBebasPungli).toBeNull();
+    expect(smallStat.data.ringkasan.rataLamaHari).toBeNull();
+    expect(smallStat.data.perKota[0]?.rataPersenBebasPungli).toBeNull();
+    expect(smallStat.data.perJenis[0]?.persenBebasPungli).toBeNull();
+
     const expJsonRes = await app.request("/v1/ekspor?format=json");
     expect(expJsonRes.status).toBe(200);
+    expect(expJsonRes.headers.get("cache-control")).toBe("no-store");
     const expJson = (await expJsonRes.json()) as { lisensi: string; data: Array<{ id: string }> };
     expect(expJson.lisensi).toBe("CC BY 4.0");
     expect(expJson.data).toHaveLength(21);
@@ -525,5 +555,28 @@ describe("Satu Nama API integration", () => {
 
     const badRes = await app.request("/v1/hak-warga?jenis=palsu");
     expect(badRes.status).toBe(400);
+  });
+
+  it("menolak laporan paralel serentak ke kantor yang sama secara atomik", async () => {
+    const app = makeApp();
+    const body = JSON.stringify({
+      kantorId: "jakarta-pusat-dukcapil",
+      kategori: "baik",
+      layanan: "ktp",
+      bulan: "2026-12",
+      lamaHari: 2,
+      kisaranRp: null,
+      turnstileToken: "token-ok",
+    });
+    const req = () =>
+      app.request("/v1/laporan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.99" },
+        body,
+      });
+
+    const [r1, r2] = await Promise.all([req(), req()]);
+    const statuses = [r1.status, r2.status].sort((a, b) => a - b);
+    expect(statuses).toEqual([201, 429]);
   });
 });

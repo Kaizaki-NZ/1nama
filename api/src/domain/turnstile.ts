@@ -17,6 +17,7 @@ export function createTurnstileVerifier(secretKey: string): TurnstileVerifier {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body,
+        signal: AbortSignal.timeout(5000),
       });
       if (!res.ok) return false;
       const json = (await res.json()) as SiteverifyResponse;

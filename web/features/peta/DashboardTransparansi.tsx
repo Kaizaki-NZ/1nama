@@ -125,7 +125,7 @@ function Isi({ s, kota, jenis }: { s: Statistik; kota: string | null; jenis: Off
         <Angka
           label="Tidak diminta bayar"
           nilai={r.rataPersenBebasPungli === null ? "–" : `${r.rataPersenBebasPungli}%`}
-          sub="rata-rata kantor yang cukup data"
+          sub="tampil setelah minimal laporan terpenuhi"
         />
         <Angka label="Lama proses versi warga" nilai={r.rataLamaHari === null ? "–" : `${fmt(r.rataLamaHari)} hr`} sub="rata-rata hari kerja" />
         <Angka
@@ -156,7 +156,13 @@ function Isi({ s, kota, jenis }: { s: Statistik; kota: string | null; jenis: Off
                 label={k.nama}
                 nilai={k.rataPersenBebasPungli}
                 maks={100}
-                teks={k.rataPersenBebasPungli === null ? "belum ada laporan" : `${k.rataPersenBebasPungli}% · ${k.totalLaporan} laporan`}
+                teks={
+                  k.rataPersenBebasPungli === null
+                    ? k.totalLaporan > 0
+                      ? `belum cukup laporan (${k.totalLaporan})`
+                      : "belum ada laporan"
+                    : `${k.rataPersenBebasPungli}% · ${k.totalLaporan} laporan`
+                }
               />
             ))}
           </ul>
@@ -185,7 +191,9 @@ function Isi({ s, kota, jenis }: { s: Statistik; kota: string | null; jenis: Off
                 penanda={j.rataSlaResmiMax}
                 teks={
                   j.rataHariWarga === null
-                    ? "belum ada laporan"
+                    ? j.totalLaporan > 0
+                      ? `belum cukup laporan (${j.totalLaporan})`
+                      : "belum ada laporan"
                     : `${fmt(j.rataHariWarga)} hr${j.rataSlaResmiMax === null ? "" : ` · janji ${fmt(j.rataSlaResmiMax)} hr`}`
                 }
               />

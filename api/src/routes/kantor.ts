@@ -138,6 +138,10 @@ export function createKantorRoutes(db: AppDb, config: AppConfig, now: () => Date
   });
 
   app.get("/:id", async (c) => {
+    const unknownKey = Object.keys(c.req.queries())[0];
+    if (unknownKey) {
+      return galatJson(c, 400, "VALIDASI", `Parameter query tidak dikenal: ${unknownKey}.`, unknownKey);
+    }
     const id = c.req.param("id");
     const [office] = await db.select().from(kantor).where(eq(kantor.id, id)).limit(1);
     if (!office) {

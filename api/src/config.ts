@@ -13,7 +13,7 @@ const EnvSchema = z.object({
   DATA_DICEK_PADA: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "DATA_DICEK_PADA harus YYYY-MM-DD")
-    .default("2026-11-30"),
+    .default("2026-12-15"),
 });
 
 export interface AppConfig {

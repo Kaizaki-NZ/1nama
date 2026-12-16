@@ -5,6 +5,7 @@
  */
 import { INDEKS_SIMULASI, kantorById } from "@/lib/data/kantor";
 import { hitungIndeks, kolomTidakSah, tambahLaporan, tanggalLokal, type Agregat, type Indeks, type LaporanBaru } from "@/lib/lapor/model";
+import { hapusCacheDataPublik } from "./cache-publik";
 
 export type KodeGalat = "VALIDASI" | "TURNSTILE_GAGAL" | "TIDAK_DITEMUKAN" | "BATAS_HARIAN" | "TERLALU_SERING" | "GALAT_SERVER";
 
@@ -28,7 +29,11 @@ export async function postLaporan(body: LaporanBaru): Promise<HasilLaporan> {
       cache: "no-store",
     });
     const json = await res.json().catch(() => null);
-    if (res.status === 201 && json?.data) return { ok: true, indeksSebelum: json.data.indeksSebelum, indeks: json.data.indeks };
+    if (res.status === 201 && json?.data) {
+      hapusCacheDataPublik("statistik:");
+      hapusCacheDataPublik("kantor:");
+      return { ok: true, indeksSebelum: json.data.indeksSebelum, indeks: json.data.indeks };
+    }
     const kode = json?.galat?.kode as KodeGalat | undefined;
     return { ok: false, kode: kode ?? "GALAT_SERVER", kolom: json?.galat?.kolom ?? null };
   } catch {
@@ -96,6 +101,8 @@ async function mockPost(body: LaporanBaru): Promise<HasilLaporan> {
   const sesudah = tambahLaporan(sebelum, body);
   tulis(KUNCI_MOCK, { ...semua, [body.kantorId]: sesudah });
   tulis(KUNCI_MOCK_HARIAN, { ...harian, [body.kantorId]: hari });
+  hapusCacheDataPublik("statistik:");
+  hapusCacheDataPublik("kantor:");
 
   const sla = k.jenis === "pn" ? null : k.slaHari[1];
   return { ok: true, indeksSebelum: hitungIndeks(sebelum, sla), indeks: hitungIndeks(sesudah, sla) };

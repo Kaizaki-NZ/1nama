@@ -135,16 +135,19 @@ export function createStatistikRoutes(db: AppDb, config: AppConfig) {
       else kantorKurangData++;
     }
 
+    const minLaporan = config.indeksMinLaporan;
     const lamaSemua = reportRows.map((r) => r.lamaHari).filter((v): v is number => v !== null);
     const simulasi = officeRows.some((o) => !o.terverifikasi) || reportRows.some((r) => r.simulasi);
+    const cukupDataGlobal = reportRows.length >= minLaporan;
 
-    // Agregasi per kota
+    // Agregasi per kota (persentase & lama rata-rata hanya tampil bila memenuhi ambang minimal laporan).
     const kotaOrder = wilayahRows.map((w) => w.id).filter((id) => officeRows.some((o) => o.kota === id));
     const perKota = kotaOrder.map((kotaId) => {
       const offices = officeRows.filter((o) => o.kota === kotaId);
       const reps = offices.flatMap((o) => reportsByOffice.get(o.id) ?? []);
       const sesuai = offices.filter((o) => indeksPerKantor.get(o.id)!.status === "sesuai").length;
       const perhatian = offices.filter((o) => indeksPerKantor.get(o.id)!.status === "perhatian").length;
+      const cukupData = reps.length >= minLaporan;
       const lama = reps.map((r) => r.lamaHari).filter((v): v is number => v !== null);
       return {
         kota: kotaId,
@@ -153,24 +156,25 @@ export function createStatistikRoutes(db: AppDb, config: AppConfig) {
         totalLaporan: reps.length,
         kantorSesuai: sesuai,
         kantorPerhatian: perhatian,
-        rataPersenBebasPungli: persenBebasPungliDari(reps),
-        rataLamaHari: rataSatuDesimal(lama),
+        rataPersenBebasPungli: cukupData ? persenBebasPungliDari(reps) : null,
+        rataLamaHari: cukupData ? rataSatuDesimal(lama) : null,
       };
     });
 
-    // Agregasi per jenis kantor
+    // Agregasi per jenis kantor (persentase & lama rata-rata hanya tampil bila memenuhi ambang minimal laporan).
     const perJenis = JENIS_KANTOR.filter((j) => officeRows.some((o) => o.jenis === j)).map((jenis) => {
       const offices = officeRows.filter((o) => o.jenis === jenis);
       const reps = offices.flatMap((o) => reportsByOffice.get(o.id) ?? []);
+      const cukupData = reps.length >= minLaporan;
       const lama = reps.map((r) => r.lamaHari).filter((v): v is number => v !== null);
       const slaMaxList = offices.map((o) => o.slaMax).filter((v): v is number => v !== null);
       return {
         jenis,
         totalKantor: offices.length,
         totalLaporan: reps.length,
-        rataHariWarga: rataSatuDesimal(lama),
+        rataHariWarga: cukupData ? rataSatuDesimal(lama) : null,
         rataSlaResmiMax: rataSatuDesimal(slaMaxList),
-        persenBebasPungli: persenBebasPungliDari(reps),
+        persenBebasPungli: cukupData ? persenBebasPungliDari(reps) : null,
       };
     });
 
@@ -217,8 +221,8 @@ export function createStatistikRoutes(db: AppDb, config: AppConfig) {
           kantorSesuai,
           kantorPerhatian,
           kantorKurangData,
-          rataPersenBebasPungli: persenBebasPungliDari(reportRows),
-          rataLamaHari: rataSatuDesimal(lamaSemua),
+          rataPersenBebasPungli: cukupDataGlobal ? persenBebasPungliDari(reportRows) : null,
+          rataLamaHari: cukupDataGlobal ? rataSatuDesimal(lamaSemua) : null,
           simulasi,
         },
         perKota,

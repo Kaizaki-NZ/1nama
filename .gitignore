@@ -1,11 +1,9 @@
-# Berkas kerja inspeksi desain (taste-skill)
-.taste-skill/
-
-# Dependensi & build (bila nanti memakai framework)
+# Dependensi & hasil build
 node_modules/
 dist/
 .next/
 .vercel/
+*.tsbuildinfo
 
 # Lingkungan & rahasia
 .env
@@ -15,12 +13,11 @@ env
 env (*)
 !.env.example
 
-# OS / editor
+# Berkas yang dibuat otomatis saat pengembangan lokal
+web/AGENTS.md
+
+# OS & editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Claude Code lokal
-.claude/settings.local.json
-*.tsbuildinfo

@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { eq, lte, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import type { AppConfig } from "../config.js";
 import type { AppDb } from "../db/client.js";
@@ -42,7 +42,8 @@ export function secondsUntilNextHour(now: Date): number {
 }
 
 /**
- * Cek dan catat kuota pengiriman laporan (1/kantor/hari WIB dan 10/jam/jaringan).
+ * Cek dan catat kuota pengiriman laporan secara atomik (1/kantor/hari WIB dan 10/jam/jaringan).
+ * Memanfaatkan kunci unik primary key agar dua permintaan paralel tidak bisa lolos ganda.
  */
 export async function checkAndConsumeRateLimit(
   db: AppDb,
@@ -55,16 +56,20 @@ export async function checkAndConsumeRateLimit(
   const dailyKey = hashRateLimitKey(config.rateLimitSalt, parts.dateStr, `day:${kantorId}`, ip);
   const hourlyKey = hashRateLimitKey(config.rateLimitSalt, parts.dateStr, `hour:${parts.hourBucket}`, ip);
 
-  // Bersihkan entri kedaluwarsa sebelum pengecekan.
-  await db.delete(rateLimit).where(lt(rateLimit.kedaluwarsaPada, now));
+  // Bersihkan entri kedaluwarsa sebelum klaim kuota.
+  await db.delete(rateLimit).where(lte(rateLimit.kedaluwarsaPada, now));
 
-  const [dailyRow] = await db
-    .select({ jumlah: rateLimit.jumlah })
-    .from(rateLimit)
-    .where(and(eq(rateLimit.kunci, dailyKey), gt(rateLimit.kedaluwarsaPada, now)))
-    .limit(1);
+  const dailyExpireAt = new Date(now.getTime() + secondsUntilNextJakartaMidnight(now) * 1000);
+  const hourlyExpireAt = new Date(now.getTime() + secondsUntilNextHour(now) * 1000);
 
-  if (dailyRow && dailyRow.jumlah >= 1) {
+  // Klaim kuota harian secara atomik: hanya satu permintaan yang berhasil menyisipkan kunci harian.
+  const dailyInserted = await db
+    .insert(rateLimit)
+    .values({ kunci: dailyKey, jumlah: 1, kedaluwarsaPada: dailyExpireAt })
+    .onConflictDoNothing({ target: rateLimit.kunci })
+    .returning();
+
+  if (dailyInserted.length === 0) {
     return {
       allowed: false,
       kode: "BATAS_HARIAN",
@@ -72,35 +77,8 @@ export async function checkAndConsumeRateLimit(
     };
   }
 
+  // Klaim kuota per jam secara atomik.
   const [hourlyRow] = await db
-    .select({ jumlah: rateLimit.jumlah })
-    .from(rateLimit)
-    .where(and(eq(rateLimit.kunci, hourlyKey), gt(rateLimit.kedaluwarsaPada, now)))
-    .limit(1);
-
-  if (hourlyRow && hourlyRow.jumlah >= HOURLY_MAX) {
-    return {
-      allowed: false,
-      kode: "TERLALU_SERING",
-      retryAfter: secondsUntilNextHour(now),
-    };
-  }
-
-  const dailyExpireAt = new Date(now.getTime() + secondsUntilNextJakartaMidnight(now) * 1000);
-  const hourlyExpireAt = new Date(now.getTime() + secondsUntilNextHour(now) * 1000);
-
-  await db
-    .insert(rateLimit)
-    .values({ kunci: dailyKey, jumlah: 1, kedaluwarsaPada: dailyExpireAt })
-    .onConflictDoUpdate({
-      target: rateLimit.kunci,
-      set: {
-        jumlah: sql`${rateLimit.jumlah} + 1`,
-        kedaluwarsaPada: dailyExpireAt,
-      },
-    });
-
-  await db
     .insert(rateLimit)
     .values({ kunci: hourlyKey, jumlah: 1, kedaluwarsaPada: hourlyExpireAt })
     .onConflictDoUpdate({
@@ -109,7 +87,22 @@ export async function checkAndConsumeRateLimit(
         jumlah: sql`${rateLimit.jumlah} + 1`,
         kedaluwarsaPada: hourlyExpireAt,
       },
-    });
+    })
+    .returning();
+
+  if ((hourlyRow?.jumlah ?? 0) > HOURLY_MAX) {
+    // Kembalikan kuota harian yang baru saja diklaim dan turunkan penghitung jam agar tidak bocor.
+    await db.delete(rateLimit).where(eq(rateLimit.kunci, dailyKey));
+    await db
+      .update(rateLimit)
+      .set({ jumlah: sql`GREATEST(0, ${rateLimit.jumlah} - 1)` })
+      .where(eq(rateLimit.kunci, hourlyKey));
+    return {
+      allowed: false,
+      kode: "TERLALU_SERING",
+      retryAfter: secondsUntilNextHour(now),
+    };
+  }
 
   return { allowed: true };
 }

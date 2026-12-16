@@ -321,7 +321,7 @@ function Langkah1({
             </select>
           </PilihWrap>
           {cobaLanjut && !kantor && <PesanGalat>Pilih kantor dulu.</PesanGalat>}
-          <p className="mt-2 text-[13px] text-muted">Kantor di lima kota DKI Jakarta. Data kantor Jakarta Timur dan Jakarta Selatan masih simulasi.</p>
+          <p className="mt-2 text-[13px] text-muted">Kantor di lima kota DKI Jakarta. Alamat dan koordinat sudah dicek; indeks laporan awal masih menggunakan data simulasi.</p>
         </div>
       )}
 
