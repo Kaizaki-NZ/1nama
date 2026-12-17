@@ -17,6 +17,8 @@ Folder ini berisi dokumen perencanaan produk, arsitektur informasi, arsitektur f
 | 08 | [Keputusan](08-keputusan.md) | Catatan keputusan produk dan arsitektur |
 | 09 | [Tugas backend](09-tugas-backend.md) | Spesifikasi implementasi backend, privasi, dan verifikasi |
 | 10 | [Penyampaian dan gulir](10-penyampaian-dan-gulir.md) | Perancangan alur narasi Beranda dan koreografi gulir |
+| — | [HANDOFF-frontend.md](HANDOFF-frontend.md) | Serah terima `web/`: keadaan kode, sisa pekerjaan, jebakan, dan riwayat perubahan (diperbarui di setiap perubahan `web/`) |
+| — | [HANDOFF-fitur-v1.2-fe.md](HANDOFF-fitur-v1.2-fe.md) | Spesifikasi frontend untuk API v1.2.0 (semua sudah dibangun) |
 | — | [api/seed-kantor-dki.json](api/seed-kantor-dki.json) | Data seed 21 kantor layanan DKI Jakarta (sinkron dengan `web/scripts/seed-kantor.mts`) |
 
 Dokumen produk awal dan rujukan skenario demo juri berada di [`../docs/`](../docs/README.md), sedangkan rujukan desain berada di [`../design/`](../design/README.md).

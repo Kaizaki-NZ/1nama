@@ -14,18 +14,18 @@ interface Tanya {
 const TANYA: Tanya[] = [
   {
     tanya: "Beda satu huruf, harus sidang?",
-    jawab: "Tidak. Salah tulis seperti spasi, ejaan lama, atau satu huruf cukup dibetulkan di Dukcapil atau sekolah.",
+    jawab: "Tidak. Sidang hanya bila beda kata.",
     visual: (
-      <p className="flex flex-wrap gap-2">
+      <p className="flex flex-wrap justify-center gap-2">
         <Chip tone="ok">Pembetulan</Chip>
-        <Chip tone="court">Sidang PN hanya bila beda kata</Chip>
+        <Chip tone="court">PN bila beda kata</Chip>
       </p>
     ),
     tautan: { href: "/tentang#dukcapil", label: "Jalur Dukcapil" },
   },
   {
     tanya: "Ke kantor mana dulu?",
-    jawab: "Acuan dibereskan dulu, baru dokumen lain. Urutan kantor disusun di peta, lengkap dengan jaraknya.",
+    jawab: "Acuan dulu, baru dokumen lain.",
     visual: (
       <svg viewBox="0 0 200 60" className="h-[60px] w-[200px]" aria-hidden="true" focusable="false">
         <path d="M30 50 H 170" className="stroke-steel" strokeWidth="2" strokeDasharray="2 6" strokeLinecap="round" fill="none" />
@@ -37,13 +37,18 @@ const TANYA: Tanya[] = [
   },
   {
     tanya: "Bayar berapa?",
-    jawab: "Layanan dokumen kependudukan tidak dipungut biaya (UU 24/2013 Pasal 79A).",
-    visual: <p className="font-mono text-[40px] font-semibold leading-none">Rp 0</p>,
+    jawab: "Gratis untuk dokumen kependudukan.",
+    visual: (
+      <p className="flex flex-col items-center gap-2">
+        <span className="font-mono text-[40px] font-semibold leading-none">Rp 0</span>
+        <span className="text-[12px] text-muted">UU 24/2013 Pasal 79A</span>
+      </p>
+    ),
     tautan: { href: "/tentang#dukcapil", label: "Dasar hukumnya" },
   },
   {
     tanya: "Berkas apa saja yang dibawa?",
-    jawab: "Checklist per kantor, ditambah draf surat permohonan dan SPTJM yang tinggal dicetak.",
+    jawab: "Checklist per kantor dan draf surat.",
     visual: (
       <ul className="space-y-1 text-[14px]">
         {["KTP-el asli", "Kartu Keluarga asli", "Draf surat permohonan"].map((b) => (
@@ -58,18 +63,18 @@ const TANYA: Tanya[] = [
   },
   {
     tanya: "Keburu sebelum tenggat?",
-    jawab: "Perkiraan selesai dihitung dari waktu proses resmi tiap kantor, dalam hari kerja.",
+    jawab: "Dihitung dalam hari kerja.",
     visual: (
-      <p className="flex flex-wrap items-center gap-2 text-[14px]">
+      <p className="flex items-center gap-2">
         <Chip tone="ok">Keburu</Chip>
-        <span className="text-muted">contoh: 2 langkah, selesai sebelum tenggat CPNS</span>
+        <span className="text-[12px] text-muted">contoh</span>
       </p>
     ),
     tautan: { href: "/cek/rute?contoh=a", label: "Lihat contoh tenggat" },
   },
   {
     tanya: "Kalau dimintai uang?",
-    jawab: "Laporkan tanpa nama, cukup dengan pilihan. Indeks warga untuk kantor itu ikut berubah.",
+    jawab: "Cukup memilih, tanpa nama.",
     visual: (
       <p className="flex items-baseline gap-2 font-mono">
         <span className="text-[28px] font-semibold">92%</span>
@@ -95,7 +100,7 @@ export function PertanyaanWarga() {
             sebelum ke kantor.
           </h2>
           <p className="max-w-[460px] text-[16px] leading-[1.6] text-muted md:text-[17px]" data-reveal>
-            Jawaban singkatnya ada di sini. Jawaban untuk namamu sendiri muncul setelah kamu memeriksa dokumenmu.
+            Jawaban untuk namamu muncul setelah dokumenmu diperiksa.
           </p>
         </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
