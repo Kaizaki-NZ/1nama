@@ -31,8 +31,14 @@ export function LangkahAlur() {
   const terisi = (Object.values(names) as (string | undefined)[]).filter((v) => tidy(v)).length;
   const siap = terisi >= 2 && setuju;
 
+  const padat = pathname === "/cek/rute";
+
   return (
-    <nav aria-label="Langkah Cek Nama" className="page-gutter page-max pt-6 md:pt-8" data-no-print>
+    <nav
+      aria-label="Langkah Cek Nama"
+      className={`page-gutter page-max ${padat ? "pt-3 pb-3 md:pt-4 md:pb-3" : "pt-6 md:pt-8"}`}
+      data-no-print
+    >
       <ol className="grid grid-cols-4 gap-2 md:gap-3">
         {FLOW.map((s, i) => {
           const aktif = i === step;

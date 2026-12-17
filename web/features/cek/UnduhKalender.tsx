@@ -12,12 +12,14 @@ export function UnduhKalender({
   kota,
   libur,
   tenggat,
+  ikonSaja = false,
   className = "",
 }: {
   steps: Step[];
   kota: KotaId;
   libur: ReadonlySet<string>;
   tenggat: string | null;
+  ikonSaja?: boolean;
   className?: string;
 }) {
   if (!steps.length) return null;
@@ -29,10 +31,27 @@ export function UnduhKalender({
     const a = document.createElement("a");
     a.href = url;
     a.download = "satu-nama-pengingat.ics";
-    document.body.append(a);
+    document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  if (ikonSaja) {
+    return (
+      <button
+        type="button"
+        onClick={unduh}
+        aria-label="Simpan pengingat ke kalender (.ics)"
+        title="Simpan pengingat ke kalender (.ics, dibuat lokal di perangkatmu)"
+        className={`grid size-12 shrink-0 place-items-center rounded-full border border-line bg-panel text-text transition-colors hover:border-steel hover:bg-panel-2 ${className}`}
+      >
+        <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+          <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+          <path d="M3 8.5h14M7 2.5v4M13 2.5v4M10 11v4M8 13l2 2 2-2" />
+        </svg>
+      </button>
+    );
   }
 
   return (

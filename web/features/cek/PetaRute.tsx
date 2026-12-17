@@ -41,6 +41,9 @@ export default function PetaRute(props: {
   sinyalFokus?: number;
   gayaPeta?: GayaPeta;
   opsiSatelit?: OpsiSatelit;
+  /** Ruang kiri & atas yang tertutup panel mengambang (px) agar pin & rute terpusat di area peta yang terlihat. */
+  paddingKiri?: number;
+  paddingAtas?: number;
 }) {
   if (!usePetaTerpasang()) return <div className="size-full bg-panel-2" aria-hidden="true" />;
   return <IsiPetaRute {...props} />;
@@ -57,6 +60,8 @@ function IsiPetaRute({
   sinyalFokus = 0,
   gayaPeta = "osm",
   opsiSatelit,
+  paddingKiri = 0,
+  paddingAtas = 56,
 }: {
   henti: Henti[];
   aktif: number | null;
@@ -68,6 +73,9 @@ function IsiPetaRute({
   sinyalFokus?: number;
   gayaPeta?: GayaPeta;
   opsiSatelit?: OpsiSatelit;
+  /** Ruang kiri & atas yang tertutup panel mengambang (px) agar pin & rute terpusat di area peta yang terlihat. */
+  paddingKiri?: number;
+  paddingAtas?: number;
 }) {
   const ruas = useMemo(() => ruteUrut(henti.map((h) => h.id)), [henti]);
   const lokasi = useMemo(() => new Map(henti.map((h) => [h.id, h.lokasi])), [henti]);
@@ -107,11 +115,19 @@ function IsiPetaRute({
       zoom={13}
       minZoom={5}
       maxZoom={18}
+      zoomControl={false}
       className={`peta-ubin size-full${gayaPeta !== "osm" ? " peta-ubin-asli" : ""}`}
       attributionControl
     >
       <UbinOsm pesan="Daftar langkah dan alamat kantor tetap bisa dipakai." gaya={gayaPeta} opsiSatelit={opsiSatelit} />
-      <Kamera titik={titikKamera} kunci={kunciKamera} fokusTunggal={typeof fokus === "number"} />
+      <Kamera
+        titik={titikKamera}
+        kunci={kunciKamera}
+        fokusTunggal={typeof fokus === "number"}
+        paddingKiri={paddingKiri}
+        paddingAtas={paddingAtas}
+      />
+      <TombolZoom />
       {/* Jika rute multi-moda/jalan raya sudah siap, tampilkan garis multi-segmen; jika belum, tampilkan garis lurus cadangan. */}
       {lokasiWarga && opsiAktif ? (
         <LapisRuteMultiModa opsi={opsiAktif} />
@@ -180,21 +196,80 @@ function Pin({ h, aktif, onPilih }: { h: Henti; aktif: boolean; onPilih: (nomor:
   );
 }
 
-function Kamera({ titik, kunci, fokusTunggal }: { titik: Titik[]; kunci: string; fokusTunggal: boolean }) {
+function TombolZoom() {
+  const map = useMap();
+  return (
+    <div
+      onDoubleClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+      className="pointer-events-auto absolute right-3 bottom-24 z-[500] flex flex-col overflow-hidden rounded-full border border-line bg-panel/95 shadow-card backdrop-blur-md"
+    >
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          map.zoomIn();
+        }}
+        aria-label="Perbesar peta"
+        className="grid size-10 place-items-center text-[18px] leading-none font-medium text-text transition-colors hover:bg-panel-2"
+      >
+        +
+      </button>
+      <span aria-hidden="true" className="h-px bg-line" />
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          map.zoomOut();
+        }}
+        aria-label="Perkecil peta"
+        className="grid size-10 place-items-center text-[18px] leading-none font-medium text-text transition-colors hover:bg-panel-2"
+      >
+        −
+      </button>
+    </div>
+  );
+}
+
+function Kamera({
+  titik,
+  kunci,
+  fokusTunggal,
+  paddingKiri,
+  paddingAtas,
+}: {
+  titik: Titik[];
+  kunci: string;
+  fokusTunggal: boolean;
+  paddingKiri: number;
+  paddingAtas: number;
+}) {
   const map = useMap();
   const pertama = useRef(true);
+  const padRef = useRef({ kiri: paddingKiri, atas: paddingAtas });
+  useEffect(() => {
+    padRef.current = { kiri: paddingKiri, atas: paddingAtas };
+  }, [paddingKiri, paddingAtas]);
 
   useEffect(() => {
     if (!titik.length) return;
     map.stop();
     map.invalidateSize({ animate: false });
+    const { kiri, atas } = padRef.current;
     const tanpaAnim = pertama.current || kurangiGerak();
     if (fokusTunggal && titik.length === 1) {
-      if (tanpaAnim) map.setView(titik[0]!, 15, { animate: false });
-      else map.flyTo(titik[0]!, 15, { duration: 0.65 });
+      const zoom = 15;
+      const geser = L.point(kiri / 2, atas / 2);
+      const pusat = map.unproject(map.project(titik[0]!, zoom).subtract(geser), zoom);
+      if (tanpaAnim) map.setView(pusat, zoom, { animate: false });
+      else map.flyTo(pusat, zoom, { duration: 0.65 });
     } else {
       const batas = L.latLngBounds(titik);
-      const opsi = { padding: L.point(44, 44), maxZoom: 15 };
+      const opsi = {
+        paddingTopLeft: L.point(kiri + 36, atas + 32),
+        paddingBottomRight: L.point(48, 72),
+        maxZoom: 15,
+      };
       if (tanpaAnim) map.fitBounds(batas, { ...opsi, animate: false });
       else map.flyToBounds(batas, { ...opsi, duration: 0.7 });
     }
