@@ -118,7 +118,7 @@ export function PanelRute({
 
   if (!henti.length) return null;
 
-  const kelasKiriDesktop = desktop && sidebarBuka ? "left-[408px] xl:left-[428px]" : "left-3.5";
+  const kelasKiriDesktop = desktop && sidebarBuka ? "left-[408px] xl:left-[428px]" : "left-2 md:left-3.5";
 
   return (
     <div className="relative isolate size-full overflow-hidden bg-panel-2" data-lenis-prevent>
@@ -139,7 +139,7 @@ export function PanelRute({
 
       {/* Bar Atas Mengambang: Lokasi, Halte, & Fokus Kamera */}
       <div
-        className={`pointer-events-none absolute top-3.5 right-3.5 z-[510] flex flex-wrap items-start justify-between gap-2 transition-[left] duration-300 ${kelasKiriDesktop}`}
+        className={`pointer-events-none absolute top-2.5 right-2 z-[510] flex flex-wrap items-start justify-between gap-1.5 transition-[left] duration-300 md:top-3.5 md:right-3.5 md:gap-2 ${kelasKiriDesktop}`}
       >
         <div className="flex flex-wrap items-center gap-1.5">
           {slotKiriAtas && <div className="pointer-events-auto">{slotKiriAtas}</div>}
@@ -148,7 +148,7 @@ export function PanelRute({
               type="button"
               onClick={statusLokasi === "aktif" ? onMatikanLokasi : onAktifLokasi}
               aria-pressed={statusLokasi === "aktif"}
-              className={`pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium shadow-card backdrop-blur-md transition-colors ${
+              className={`pointer-events-auto inline-flex h-10 items-center gap-1 rounded-full border px-2.5 text-[12.5px] font-medium shadow-card backdrop-blur-md transition-[color,background-color,border-color,transform] active:scale-[0.97] sm:gap-1.5 sm:px-3.5 sm:text-[13px] ${
                 statusLokasi === "aktif"
                   ? "border-brand-strong bg-brand-strong text-bg"
                   : "border-line bg-panel/95 text-text hover:border-steel"
@@ -168,7 +168,7 @@ export function PanelRute({
               onClick={() => setTampilTransit((v) => !v)}
               aria-pressed={tampilTransit}
               title="Tampilkan halte dan stasiun terdekat"
-              className={`pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium shadow-card backdrop-blur-md transition-colors ${
+              className={`pointer-events-auto inline-flex size-10 items-center justify-center gap-1.5 rounded-full border text-[13px] font-medium shadow-card backdrop-blur-md transition-[color,background-color,border-color,transform] active:scale-[0.97] sm:w-auto sm:px-3 ${
                 tampilTransit
                   ? "border-steel bg-panel/95 text-text"
                   : "border-line bg-panel/80 text-muted hover:border-steel hover:text-text"
@@ -190,14 +190,14 @@ export function PanelRute({
           <div
             role="group"
             aria-label="Fokus kamera peta"
-            className="pointer-events-auto inline-flex items-center gap-0.5 rounded-full border border-line bg-panel/95 p-1 shadow-card backdrop-blur-md"
+            className="pointer-events-auto inline-flex items-center gap-0.5 rounded-full border border-line bg-panel/95 p-0.5 shadow-card backdrop-blur-md sm:p-1"
           >
             {lokasiWarga && (
               <button
                 type="button"
                 onClick={() => onFokus("semua")}
                 aria-pressed={fokus === "semua"}
-                className={`h-8 rounded-full px-2.5 text-[13px] font-medium transition-colors ${
+                className={`h-10 rounded-full px-2.5 text-[12.5px] font-medium transition-colors sm:text-[13px] md:h-8 ${
                   fokus === "semua" ? "bg-brand-strong text-bg" : "text-muted hover:text-text"
                 }`}
               >
@@ -209,7 +209,7 @@ export function PanelRute({
                 type="button"
                 onClick={() => onFokus("kantor")}
                 aria-pressed={fokus === "kantor"}
-                className={`h-8 rounded-full px-2.5 text-[13px] font-medium transition-colors ${
+                className={`h-10 rounded-full px-2.5 text-[12.5px] font-medium transition-colors sm:text-[13px] md:h-8 ${
                   fokus === "kantor" ? "bg-brand-strong text-bg" : "text-muted hover:text-text"
                 }`}
               >
@@ -227,7 +227,7 @@ export function PanelRute({
                 }}
                 aria-label={`Fokus ke Langkah ${h.nomor}: ${h.nama}`}
                 aria-pressed={fokus === h.nomor}
-                className={`grid size-8 place-items-center rounded-full text-[13px] font-semibold transition-colors ${
+                className={`grid size-10 place-items-center rounded-full text-[13px] font-semibold transition-colors md:size-8 ${
                   fokus === h.nomor ? "bg-accent text-on-accent" : "text-text hover:bg-panel-2"
                 }`}
               >
@@ -284,7 +284,7 @@ export function PanelRute({
                 type="button"
                 onClick={() => setDetailBuka((v) => !v)}
                 aria-expanded={detailBuka}
-                className="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-panel/95 px-3.5 text-[13px] font-medium text-text shadow-card backdrop-blur-md transition-colors hover:border-steel"
+                className="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-panel/95 px-3.5 text-[13px] font-medium text-text shadow-card backdrop-blur-md transition-[border-color,transform] hover:border-steel active:scale-[0.97]"
               >
                 <span>{detailBuka ? "Tutup tahap" : "Detail rute"}</span>
                 <svg
@@ -382,7 +382,7 @@ export function PanelRute({
                 ? `Jarak ke ${henti[0].nama}: ±${formatJarak(opsiTerpilih?.jarakTotalM ?? jarakKeAwal)}`
                 : "Buka navigasi di Google Maps"
             }
-            className="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-panel/95 px-3.5 text-[13px] font-medium text-text shadow-card backdrop-blur-md transition-colors hover:border-steel"
+            className="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-panel/95 px-3.5 text-[13px] font-medium text-text shadow-card backdrop-blur-md transition-[border-color,transform] hover:border-steel active:scale-[0.97]"
           >
             <svg viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M10 2.5 17 17l-7-3.2L3 17z" />

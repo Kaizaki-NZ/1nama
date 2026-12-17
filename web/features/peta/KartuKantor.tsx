@@ -71,6 +71,7 @@ export function KartuKantor({
   jarakM = null,
   bayangan = false,
   ruteLokal,
+  heading = "h3",
 }: {
   k: KantorPeta;
   onLapor: (id: string) => void;
@@ -81,7 +82,9 @@ export function KartuKantor({
   jarakM?: number | null;
   bayangan?: boolean;
   ruteLokal?: HasilRuteLokasiku;
+  heading?: "h2" | "h3";
 }) {
+  const Heading = heading;
   const [detail, setDetail] = useState(false);
   const idDetail = useId();
   const reduce = useReducedMotion();
@@ -131,7 +134,7 @@ export function KartuKantor({
         )}
       </div>
 
-      <h3 className="mt-3 text-[18px] leading-snug font-semibold text-balance">{k.nama}</h3>
+      <Heading className="mt-3 text-[18px] leading-snug font-semibold text-balance">{k.nama}</Heading>
       <p className="mt-1 text-[14px] text-muted">{LAYANAN_KANTOR[k.jenis]}</p>
 
       <div className="mt-4 space-y-2">
@@ -176,7 +179,7 @@ export function KartuKantor({
         aria-expanded={detail}
         aria-controls={idDetail}
         onClick={() => setDetail((v) => !v)}
-        className="mt-4 inline-flex items-center gap-1 rounded-full text-[14px] font-medium text-accent-text underline-offset-4 hover:underline"
+        className="-ml-1 mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-1 text-[14px] font-medium text-accent-text underline-offset-4 hover:underline active:opacity-75"
       >
         {detail ? "Tutup detail" : "Lihat detail"}
         <motion.svg

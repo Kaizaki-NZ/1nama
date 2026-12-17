@@ -81,8 +81,14 @@ export function Cerita() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const el = root.current!;
         const q = gsap.utils.selector(el);
+        const beda = q('[data-cerita-kartu] [data-cell="sub"], [data-cerita-kartu] [data-cell="gap"], [data-cerita-kartu] [data-cell="ins"]');
+
+        // Baca gaya terhitung sebelum menulis kelas/gaya ke DOM agar tidak memicu forced reflow.
+        const gaya = (e: Element | undefined) => (e ? { bg: getComputedStyle(e).backgroundColor, fg: getComputedStyle(e).color } : null);
+        const biasa = gaya(q('[data-cerita-kartu] [data-cell="same"]')[0]);
+        const menyala = gaya(beda[0]);
+
         el.classList.add("cerita-aktif");
-        ScrollTrigger.refresh();
 
         const hero = q("[data-bab-hero]")[0]!;
         const peta = q("[data-cerita-peta]")[0]!;
@@ -95,7 +101,6 @@ export function Cerita() {
         const label = q("[data-label-kota]");
         const garis = q("[data-cerita-rute]")[0];
         const pinContoh = q("[data-pin-contoh]");
-        const beda = q('[data-cerita-kartu] [data-cell="sub"], [data-cerita-kartu] [data-cell="gap"], [data-cerita-kartu] [data-cell="ins"]');
         const catatan = q("[data-cerita-catatan]");
         const jalur = q("[data-cerita-jalur]");
         const biaya = q("[data-cerita-biaya]")[0]!;
@@ -104,9 +109,6 @@ export function Cerita() {
         const baris = q("[data-cerita-baris]");
         const cap = q("[data-cerita-cap]")[0];
 
-        const gaya = (e: Element | undefined) => (e ? { bg: getComputedStyle(e).backgroundColor, fg: getComputedStyle(e).color } : null);
-        const biasa = gaya(q('[data-cerita-kartu] [data-cell="same"]')[0]);
-        const menyala = gaya(beda[0]);
         const rupiah = new Intl.NumberFormat("id-ID");
         const nilai = { v: 150000 };
         const tulis = () => {

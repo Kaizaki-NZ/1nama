@@ -32,7 +32,7 @@ export function TabBar() {
                 <Link
                   href={t.href}
                   aria-current={on ? "page" : undefined}
-                  className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[12px] transition-colors ${
+                  className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[12px] transition-[color,background-color,transform] duration-100 ease-out select-none [-webkit-touch-callout:none] active:scale-[0.95] active:bg-panel-2/60 ${
                     on ? "font-medium text-text" : "text-muted hover:text-text"
                   }`}
                 >

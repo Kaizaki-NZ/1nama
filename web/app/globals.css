@@ -121,6 +121,32 @@
     background: var(--c-bg);
     color: var(--c-text);
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  [role="button"],
+  [role="radio"],
+  [role="tab"],
+  summary {
+    touch-action: manipulation;
+  }
+  button,
+  [role="button"],
+  [role="radio"],
+  [role="tab"],
+  summary {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Cegah auto-zoom paksa iOS Safari saat kolom input/select difokuskan di layar sentuh. */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
   body {
     font-family: var(--font-sans);
@@ -464,9 +490,16 @@ html.lenis body {
 }
 .pin-bentuk { fill: var(--pin); stroke: var(--c-panel); stroke-width: 2.5; }
 .pin-ikon { fill: none; stroke: var(--pin-ikon); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.leaflet-marker-icon:hover .pin-kantor,
 .leaflet-marker-icon:focus-visible .pin-kantor {
   transform: scale(1.15);
+}
+@media (hover: hover) and (pointer: fine) {
+  .leaflet-marker-icon:hover .pin-kantor {
+    transform: scale(1.15);
+  }
+  .leaflet-marker-icon:hover .pin-terpilih {
+    transform: scale(1.35);
+  }
 }
 .pin-sesuai { --pin: var(--c-ok); --pin-ikon: var(--c-panel); }
 .pin-perhatian { --pin: var(--c-warn); --pin-ikon: var(--c-panel); }
@@ -480,7 +513,6 @@ html.lenis body {
   filter: drop-shadow(0 6px 8px color-mix(in oklab, var(--c-text) 40%, transparent));
   animation: pin-pilih 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-.leaflet-marker-icon:hover .pin-terpilih { transform: scale(1.35); }
 /* Pin contoh di legenda: tanpa animasi masuk. */
 .pin-diam { animation: none; }
 @keyframes pin-masuk {

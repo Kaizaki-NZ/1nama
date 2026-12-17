@@ -76,8 +76,8 @@ function Lapisan({ onTutup, children }: { onTutup: () => void; children: (judulI
         <motion.div
           className={
             lebar
-              ? "pointer-events-auto max-h-[88dvh] w-[520px] max-w-full overflow-y-auto rounded-[20px] bg-panel p-6 shadow-card"
-              : "pointer-events-auto max-h-[92dvh] w-full overflow-y-auto rounded-t-[24px] bg-panel px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 shadow-card"
+              ? "pointer-events-auto max-h-[88dvh] w-[520px] max-w-full overflow-y-auto overscroll-contain rounded-[20px] bg-panel p-6 shadow-card"
+              : "pointer-events-auto max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] bg-panel px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 shadow-card"
           }
           initial={lebar ? { opacity: 0, scale: 0.96, y: 12 } : { y: "100%" }}
           animate={lebar ? { opacity: 1, scale: 1, y: 0 } : { y: 0 }}

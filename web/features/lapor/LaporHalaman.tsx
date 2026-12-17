@@ -3,18 +3,25 @@
 import { motion } from "motion/react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useId } from "react";
-import { useCekHydrated } from "@/stores/use-hydrated";
+import { Suspense, useEffect, useId, useState } from "react";
 import { LaporWizard } from "./LaporWizard";
+
+function KantorDariUrl({ onKantor }: { onKantor: (kantor: string | null) => void }) {
+  const kantor = useSearchParams().get("kantor");
+  useEffect(() => {
+    onKantor(kantor);
+  }, [kantor, onKantor]);
+  return null;
+}
 
 /*
  * /lapor sebagai halaman sendiri (dibuka dari navigasi, Beranda, atau tautan langsung).
  * Desktop: kartu di tengah di atas peta yang diredupkan, seperti frame "Lapor · Modal — Desktop".
  * Ponsel: halaman penuh. ?kantor=<id> memilih kantor; tanpa itu warga memilih sendiri.
+ * Pembacaan ?kantor= dipisah ke Suspense kecil agar isi utama wizard langsung terlukis dari HTML awal (LCP cepat).
  */
 export function LaporHalaman() {
-  const ready = useCekHydrated();
-  const kantor = useSearchParams().get("kantor");
+  const [kantor, setKantor] = useState<string | null>(null);
   const router = useRouter();
   const judulId = useId();
 
@@ -25,6 +32,9 @@ export function LaporHalaman() {
 
   return (
     <div className="relative md:min-h-[calc(100dvh-72px)]">
+      <Suspense fallback={null}>
+        <KantorDariUrl onKantor={setKantor} />
+      </Suspense>
       <div className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block" aria-hidden="true">
         <Image src="/img/peta-rute-terang.jpg" alt="" fill sizes="100vw" className="object-cover opacity-70 [[data-tema=gelap]_&]:hidden" />
         <Image src="/img/peta-rute-gelap.jpg" alt="" fill sizes="100vw" className="hidden object-cover opacity-70 [[data-tema=gelap]_&]:block" />
@@ -33,13 +43,13 @@ export function LaporHalaman() {
       </div>
       <div className="page-gutter relative py-6 md:grid md:min-h-[calc(100dvh-72px)] md:place-items-center md:py-12">
         <motion.div
-          initial={{ opacity: 0, y: 24, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ type: "spring", visualDuration: 0.45, bounce: 0.12 }}
+          initial={{ opacity: 0.01, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}
           className="mx-auto w-full max-w-[520px] md:rounded-[20px] md:bg-panel md:p-6 md:shadow-card"
           style={{ viewTransitionName: "judul-layar" }}
         >
-          {ready ? <LaporWizard kantorAwal={kantor} onTutup={tutup} judulId={judulId} /> : <div className="min-h-[420px]" aria-busy="true" />}
+          <LaporWizard kantorAwal={kantor} onTutup={tutup} judulId={judulId} />
         </motion.div>
       </div>
     </div>

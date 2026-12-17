@@ -128,7 +128,7 @@ export function CobaSendiri() {
                     id={idDok}
                     value={dok}
                     onChange={(e) => setDok(e.target.value as DokLain)}
-                    className="h-9 rounded-[8px] border border-field bg-bg px-2 text-[15px] font-medium"
+                    className="h-10 rounded-[8px] border border-field bg-bg px-2.5 text-[16px] font-medium"
                   >
                     {(Object.keys(DOK) as DokLain[]).map((d) => (
                       <option key={d} value={d}>

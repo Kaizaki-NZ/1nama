@@ -64,7 +64,7 @@ export function Rute() {
     setSinyalFokus((n) => n + 1);
   });
   const { libur, aktif: liburAktif } = useLibur();
-  const lebar = useSyncExternalStore(langganLebar, () => window.matchMedia(MQ_LEBAR).matches, () => true);
+  const lebar = useSyncExternalStore(langganLebar, () => window.matchMedia(MQ_LEBAR).matches, () => false);
 
   const kantor = kantorDi(kota);
   const mpp = kantor?.find((k) => k.jenis === "mpp") ?? null;
@@ -403,7 +403,7 @@ export function Rute() {
                               <Link
                                 href={`/cek/berkas?langkah=${nomor}`}
                                 transitionTypes={["nav-forward"]}
-                                className="inline-flex min-h-9 items-center text-text underline-offset-4 hover:underline"
+                                className="inline-flex min-h-11 items-center text-text underline-offset-4 hover:underline md:min-h-9"
                               >
                                 Berkas ({s.docs.map(shortOf).join(", ")}) →
                               </Link>
@@ -412,7 +412,7 @@ export function Rute() {
                                   href={mapsLangkah}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex min-h-9 items-center text-muted underline-offset-4 hover:text-text hover:underline"
+                                  className="inline-flex min-h-11 items-center text-muted underline-offset-4 hover:text-text hover:underline md:min-h-9"
                                 >
                                   Maps ↗
                                   <span className="sr-only"> ke {k.nama} (tab baru)</span>
@@ -422,7 +422,7 @@ export function Rute() {
 
                             {/* Detail sekunder terlipat: cuaca, transit, hak warga, lapor, & sumber */}
                             <details className="group border-t border-line/70 pt-2">
-                              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+                              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-muted hover:text-text md:min-h-9 [&::-webkit-details-marker]:hidden">
                                 <span>Cuaca, transit &amp; hak warga</span>
                                 <svg
                                   viewBox="0 0 16 16"
@@ -442,13 +442,13 @@ export function Rute() {
                                 <DaftarTransit transit={k.transit} />
                                 <div className="flex flex-wrap items-center gap-3">
                                   <TombolHakWarga jenis={s.office} kantorId={k.id} />
-                                  <button
-                                    type="button"
-                                    onClick={() => setLaporKantor(k.id)}
-                                    className="inline-flex min-h-9 items-center text-[13px] font-medium text-accent-text underline-offset-4 hover:underline"
-                                  >
-                                    Lapor pengalaman
-                                  </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setLaporKantor(k.id)}
+                                      className="inline-flex min-h-11 items-center text-[13px] font-medium text-accent-text underline-offset-4 hover:underline md:min-h-9"
+                                    >
+                                      Lapor pengalaman
+                                    </button>
                                 </div>
                                 <SourceNote sumber={k.sumber} dicekPada={k.dicekPada} />
                               </div>
@@ -573,7 +573,7 @@ export function Rute() {
               />
               {ruteDariWarga.terpilih && (
                 <details className="group mt-2">
-                  <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-text [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-text [&::-webkit-details-marker]:hidden">
                     <span>Detail tahap {ruteDariWarga.terpilih.judul}</span>
                     <svg
                       viewBox="0 0 16 16"

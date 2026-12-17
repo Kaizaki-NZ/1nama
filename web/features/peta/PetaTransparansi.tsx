@@ -371,7 +371,7 @@ export function PetaTransparansi() {
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[500] p-3">
                   <AnimatePresence mode="wait" initial={false}>
                     {kantorTerpilih && panelKananBuka ? (
-                      <motion.div key={kantorTerpilih.id} {...naik()} className="pointer-events-auto max-h-[60dvh] overflow-y-auto rounded-card" data-lenis-prevent>
+                      <motion.div key={kantorTerpilih.id} {...naik()} className="pointer-events-auto max-h-[60dvh] overflow-y-auto overscroll-contain rounded-card" data-lenis-prevent>
                         <KartuKantor
                           k={kantorTerpilih}
                           jarakM={jarakPerId?.get(kantorTerpilih.id) ?? null}
@@ -380,6 +380,7 @@ export function PetaTransparansi() {
                           onTutup={() => setTerpilih(null)}
                           ruteLokal={lokasi.posisi ? ruteKeTerpilih : undefined}
                           bayangan
+                          heading="h2"
                         />
                       </motion.div>
                     ) : kantorTerpilih && !panelKananBuka ? (
@@ -404,7 +405,7 @@ export function PetaTransparansi() {
                           type="button"
                           onClick={() => setTerpilih(null)}
                           aria-label="Tutup pilihan kantor dan rute"
-                          className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-panel-2 hover:text-text"
+                          className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-panel-2 hover:text-text active:scale-95"
                         >
                           <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true">
                             <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -424,7 +425,7 @@ export function PetaTransparansi() {
                             type="button"
                             onClick={() => setPanelKiriBuka(false)}
                             aria-label="Sembunyikan ringkasan peta"
-                            className="-mr-1 grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-panel-2 hover:text-text"
+                            className="-mr-1.5 grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-panel-2 hover:text-text active:scale-95"
                           >
                             <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                               <path d="M5 8l5 5 5-5" />
@@ -648,7 +649,7 @@ function CatatanData({ className = "" }: { className?: string }) {
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <Chip tone="simulasi">Data simulasi</Chip>
-      <Link href="/tentang#metodologi" className="text-[13px] text-accent-text underline underline-offset-4">
+      <Link href="/tentang#metodologi" className="inline-flex min-h-10 items-center text-[13px] text-accent-text underline underline-offset-4">
         Cara hitung di Tentang &amp; Sumber
       </Link>
       <p className="w-full text-[12px] leading-[1.5] text-muted">
@@ -671,14 +672,14 @@ function TombolDaftar({ onClick, penuh = false, className = "" }: { onClick: () 
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-panel px-4 text-[14px] font-medium shadow-card transition-colors hover:border-steel ${
+      className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-panel px-4 text-[14px] font-medium shadow-card transition-[border-color,transform] hover:border-steel active:scale-[0.97] ${
         penuh ? "w-full" : ""
       } ${className}`}
     >
-      <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true">
+      <svg viewBox="0 0 20 20" className="size-4 shrink-0" aria-hidden="true">
         <path d="M4 5h12M4 10h12M4 15h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
-      Tampilkan sebagai daftar
+      <span className="truncate">{penuh ? "Lihat daftar" : "Tampilkan sebagai daftar"}</span>
     </button>
   );
 }
@@ -821,7 +822,7 @@ function Daftar({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.32, delay: reduce ? 0 : Math.min(i, 8) * 0.04, ease: [0.22, 1, 0.36, 1] }}
             >
-              <KartuKantor k={k} jarakM={jarakPerId?.get(k.id) ?? null} onLapor={onLapor} onLihatPeta={onPeta} />
+              <KartuKantor k={k} jarakM={jarakPerId?.get(k.id) ?? null} onLapor={onLapor} onLihatPeta={onPeta} heading="h2" />
             </motion.li>
           ))}
         </ul>

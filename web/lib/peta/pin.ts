@@ -7,7 +7,7 @@ import { jarakHaversineM } from "./rute";
  * jaraknya tetap sama di setiap zoom; koordinat kantor sendiri tidak diubah.
  */
 
-export const JARAK_PIN_PX = 34;
+export const JARAK_PIN_PX = 42;
 
 /** id kantor -> geser mendatar (px, negatif ke kiri). Kantor yang tidak berdekatan tidak ada di hasil. */
 export function geserPinBerdekatan(kantor: { id: string; lokasi: [number, number] }[], ambangM = 60): Map<string, number> {

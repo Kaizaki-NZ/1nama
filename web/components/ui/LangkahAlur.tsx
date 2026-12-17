@@ -88,7 +88,7 @@ export function LangkahAlur() {
                 <Link
                   href={s.href}
                   transitionTypes={i > step ? ["nav-forward"] : ["nav-back"]}
-                  className={`group ${kelas} border-line bg-panel font-medium text-text transition-[border-color,background-color] duration-150 hover:border-steel hover:bg-panel-2`}
+                  className={`group ${kelas} border-line bg-panel font-medium text-text transition-[border-color,background-color,transform] duration-150 hover:border-steel hover:bg-panel-2 active:scale-[0.98]`}
                 >
                   {isi}
                 </Link>

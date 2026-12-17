@@ -58,7 +58,14 @@ export function ProgresView() {
   const progres = useProgres((s) => s.progres);
   const [pesan, setPesan] = useState<string | null>(null);
 
-  if (!ready) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!ready) {
+    return (
+      <div className="max-w-[640px]" aria-busy="true">
+        <PageHeading sub="Progres disusun dari rute kantor hasil Cek Nama.">Pantau progres</PageHeading>
+        <div className="mt-8 h-[154px] animate-pulse rounded-[16px] border border-dashed border-line bg-panel/60" aria-hidden="true" />
+      </div>
+    );
+  }
 
   return (
     <>

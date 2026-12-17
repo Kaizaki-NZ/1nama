@@ -53,10 +53,10 @@ export function Footer({ dicekPada = "30 Nov 2026" }: { dicekPada?: string }) {
           {COLS.map((c) => (
             <div key={c.head}>
               <p className="text-[15px] font-medium">{c.head}</p>
-              <ul className="mt-2.5 space-y-1.5 text-[13.5px] text-muted">
+              <ul className="mt-2 space-y-0.5 text-[13.5px] text-muted md:mt-2.5 md:space-y-1.5">
                 {c.links.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href} className="hover:text-text">
+                    <Link href={l.href} className="inline-flex min-h-10 items-center py-1 hover:text-text md:min-h-0 md:py-0">
                       {l.label}
                     </Link>
                   </li>
@@ -66,10 +66,10 @@ export function Footer({ dicekPada = "30 Nov 2026" }: { dicekPada?: string }) {
           ))}
           <div>
             <p className="text-[15px] font-medium">Sumber resmi</p>
-            <ul className="mt-2.5 space-y-1.5 text-[13.5px] text-muted">
+            <ul className="mt-2 space-y-0.5 text-[13.5px] text-muted md:mt-2.5 md:space-y-1.5">
               {SUMBER.map((l) => (
                 <li key={l.label}>
-                  <a href={l.href} target="_blank" rel="noopener noreferrer" className="hover:text-text">
+                  <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 py-1 hover:text-text md:min-h-0 md:py-0">
                     {l.label} <span aria-hidden="true">↗</span>
                     <span className="sr-only"> (tab baru)</span>
                   </a>
@@ -79,19 +79,19 @@ export function Footer({ dicekPada = "30 Nov 2026" }: { dicekPada?: string }) {
           </div>
           <div>
             <p className="text-[15px] font-medium">Proyek</p>
-            <ul className="mt-2.5 space-y-1.5 text-[13.5px] text-muted">
+            <ul className="mt-2 space-y-0.5 text-[13.5px] text-muted md:mt-2.5 md:space-y-1.5">
               <li>
-                <Link href="/tentang" className="hover:text-text">
+                <Link href="/tentang" className="inline-flex min-h-10 items-center py-1 hover:text-text md:min-h-0 md:py-0">
                   Tentang Satu Nama
                 </Link>
               </li>
               <li>
-                <Link href="/tentang#metodologi" className="hover:text-text">
+                <Link href="/tentang#metodologi" className="inline-flex min-h-10 items-center py-1 hover:text-text md:min-h-0 md:py-0">
                   Metodologi dan sumber
                 </Link>
               </li>
               <li>
-                <Link href="/tentang#privasi" className="hover:text-text">
+                <Link href="/tentang#privasi" className="inline-flex min-h-10 items-center py-1 hover:text-text md:min-h-0 md:py-0">
                   Privasi
                 </Link>
               </li>

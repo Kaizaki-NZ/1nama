@@ -176,7 +176,7 @@ export function Diagnosis() {
                     </span>
                   </span>
                   <span className="min-w-0" aria-hidden="true">
-                    <span className="mb-1 block text-[13px] text-muted md:hidden">{r.doc.short}</span>
+                    <span className={`mb-1 block text-[13px] md:hidden ${acuanSama ? "text-text" : "text-muted"}`}>{r.doc.short}</span>
                     {pakaiBandingKata(r.kind) ? (
                       <NamaKata nama={r.name} acuan={d.referenceName ?? ""} kind={r.kind} />
                     ) : (

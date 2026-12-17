@@ -20,6 +20,7 @@ import {
   type KisaranRp,
   type Layanan,
 } from "@/lib/lapor/model";
+import { useCekHydrated } from "@/stores/use-hydrated";
 import { useMeta } from "@/stores/use-meta";
 import { SiapkanBukti } from "./SiapkanBukti";
 import { Turnstile } from "./Turnstile";
@@ -44,17 +45,21 @@ const PESAN_GALAT: Record<KodeGalat, string> = {
 type View = 0 | 1 | 2 | "terkirim" | "batas" | "gagal";
 
 export function LaporWizard({ kantorAwal, onTutup, judulId }: { kantorAwal?: string | null; onTutup: () => void; judulId: string }) {
+  const ready = useCekHydrated();
   const kantorTetap = kantorById(kantorAwal);
-  const bulanOpsi = useMemo(() => bulanPilihan(new Date()), []);
+  const bulanOpsi = useMemo(() => (ready ? bulanPilihan(new Date()) : []), [ready]);
 
-  const [kantorId, setKantorId] = useState<string>(kantorTetap?.id ?? "");
-  const [view, setView] = useState<View>(() => (kantorTetap && sudahLaporHariIni(kantorTetap.id) ? "batas" : 0));
+  const [kantorPilihan, setKantorId] = useState<string>(kantorTetap?.id ?? "");
+  const kantorId = kantorTetap?.id ?? kantorPilihan;
+  const [viewState, setView] = useState<View>(() => (ready && kantorTetap && sudahLaporHariIni(kantorTetap.id) ? "batas" : 0));
+  const view: View = viewState === 0 && ready && kantorTetap && sudahLaporHariIni(kantorTetap.id) ? "batas" : viewState;
   const [arah, setArah] = useState(1);
   const [kategori, setKategori] = useState<KategoriLaporan | null>(null);
   const [layanan, setLayanan] = useState<Layanan | null>(null);
   const [kisaran, setKisaran] = useState<KisaranRp | null>(null);
   const [lama, setLama] = useState("");
-  const [bulan, setBulan] = useState(bulanOpsi[0]!.nilai);
+  const [bulanPilihanWarga, setBulan] = useState("");
+  const bulan = bulanPilihanWarga || bulanOpsi[0]?.nilai || "";
   const [cobaLanjut, setCobaLanjut] = useState(false);
   const [mengirim, setMengirim] = useState(false);
   const [galat, setGalat] = useState<KodeGalat | null>(null);

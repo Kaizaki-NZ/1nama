@@ -60,11 +60,48 @@ for (const tema of ["terang", "gelap"] as const) {
   });
 }
 
-test("tidak ada gulir mendatar di ponsel @ponsel", async ({ page }) => {
-  for (const rute of [...RUTE_BEBAS, "/cek/diagnosis"]) {
-    await page.goto(rute);
+test("tidak ada gulir mendatar dan input < 16px di ponsel @ponsel", async ({ page }) => {
+  const cekLebarDanInput = async (rute: string) => {
     await page.waitForLoadState("networkidle");
-    const lebar = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const { lebar, inputKecil } = await page.evaluate(() => {
+      const ov = document.documentElement.scrollWidth - window.innerWidth;
+      const kecil: string[] = [];
+      for (const el of document.querySelectorAll("input, select, textarea")) {
+        const s = getComputedStyle(el);
+        if (s.display === "none" || s.visibility === "hidden") continue;
+        if (el instanceof HTMLInputElement && ["checkbox", "radio", "file", "hidden"].includes(el.type)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (parseFloat(s.fontSize) < 16) kecil.push(`${el.tagName.toLowerCase()}(${s.fontSize})`);
+      }
+      return { lebar: ov, inputKecil: kecil };
+    });
     expect(lebar, `${rute} melebar ${lebar}px`).toBeLessThanOrEqual(0);
+    expect(inputKecil, `${rute} punya input < 16px (memicu auto-zoom iOS)`).toEqual([]);
+  };
+
+  for (const rute of RUTE_BEBAS) {
+    await page.goto(rute);
+    await cekLebarDanInput(rute);
+  }
+  await periksaSkenario(page, "a");
+  for (const rute of RUTE_SKENARIO) {
+    await page.goto(rute);
+    await cekLebarDanInput(rute);
   }
 });
+
+for (const tema of ["terang", "gelap"] as const) {
+  test(`axe ponsel alur cek & rute utama (${tema}) @ponsel`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "ponsel", "khusus viewport ponsel");
+    for (const rute of ["/", "/cek", "/peta?tampil=daftar", "/lapor", "/progres", "/transparansi"]) {
+      await page.goto(`${rute}${rute.includes("?") ? "&" : "?"}tema=${tema}`);
+      expect(await audit(page), `axe ponsel ${rute} (${tema})`).toEqual([]);
+    }
+    await periksaSkenario(page, "a");
+    for (const rute of RUTE_SKENARIO) {
+      await page.goto(`${rute}?tema=${tema}`);
+      expect(await audit(page), `axe ponsel ${rute} (${tema})`).toEqual([]);
+    }
+  });
+}
