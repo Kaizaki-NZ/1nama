@@ -219,37 +219,48 @@ html.lenis body {
     opacity: 0;
   }
 }
+/* Gerak saja (tanpa opasitas): pudar diatur terpisah agar halaman lama tidak hilang sebelum halaman baru tampil. */
+@keyframes vt-naik {
+  from {
+    translate: 0 28px;
+  }
+}
 @keyframes vt-sink {
   to {
     translate: 0 -16px;
-    opacity: 0;
   }
 }
+
+/*
+ * Pudar silang tanpa celah: halaman baru mulai tampil di 0 ms, halaman lama tetap pekat ±100 ms lalu memudar.
+ * Bila halaman lama hilang lebih dulu, latar kanvas tembus di tengah transisi dan teks tampak meredup
+ * (terukur 17 Des 2026: celah sampai 0,34 untuk menu dan 0,25 untuk alur /cek; kini di bawah 0,01).
+ */
 
 /* Maju di alur /cek: halaman lama bergeser ke kiri, halaman baru datang dari kanan. */
 ::view-transition-old(.nav-forward) {
   --vt-to: -64px;
-  animation: 200ms ease-in both vt-fade-out, 420ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-x;
+  animation: 180ms 100ms ease-in both vt-fade-out, 420ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-x;
 }
 ::view-transition-new(.nav-forward) {
   --vt-from: 96px;
-  animation: 380ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in, 520ms 40ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-x;
+  animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in, 520ms 40ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-x;
 }
 ::view-transition-old(.nav-back) {
   --vt-to: 64px;
-  animation: 200ms ease-in both vt-fade-out, 420ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-x;
+  animation: 180ms 100ms ease-in both vt-fade-out, 420ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-x;
 }
 ::view-transition-new(.nav-back) {
   --vt-from: -96px;
-  animation: 380ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in, 520ms 40ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-x;
+  animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in, 520ms 40ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-x;
 }
 
 /* Pindah antarbagian situs (menu): halaman lama tenggelam, halaman baru naik. */
 ::view-transition-old(.page-out) {
-  animation: 220ms ease-in both vt-sink;
+  animation: 220ms ease-in both vt-sink, 180ms 100ms ease-in both vt-fade-out;
 }
 ::view-transition-new(.page-in) {
-  animation: 560ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both vt-rise;
+  animation: 560ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both vt-naik, 240ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
 }
 
 /* Konten yang menunggu data muncul dari bawah. */
@@ -628,7 +639,8 @@ html.lenis body {
 .cerita-aktif .cerita-lapis { position: absolute; inset: 0; margin: 0; padding: 0; border-radius: 0; aspect-ratio: auto; }
 .cerita-aktif .cerita-peta { z-index: 0; }
 .cerita-aktif .cerita-lapis-hero { z-index: 10; }
-.cerita-aktif .cerita-kartu-wadah { z-index: 35; display: grid; align-items: end; justify-items: center; padding: 0 1rem calc(128px + env(safe-area-inset-bottom)); }
+/* Kartu dokumen hanya ilustrasi (tanpa tautan); lapisnya selayar penuh di atas hero, jadi tidak boleh menangkap klik. */
+.cerita-aktif .cerita-kartu-wadah { z-index: 35; display: grid; align-items: end; justify-items: center; padding: 0 1rem calc(128px + env(safe-area-inset-bottom)); pointer-events: none; }
 .cerita-aktif .cerita-panel { z-index: 30; pointer-events: none; background: linear-gradient(180deg, var(--c-bg) 0%, var(--c-bg) 38%, transparent 62%); }
 .cerita-aktif .cerita-panel-isi { padding-top: 84px; }
 .cerita-aktif .cerita-judul { display: grid; }

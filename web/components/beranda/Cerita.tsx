@@ -207,8 +207,24 @@ export function Cerita() {
         biaya.addEventListener("focusin", keBiaya);
         const lepas = () => biaya.removeEventListener("focusin", keBiaya);
 
+        // Semua lapis panggung ditumpuk selayar penuh dan yang belum tampil hanya ber-opacity 0, sehingga tetap
+        // menangkap klik: bab biaya (z-index 40) menutupi tombol "Coba contoh" dan "Periksa namaku" di hero, dan hero
+        // yang sudah pudar menangkap klik di bab peta. Lapis yang berisi tautan hanya menerima klik saat tampak.
+        // pointer-events tidak memengaruhi fokus keyboard, jadi alur fokus ke bab biaya (keBiaya) tetap jalan.
+        const lapisKlik = [hero, biaya, lewati].filter((e): e is HTMLElement => e instanceof HTMLElement);
+        const sinkronKlik = () => {
+          for (const l of lapisKlik) {
+            const tampak = Number(gsap.getProperty(l, "opacity")) > 0.1;
+            l.style.pointerEvents = tampak ? "" : "none";
+          }
+        };
+        tl.eventCallback("onUpdate", sinkronKlik);
+        sinkronKlik();
+
         return () => {
           lepas();
+          tl.eventCallback("onUpdate", null);
+          for (const l of lapisKlik) l.style.pointerEvents = "";
           el.classList.remove("cerita-aktif", "cerita-jeda-hero");
         };
       });
